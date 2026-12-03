@@ -137,7 +137,7 @@ it('declares three brand hexes and a category the photo searches can use', funct
         ->each->toMatch('/^#[0-9a-fA-F]{6}$/')
         ->and($definition->category)->not->toBeEmpty()
         // The tokens the business row is stamped with keep the scheme marker,
-        // so the design panel and StampSchemeDefaults still know which
+        // so the design panel and ActiveScheme still know which
         // scheme's per-block opinions apply after an override.
         ->and($definition->tokens()->scheme)->toBe($definition->scheme);
 })->with('templates');

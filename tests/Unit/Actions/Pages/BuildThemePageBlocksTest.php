@@ -73,7 +73,7 @@ it('answers every token with neutral replace-me copy when no rows exist', functi
         ->and(end($built['blocks'])['data']['cta_label'])->toBe('Call (000) 000-0000');
 });
 
-it('re-lays the blocks to the site scheme without losing authored variants', function (): void {
+it("stores the page's authored choices and none of the site scheme's defaults", function (): void {
     $tenant = Tenant::factory()->create();
     $this->createTenantBusiness($tenant, [
         'design_tokens' => defaultScheme(DefaultTheme::QUIET_LUXE)->tokens,
@@ -81,33 +81,21 @@ it('re-lays the blocks to the site scheme without losing authored variants', fun
 
     $built = buildThemePageFor($tenant, 'home');
 
-    // fill(), not handle(): the page's designed hero variant survives the
-    // site style, which only speaks where the author was silent.
-    expect($built['blocks'][0]['data'][BlockShape::VARIANT_KEY])->toBe('full-bleed-overlay');
-
-    // The back-fill half is visible on appearance: the page picker authors
-    // no tones, so any appearance on a middle block came from the site style.
+    // The page's designed hero variant is an explicit choice and stays stored;
+    // the scheme decides everything the author left unset at render, so no
+    // tone or spacing was copied in (the page authors none) and a block that
+    // chose no layout stores none.
     $appearances = array_filter(array_map(
         static fn (array $block): mixed => $block['data'][BlockShape::APPEARANCE_KEY] ?? null,
         $built['blocks'],
     ));
 
-    expect($appearances)->not->toBeEmpty();
-});
-
-it('leaves the blocks unstamped on a custom palette with no scheme', function (): void {
-    $tenant = Tenant::factory()->create();
-    $this->createTenantBusiness($tenant); // default design_tokens: scheme null
-
-    $built = buildThemePageFor($tenant, 'home');
-
-    $appearances = array_filter(array_map(
-        static fn (array $block): mixed => $block['data'][BlockShape::APPEARANCE_KEY] ?? null,
-        $built['blocks'],
-    ));
-
-    expect($appearances)->toBeEmpty()
-        ->and($built['blocks'][0]['data'][BlockShape::VARIANT_KEY])->toBe('full-bleed-overlay');
+    expect($built['blocks'][0]['data'][BlockShape::VARIANT_KEY])->toBe('full-bleed-overlay')
+        ->and($appearances)->toBeEmpty()
+        ->and(array_filter(array_map(
+            static fn (array $block): mixed => $block['data'][BlockShape::VARIANT_KEY] ?? null,
+            $built['blocks'],
+        )))->toHaveSameSize(array_filter(array_column(Theme::Default->definition()->pages['home']->blocks, 'variant')));
 });
 
 it('leaves a page with no meta description without one, rather than inventing it', function (): void {

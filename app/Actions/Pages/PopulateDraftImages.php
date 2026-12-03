@@ -17,6 +17,7 @@ use App\Site\Blocks\BlockVocabulary;
 use App\StockPhotos\PhotoBudget;
 use App\StockPhotos\PhotoOrientation;
 use App\StockPhotos\StockPhotoProvider;
+use App\Themes\ActiveScheme;
 
 /**
  * Wire real stock photography into a freshly generated site draft: walk every
@@ -128,10 +129,11 @@ final readonly class PopulateDraftImages
         // absence, which is the distinction BlockType::wantsAutoImage() draws.
         // Asked of the CONTRACT rather than listed here: what a variant does
         // with a photograph is a fact about that variant's view.
-        $variant = is_string($data[BlockShape::VARIANT_KEY] ?? null) ? $data[BlockShape::VARIANT_KEY] : null;
         $contract = resolve(BlockVocabulary::class)->get($type);
 
-        if ($contract instanceof BlockType && ! $contract->wantsAutoImage($variant)) {
+        // The layout the hero will render with, which for a hero that chose
+        // none is the site scheme's — not the type's first.
+        if ($contract instanceof BlockType && ! $contract->wantsAutoImage(resolve(ActiveScheme::class)->variant($contract, $data[BlockShape::VARIANT_KEY] ?? null))) {
             return $data;
         }
 

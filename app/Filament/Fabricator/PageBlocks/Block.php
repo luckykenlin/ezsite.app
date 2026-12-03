@@ -121,14 +121,6 @@ abstract class Block extends PageBlock
     }
 
     /**
-     * The first declared variant, used as the render/default fallback.
-     */
-    final public static function defaultVariant(): ?string
-    {
-        return self::themeBlock()->defaultVariant();
-    }
-
-    /**
      * Machine-readable description of this block type for the AI vocabulary and
      * for the "tenants select, never author" enforcement boundary.
      *
@@ -217,10 +209,9 @@ abstract class Block extends PageBlock
         return Select::make(BlockShape::VARIANT_KEY)
             ->label('Layout variant')
             ->options(self::themeBlock()->variants)
-            ->default(self::defaultVariant())
-            ->selectablePlaceholder(false)
-            ->live()
-            ->required();
+            ->placeholder('Site style default')
+            ->dehydrated(fn (?string $state): bool => filled($state))
+            ->live();
     }
 
     /**

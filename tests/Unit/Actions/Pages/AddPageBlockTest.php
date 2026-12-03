@@ -5,18 +5,17 @@ declare(strict_types=1);
 use App\Actions\Pages\AddPageBlock;
 use App\Enums\ChromeSlot;
 
-it('appends a block with its default variant and sample content pre-filled', function (): void {
+it('appends a block with its sample content pre-filled and no layout chosen', function (): void {
     $result = resolve(AddPageBlock::class)->handle([], 'hero');
 
     expect($result['blocks'])->toHaveCount(1)
         ->and($result['blocks'][0]['key'])->toBe($result['key'])
         ->and($result['blocks'][0]['type'])->toBe('hero')
-        // Literals, not `['variant' => Hero::defaultVariant()] + Hero::sample()`:
-        // that restates the action, and would stay green if the registry stopped
-        // propagating sample at all — both sides would go empty together.
-        ->and($result['blocks'][0]['data']['variant'])->toBe('centered-minimal')
+        // Literal keys, not Hero::sample(): that restates the action, and would
+        // stay green if the registry stopped propagating sample at all. No
+        // `variant` — the site scheme picks the layout at render.
         ->and(array_keys($result['blocks'][0]['data']))
-        ->toBe(['variant', 'eyebrow', 'heading', 'subheading', 'cta_label', 'cta_url']);
+        ->toBe(['eyebrow', 'heading', 'subheading', 'cta_label', 'cta_url']);
 });
 
 it('appends a variant-less block with its sample content', function (): void {

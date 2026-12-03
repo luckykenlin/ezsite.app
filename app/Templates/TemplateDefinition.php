@@ -81,8 +81,8 @@ final readonly class TemplateDefinition
      * The scheme MARKER survives an override. A template is a curated
      * *variation* of a scheme, not a departure from it (there is no per-axis
      * editor an operator could leave a scheme with), and the marker is what
-     * {@see \App\Actions\Pages\StampSchemeDefaults} and the design panel read to
-     * know which scheme's per-block opinions still apply. Two WarmCraft
+     * {@see \App\Themes\ActiveScheme} and the design panel read to know which
+     * scheme's per-block opinions still apply at render. Two WarmCraft
      * templates with different palettes are the "one system, two different
      * restaurants" pitch; dropping both markers would lose it.
      *

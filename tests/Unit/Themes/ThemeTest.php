@@ -130,7 +130,7 @@ test('every theme grounds each scheme in adjectives that name no other scheme of
  * layout the theme actually draws for that type — a typo would otherwise fall
  * back to the first variant and nobody would see why. And every
  * variant-bearing type must HAVE an entry in every scheme: the fallback in
- * `StampSchemeDefaults::variantFor()` is silent, so adding a block type with
+ * `ActiveScheme::variant()` is silent, so adding a block type with
  * variants and forgetting the scheme defaults would lay the new section out
  * identically under every look, and "make it more premium" would leave it
  * untouched. Named rather than counted, so the failure says which to fix.
@@ -165,8 +165,8 @@ test('every scheme gives every variant-bearing block of its theme a default that
  * a considered default rather than a degradation. Totality here would force
  * eight opinions about every future block type, most of which should have
  * none. What IS required: every entry names a page type the theme draws, only
- * axes that type's contract declares (tone and spacing are stamped onto blocks,
- * the structural axes are read at render), with values the axis enum resolves —
+ * axes that type's contract declares (every axis is read at render and
+ * none is copied into a block), with values the axis enum resolves —
  * a typo here would reach a class attribute.
  *
  * Two exemptions are pinned, because both are decisions rather than

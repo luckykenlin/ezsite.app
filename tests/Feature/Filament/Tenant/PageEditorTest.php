@@ -133,7 +133,7 @@ describe('mounting, selection and the inspector', function (): void {
         [$first, $second] = array_column($component->get('blocks'), 'key');
 
         $component
-            ->set('data.block.variant')
+            ->set('data.block.heading', '')
             ->call('selectBlock', $second)
             ->assertNotified();
 
@@ -447,7 +447,7 @@ describe('selection guards, duplication and reordering', function (): void {
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
         [$first, $second] = array_column($component->get('blocks'), 'key');
 
-        $component->set('data.block.variant');
+        $component->set('data.block.heading', '');
 
         $component->call('addBlock', 'cta')->assertNotified();
         $component->call('moveBlock', $second, -1)->assertNotified();
@@ -1084,7 +1084,7 @@ describe('version history', function (): void {
         $page->update(['status' => PageStatus::Draft]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->set('data.block.variant')
+            ->set('data.block.heading', '')
             ->call('togglePublish')
             ->assertNotified();
 
@@ -1657,7 +1657,7 @@ describe('deselecting, and inserting at a position', function (): void {
 
         // An invalid draft blocks the deselect so the errors stay visible.
         $component->call('selectBlock', $key)
-            ->set('data.block.variant')
+            ->set('data.block.heading', '')
             ->call('deselectBlock')
             ->assertNotified();
         expect($component->get('selectedBlockKey'))->toBe($key);
@@ -2083,7 +2083,7 @@ describe('retrying a failed turn', function (): void {
             ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
         ]);
 
-        PageEditorAgent::fake(fn () => throw new RuntimeException('provider exploded'));
+        PageEditorAgent::fake(fn (): never => throw new RuntimeException('provider exploded'));
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', 'Shorten the headline')
@@ -2516,7 +2516,7 @@ describe('repainting a canvas the turn painted', function (): void {
         // canvas is still showing the painted draft.
         PageEditorAgent::fake([
             new ToolCall('c1', 'UpdateBlockContent', ['key' => $key, 'content' => ['heading' => 'Fresh bread daily']]),
-            fn () => throw new RuntimeException('provider exploded'),
+            fn (): never => throw new RuntimeException('provider exploded'),
         ]);
 
         $component->call('sendChatMessage', 'Shorten the headline')
@@ -2907,7 +2907,7 @@ describe('committing before the assistant reads the page', function (): void {
         // Sent the way the composer sends it: the message travels as an argument
         // because the box is emptied client-side the instant you hit send.
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->set('data.block.variant') // required
+            ->set('data.block.heading', '') // required
             ->call('sendChatMessage', 'Shorten the headline');
 
         // The message is put BACK in the box so the operator can fix the field and

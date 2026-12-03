@@ -44,6 +44,7 @@ use App\Site\Blocks\BlockIntent;
 use App\Site\Blocks\BlockShape;
 use App\Site\Blocks\BlockType;
 use App\Site\Blocks\BlockVocabulary;
+use App\Themes\ActiveScheme;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -572,9 +573,11 @@ final class PageEditor extends Page
             return;
         }
 
-        // An unrecognised stored variant resolves to null; -1 wraps it to the
+        // The layout the block shows now — its own choice, else the site
+        // scheme's — so "next" steps from what the operator sees. An
+        // unrecognised stored variant resolves to null; -1 wraps it to the
         // first declared variant, which doubles as the repair path.
-        $current = $contract->resolveVariant($block['data'][BlockShape::VARIANT_KEY] ?? null);
+        $current = resolve(ActiveScheme::class)->variant($contract, $block['data'][BlockShape::VARIANT_KEY] ?? null);
         $position = $current === null ? -1 : (int) array_search($current, $contract->variants, true);
 
         $this->snapshot();

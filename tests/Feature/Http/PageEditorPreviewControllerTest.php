@@ -348,6 +348,24 @@ it('serves a single wrapped block as a patch fragment', function (): void {
         ->assertDontSee('Other block');
 });
 
+it('patches a block with the background the full page gives it, not one resolved in isolation', function (): void {
+    $tenant = Tenant::factory()->withDomain('acme')->create();
+    $this->createTenantBusiness($tenant, ['design_tokens' => defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL)->tokens]);
+    $page = $this->createTenantPage($tenant, []);
+
+    cachePreviewFor($tenant, $page, [
+        ['key' => 'k1', 'type' => 'features', 'data' => ['heading' => 'First band']],
+        ['key' => 'k2', 'type' => 'offerings', 'data' => ['heading' => 'Second band']],
+    ], 'valid-token');
+
+    // professional-minimal says base for both; alone, k2 would patch in as base
+    // and flicker against the canvas, where it sits muted under the first.
+    $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token&block=k2', $this->centralDomain()))
+        ->assertOk()
+        ->assertSee('Second band')
+        ->assertSee('bg-base-200', false);
+});
+
 it('serves a chrome slot as a patch fragment', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe']);

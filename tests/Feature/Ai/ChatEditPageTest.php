@@ -187,7 +187,7 @@ it('falls back to a stand-in reply when the model returns no prose', function ()
  * untouched and the failure is visible in the transcript.
  */
 it('keeps the page unchanged and apologizes when the provider fails', function (): void {
-    PageEditorAgent::fake(fn () => throw new RuntimeException('provider exploded'));
+    PageEditorAgent::fake(fn (): never => throw new RuntimeException('provider exploded'));
 
     Log::spy();
 
@@ -577,7 +577,7 @@ it('discards a half-chosen style when the turn fails', function (): void {
  * A restyle that aligns layouts changes BLOCKS as well as tokens, in one call —
  * which is what keeps a broad restyle inside MaxSteps(12) and the turn budget.
  */
-it('re-lays the page in the same call that stages the style', function (): void {
+it('hands the page back to the scheme in the same call that stages the style', function (): void {
     $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
@@ -587,8 +587,9 @@ it('re-lays the page in the same call that stages the style', function (): void 
 
     $result = chatTurn(chatBlocks(), 'make it dramatic');
 
-    expect($result['blocks'][0]['data']['variant'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockVariantDefaults['hero'])
+    // The hero's chosen layout is dropped rather than overwritten with the
+    // scheme's: the scheme decides it at render.
+    expect($result['blocks'][0]['data'])->toBe(['heading' => 'Old headline'])
         ->and($result['design']['scheme'])->toBe('bold-editorial');
 });
 

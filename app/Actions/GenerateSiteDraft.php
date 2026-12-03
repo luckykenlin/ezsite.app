@@ -27,7 +27,7 @@ use Laravel\Ai\Responses\StructuredAgentResponse;
  *
  * The AI chooses a scheme, a block sequence, per-section layout variants and
  * appearances, and copy; the validator lets only enum-checked layout choices
- * through. Persistence — the scheme back-fill, the page upserts and the
+ * through. Persistence — the page upserts and the
  * navigation stamp — lives in `ApplySiteDraft`, which the hand-curated
  * templates share, so a generated site and a template site land identically.
  * What stays here is what only the AI path has: the provider call, the one

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Ai\SiteDraftValidator;
 use App\Enums\PageStatus;
 use App\Exceptions\SiteDraftUnusable;
@@ -16,14 +15,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Land a validated site draft: upsert every page, back-fill the scheme's
- * layout defaults, and stamp the header navigation. One transaction, no
- * provider call anywhere near it.
+ * Land a validated site draft: upsert every page exactly as the draft wrote
+ * it, and stamp the header navigation. One transaction, no provider call
+ * anywhere near it.
+ *
+ * Blocks land with only what the draft chose. The scheme's layout and section
+ * defaults are NOT copied in: they are decided at render
+ * ({@see Pages\ResolveBlockStyles}), so a later scheme switch
+ * re-skins these pages without rewriting them.
  *
  * Extracted from {@see GenerateSiteDraft}, whose persistence half this used to
  * be, because a hand-curated template ({@see \App\Templates\SiteTemplate}) has
  * to land through exactly the same door as an AI-composed one: same validator
- * output shape, same scheme fill, same navigation stamp. Two persistence paths
+ * output shape, same navigation stamp. Two persistence paths
  * would mean a template that renders differently from a generated site, which
  * is the one difference the product cannot afford — templates ARE the design
  * system's showcase.
@@ -44,7 +48,6 @@ use Illuminate\Support\Facades\Log;
 final readonly class ApplySiteDraft
 {
     public function __construct(
-        private StampSchemeDefaults $stampSchemeDefaults,
         private SaveSiteChrome $saveSiteChrome,
     ) {
         //
@@ -64,7 +67,7 @@ final readonly class ApplySiteDraft
             $navigable = [];
 
             foreach ($draft['pages'] as $page) {
-                $saved = $this->upsertPage($business, $page, $draft['scheme'], $overwritePublished);
+                $saved = $this->upsertPage($business, $page, $overwritePublished);
 
                 if (! $saved instanceof Page) {
                     continue;
@@ -98,7 +101,7 @@ final readonly class ApplySiteDraft
      *
      * @param  array{slug: string, title: string, metaDescription: string|null, blocks: list<array{type: string, data: array<string, mixed>}>}  $page
      */
-    private function upsertPage(Business $business, array $page, Scheme $scheme, bool $overwritePublished): ?Page
+    private function upsertPage(Business $business, array $page, bool $overwritePublished): ?Page
     {
         $existing = Page::query()->where('slug', $page['slug'])->whereNull('parent_id')->first();
 
@@ -108,8 +111,6 @@ final readonly class ApplySiteDraft
             return null;
         }
 
-        $blocks = $this->stampSchemeDefaults->fill($page['blocks'], $scheme);
-
         // A regenerated draft replaces the copy, but never wipes a
         // description the operator wrote when the model omitted one.
         $seo = $page['metaDescription'] === null ? [] : ['seo_description' => $page['metaDescription']];
@@ -117,7 +118,7 @@ final readonly class ApplySiteDraft
         if ($existing !== null) {
             $existing->update([
                 'title' => $page['title'],
-                'blocks' => $blocks,
+                'blocks' => $page['blocks'],
                 'status' => PageStatus::Draft,
                 ...$seo,
             ]);
@@ -130,7 +131,7 @@ final readonly class ApplySiteDraft
             'title' => $page['title'],
             'slug' => $page['slug'],
             'layout' => 'main',
-            'blocks' => $blocks,
+            'blocks' => $page['blocks'],
             'status' => PageStatus::Draft,
             ...$seo,
         ]);

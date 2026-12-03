@@ -80,7 +80,7 @@ it('does not inject a location picker on Business-bound blocks', function (): vo
     expect($fieldNames)->toBe([BlockShape::VARIANT_KEY, 'nav_links', 'cta_label', 'cta_url']);
 });
 
-it("auto-injects a required variant selector ahead of a variant block's content fields", function (): void {
+it("auto-injects an optional variant selector ahead of a variant block's content fields", function (): void {
     $schema = Hero::getBlockSchema();
     $components = containerizedBlockComponents($schema);
 
@@ -98,8 +98,10 @@ it("auto-injects a required variant selector ahead of a variant block's content 
             'full-bleed-overlay' => 'Full-bleed image with overlay',
             'full-viewport-quiet' => 'Full viewport, type only — a quiet, unhurried opening',
         ])
-        ->and($variantSelect->getDefaultState())->toBe('centered-minimal')
-        ->and($variantSelect->isRequired())->toBeTrue()
+        // Optional with no default: an unset layout is the site scheme's to
+        // decide at render, so opening a block must not pin one.
+        ->and($variantSelect->getDefaultState())->toBeNull()
+        ->and($variantSelect->isRequired())->toBeFalse()
         ->and(array_map(fn (Field $field): string => $field->getName(), array_slice($components, 1)))
         ->toBe([
             'eyebrow', 'heading', 'subheading', 'cta_label', 'cta_url', 'image_id', 'image_url',
@@ -154,7 +156,6 @@ it("offers the current theme's variants in the selector, and none when the theme
 
     expect($variantSelect->getName())->toBe(BlockShape::VARIANT_KEY)
         ->and($variantSelect->getOptions())->toBe(['poster' => 'Poster', 'quiet' => 'Quiet'])
-        ->and($variantSelect->getDefaultState())->toBe('poster')
         // Features has three layouts in the default theme; this theme draws it
         // one way, so the selector is not composed at all.
         ->and(array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents(Features::getBlockSchema())))

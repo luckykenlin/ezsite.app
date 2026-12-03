@@ -199,8 +199,7 @@ final readonly class SiteDraftValidator
             // with a salvage read from inside `data`, where a drifting
             // provider habitually puts them (the sanitizer just stripped them
             // there). Block level wins. Only validated values are written; an
-            // invalid one falls through to the scheme fill, never worse than
-            // the stamped output this path used to produce.
+            // invalid one is dropped, so the scheme decides that layout at render.
             $variant = $this->variant($pageTypes[$type], $block[BlockShape::VARIANT_KEY] ?? $raw[BlockShape::VARIANT_KEY] ?? null, $index);
 
             if ($variant !== null) {

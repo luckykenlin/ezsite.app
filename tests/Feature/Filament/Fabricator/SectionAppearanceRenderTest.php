@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Models\Tenant;
 use App\Themes\Definitions\DefaultTheme;
 use Illuminate\Testing\TestResponse;
@@ -50,11 +49,15 @@ function renderUnderScheme(array $block, string $scheme): TestResponse
 /**
  * A whole page of blocks at once, for the preset rhythm test below.
  */
-function renderBlocks(array $blocks, string $subdomain): TestResponse
+function renderBlocks(array $blocks, string $subdomain, ?string $scheme = null): TestResponse
 {
     $tenant = Tenant::factory()->withDomain($subdomain)->create();
 
-    test()->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'logo_path' => null], 0);
+    test()->createTenantBusiness($tenant, [
+        'name' => 'Corner Cafe',
+        'logo_path' => null,
+        ...($scheme === null ? [] : ['design_tokens' => defaultScheme($scheme)->tokens]),
+    ], 0);
     test()->createTenantPage($tenant, $blocks);
 
     return test()->get(sprintf('http://%s.%s/', $subdomain, test()->centralDomain()))->assertOk();
@@ -328,18 +331,16 @@ it('drops the viewport-filling height from the quiet hero when it carries a phot
 /*
  * End to end, and the actual point of preset appearances: everything upstream is
  * unit-tested, but only a render proves the whole chain is connected —
- * preset → stamped `data.appearance` → section shell → CSS classes.
+ * scheme → render-time resolution → section shell → CSS classes.
  *
  * One scheme per test case rather than two in one: each needs its own tenant, and
  * a domain can only be occupied once per test.
  */
 it('renders a scheme section rhythm end to end', function (string $scheme, string $see, string $dontSee): void {
-    $blocks = resolve(StampSchemeDefaults::class)->handle([
+    renderBlocks([
         ['type' => 'features', 'data' => ['heading' => 'Why us']],
         ['type' => 'gallery', 'data' => ['heading' => 'Our work']],
-    ], defaultScheme($scheme));
-
-    renderBlocks($blocks, 'acme')
+    ], 'acme', $scheme)
         ->assertSeeHtml($see)
         ->assertDontSeeHtml($dontSee);
 })->with([

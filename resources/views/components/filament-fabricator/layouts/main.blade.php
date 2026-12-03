@@ -10,6 +10,10 @@
     renders selectable under the slot's pseudo key (see App\Enums\ChromeSlot; an
     empty slot renders a clickable dashed strip). Live-site renders pass neither
     and are unchanged.
+
+    The page's blocks are resolved against the active scheme here, over the whole
+    ordered list, because a section's tone depends on its neighbours. Nothing is
+    written back: the scheme decides what a block left unset.
 --}}
 @props(['page', 'editorKeys' => null, 'editorChrome' => null])
 @php
@@ -26,7 +30,7 @@
     :editor-chrome="$editorChrome"
 >
     <x-filament-fabricator::page-blocks
-        :blocks="$page->blocks"
+        :blocks="resolve(\App\Actions\Pages\ResolveBlockStyles::class)->handle($page->blocks)"
         :editor-keys="$editorKeys"
         :insertable="is_array($editorKeys)"
     />

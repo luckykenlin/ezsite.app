@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Ai\PageDraft;
 use App\Ai\SiteStyleDraft;
 use App\Ai\Tools\SetSiteStyle;
@@ -21,7 +20,7 @@ function styleDraft(): SiteStyleDraft
 
 function styleTool(SiteStyleDraft $style, PageDraft $draft): SetSiteStyle
 {
-    return new SetSiteStyle($style, $draft, resolve(StampSchemeDefaults::class), resolve(CurrentTheme::class));
+    return new SetSiteStyle($style, $draft, resolve(CurrentTheme::class));
 }
 
 function styleableDraft(): PageDraft
@@ -47,52 +46,25 @@ it('stages a scheme chosen by name', function (): void {
 /*
  * The one-call restyle. Without align_layouts an eight-block page needs nine
  * tool calls against MaxSteps(12) and a 90-second budget enforced between stream
- * events — the difference between a broad restyle finishing and timing out. The
- * expansion is server-side and deterministic, not N model guesses.
+ * events — the difference between a broad restyle finishing and timing out. It
+ * hands every block back to the scheme, which decides both layout and background
+ * at render; nothing of the scheme is copied into the blocks.
  */
-it('re-lays the page to the scheme when asked to align layouts', function (): void {
-    $draft = styleableDraft();
-    $expected = defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockVariantDefaults;
+it('hands the page back to the scheme when asked to align layouts', function (): void {
+    $draft = new PageDraft([
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hi']],
+        ['key' => 'k2', 'type' => 'features', 'data' => ['variant' => 'grid', 'appearance' => ['tone' => 'accent']]],
+    ]);
 
     $result = styleTool(styleDraft(), $draft)->handle(new Request([
         'scheme' => 'bold-editorial',
         'align_layouts' => true,
     ]));
 
-    expect($draft->blocks()[0]['data']['variant'])->toBe($expected['hero'])
-        ->and($draft->blocks()[1]['data']['variant'])->toBe($expected['features'])
-        // Copy is never collateral damage of a restyle.
-        ->and($draft->blocks()[0]['data']['heading'])->toBe('Hi')
+    // Both halves of the earlier choices go; copy is never collateral damage.
+    expect($draft->blocks()[0]['data'])->toBe(['heading' => 'Hi'])
+        ->and($draft->blocks()[1]['data'])->toBeEmpty()
         ->and($result)->toContain('section layouts and backgrounds were aligned');
-});
-
-/*
- * A preset has two per-block halves, and aligning only one of them is the
- * failure this pins: layouts set to bold-editorial while the backgrounds still
- * say calm-coastal looks broken in a way neither setting explains.
- */
-it('aligns section backgrounds in the same call, and leaves the hero to its variant', function (): void {
-    $draft = styleableDraft();
-
-    styleTool(styleDraft(), $draft)->handle(new Request([
-        'scheme' => 'bold-editorial',
-        'align_layouts' => true,
-    ]));
-
-    expect($draft->blocks()[1]['data']['appearance'])
-        ->toBe(['tone' => 'base', 'spacing' => 'tight'])
-        // No preset says anything about a hero: its variant already decides its
-        // weight, and full-bleed-overlay is dark by construction.
-        ->and($draft->blocks()[0]['data'])->not->toHaveKey('appearance');
-});
-
-it('preserves the stored key order when it re-lays a block', function (): void {
-    $draft = styleableDraft();
-    $before = array_keys($draft->blocks()[0]['data']);
-
-    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'bold-editorial', 'align_layouts' => true]));
-
-    expect(array_keys($draft->blocks()[0]['data']))->toBe($before);
 });
 
 it('leaves layouts alone unless alignment was asked for', function (): void {

@@ -42,7 +42,7 @@ function generateFor(Tenant $tenant): Page
     );
 }
 
-it("persists a draft home page where the model's layout choices survive and the preset fills its silences", function (): void {
+it("persists a draft home page that stores the model's layout choices and none of the scheme's defaults", function (): void {
     SiteDraftAgent::fake([fakeDraftResponse()])->preventStrayPrompts();
 
     $tenant = Tenant::factory()->create();
@@ -63,27 +63,20 @@ it("persists a draft home page where the model's layout choices survive and the 
         ->and($page->status)->toBe(PageStatus::Draft)
         ->and($page->title)->toBe('Corner Cafe — Home')
         // The model chose the hero layout (salvaged from inside `data`, where
-        // a drifting provider habitually puts it) — the layout authority the
-        // draft agent now has. The preset no longer overwrites it.
+        // a drifting provider habitually puts it): an explicit choice, stored.
         ->and($page->blocks[0]['data']['variant'])->toBe('full-bleed-overlay')
-        // Where the model was silent, the WarmCraft preset fills.
-        ->and($page->blocks[1]['data']['variant'])->toBe('alternating')
-        // contact went variant-less with the layout axes — nothing to fill.
-        ->and($page->blocks[2]['data'])->not->toHaveKey('variant')
+        // Where the model was silent nothing is stored: WarmCraft decides the
+        // layout and rhythm of those sections when the page renders.
+        ->and($page->blocks[1]['data'])->not->toHaveKeys(['variant', 'appearance'])
+        ->and($page->blocks[2]['data'])->not->toHaveKeys(['variant', 'appearance'])
         // The AI-authored bind was stripped; omission = primary location.
         ->and($page->blocks[2]['data'])->not->toHaveKey('bind')
-        // Appearance fill is position-aware: WarmCraft says muted for both
-        // features and contact, and the flip keeps two muted bands from
-        // sitting next to each other.
-        ->and($page->blocks[1]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy'])
-        ->and($page->blocks[2]['data']['appearance'])->toBe(['tone' => 'base', 'spacing' => 'airy'])
-        ->and($page->blocks[0]['data'])->not->toHaveKey('appearance')
         ->and(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT);
 
     SiteDraftAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->contains('Corner Cafe'));
 });
 
-it("keeps the model's block-level tone and spacing, and falls back on an invalid variant", function (): void {
+it("keeps the model's block-level tone and spacing, and stores nothing for an invalid variant", function (): void {
     SiteDraftAgent::fake([fakeDraftResponse(['pages' => [['blocks' => [
         ['type' => 'hero', 'data' => ['heading' => 'Welcome friends'], 'variant' => 'no-such-layout'],
         ['type' => 'features', 'data' => ['heading' => 'Why us', 'features' => [['title' => 'Handmade']]], 'variant' => 'grid', 'tone' => 'inverted', 'spacing' => 'tight'],
@@ -95,16 +88,12 @@ it("keeps the model's block-level tone and spacing, and falls back on an invalid
 
     $page = generateFor($tenant);
 
-    // An invalid variant falls back to the preset default — never worse than
-    // the stamped output this path used to produce.
-    expect($page->blocks[0]['data']['variant'])->toBe('left-text-right-image')
-        // Valid block-level choices land in data, overriding the preset's
-        // per-type opinion (WarmCraft would have said muted/airy + list).
+    // An invalid variant is dropped, so the scheme's layout shows at render;
+    // valid block-level choices land in data, and nothing else does.
+    expect($page->blocks[0]['data'])->not->toHaveKey('variant')
         ->and($page->blocks[1]['data']['variant'])->toBe('grid')
         ->and($page->blocks[1]['data']['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight'])
-        // The silent contact block still gets the preset's opinion; muted
-        // does not repeat because the previous band was inverted.
-        ->and($page->blocks[2]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy']);
+        ->and($page->blocks[2]['data'])->not->toHaveKey('appearance');
 });
 
 it('overwrites an existing draft in place on regeneration', function (): void {
@@ -275,10 +264,8 @@ it('lands every generated page as a draft and stamps the navigation', function (
         ->and($about->status)->toBe(PageStatus::Draft)
         ->and($about->title)->toBe('Our Story')
         ->and($about->seo_description)->toBe('How Corner Cafe came to be.')
-        // Extra pages get the same preset stamping as the home page —
-        // WarmCraft's cta look is banner on a muted band.
-        ->and($about->blocks[2]['data']['variant'])->toBe('banner')
-        ->and($about->blocks[2]['data']['appearance']['tone'] ?? null)->toBe('muted');
+        // Extra pages land exactly as the draft wrote them, like the home page.
+        ->and($about->blocks[2]['data'])->not->toHaveKeys(['variant', 'appearance']);
 
     // The header nav names every landed page, home first.
     $header = SiteSetting::query()->sole()->header;

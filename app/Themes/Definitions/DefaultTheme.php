@@ -221,8 +221,9 @@ final readonly class DefaultTheme
      * one of them stops being a static page.
      *
      * `blockVariantDefaults` is the layout variant each block type should
-     * default to under the scheme — consumed by the AI draft generator when
-     * stamping variants. Every key/value is shape-tested against this theme's
+     * default to under the scheme — read at render by
+     * {@see \App\Themes\ActiveScheme::variant()} for every block that stored no
+     * layout of its own. Every key/value is shape-tested against this theme's
      * blocks. `offerings` splits on formality, not industry: the framed
      * menu-card goes to the three schemes whose businesses hand you a printed
      * menu — WarmCraft (the tea house and its kin), NightLounge (the tasting
@@ -257,23 +258,18 @@ final readonly class DefaultTheme
      *    band of its own. Giving it a background turns a section title into a
      *    section.
      *
-     * KNOWN LIMIT — appearances are per TYPE, not per POSITION. On the RESTYLE
-     * path (`StampSchemeDefaults::stamp()`) two `features` blocks on one page
-     * still get the same background; the DRAFT path routes through
-     * `StampSchemeDefaults::fill()`, which walks the list in order and flips a
-     * repeating base/muted fallback, so a fresh generation no longer produces
-     * the flat stack. The per-view defaults themselves are a queryable contract
-     * (`BlockType::axisDefault()`), which is what `fill()` seeds its
-     * alternation state from.
+     * Entries are per TYPE, not per POSITION: the page's rhythm comes from
+     * {@see \App\Actions\Pages\ResolveBlockStyles}, which walks the page's blocks
+     * at render and flips a repeating base/muted band to the other, seeded from
+     * each view's own default (`BlockType::axisDefault()`). Only a block with no
+     * stored tone is flipped.
      *
      * Appearance values may name any layout axis the type declares
-     * ({@see \App\Site\Blocks\LayoutAxis}). Tone and spacing are stamped onto
-     * blocks; the structural entries (`columns`/`item_style`/`width`/`align`/
-     * `image_shape`) are the scheme's structure, read at render by
-     * {@see \App\Themes\ActiveScheme} and never stored — they are how each scheme
-     * keeps the looks the retired variants used to provide. Write each entry's
-     * axes in `LayoutAxis` declaration order: `StampSchemeDefaultsTest` compares
-     * the stamped tone and spacing with `toBe()`.
+     * ({@see \App\Site\Blocks\LayoutAxis}). All of them are read at render and
+     * never stored: tone and spacing apply to a block that stored no override of
+     * its own, and the structural entries (`columns`/`item_style`/`width`/
+     * `align`/`image_shape`) are the scheme's structure outright — how each
+     * scheme keeps the looks the retired variants used to provide.
      *
      * `synonyms` are the adjectives an operator actually reaches for when they
      * want this look — the words "make it more premium" has to land on.

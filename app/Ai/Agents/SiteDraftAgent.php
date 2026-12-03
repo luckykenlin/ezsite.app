@@ -23,8 +23,9 @@ use Laravel\Ai\Promptable;
  * layout variant and presentation (tone + spacing), and writes copy. The three
  * layout keys are OPTIONAL flat siblings of `type`/`data` — a provider that
  * omits or flubs them costs nothing, because
- * {@see \App\Actions\Pages\StampSchemeDefaults::fill()}
- * back-fills the scheme's defaults; bind targets still resolve at render time
+ * the scheme supplies whatever a block leaves unset when the page renders
+ * ({@see \App\Actions\Pages\ResolveBlockStyles}) — a block stores only what
+ * the model explicitly chose; bind targets still resolve at render time
  * and never appear in the schema. Header/footer are site chrome and are
  * excluded from the block type enum. The server-side gate is
  * {@see SiteDraftValidator}, which validates every layout choice against the
@@ -116,7 +117,7 @@ final readonly class SiteDraftAgent implements Agent, HasStructuredOutput
                             'type' => $schema->string()->enum($blockTypes)->required(),
                             'variant' => $schema->string()
                                 ->enum($this->variants())
-                                ->description('The layout for this section — ONLY one of the layouts the vocabulary lists for THIS block type. Omit to accept the style scheme\'s default.'),
+                                ->description("The layout for this section — ONLY one of the layouts the vocabulary lists for THIS block type. Omit to accept the style scheme's default."),
                             'tone' => $schema->string()
                                 ->enum(SectionTone::values())
                                 ->description('The background band this section sits on. Most sections should omit this; give at most ONE section on the page "accent" or "inverted" — see Design guidance.'),

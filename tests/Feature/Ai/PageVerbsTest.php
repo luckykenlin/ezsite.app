@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Actions\Pages\CreatePageFromName;
 use App\Actions\Pages\DuplicatePage as DuplicatePageAction;
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Ai\PageDraft;
 use App\Ai\Tools\CreatePage;
 use App\Ai\Tools\DuplicatePage;
@@ -12,7 +11,6 @@ use App\Enums\PageStatus;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockVocabulary;
-use App\Themes\Definitions\DefaultTheme;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Laravel\Ai\Tools\Request;
 
@@ -32,14 +30,9 @@ beforeEach(function (): void {
     $this->tenant = Tenant::factory()->withDomain('acme')->create();
 });
 
-function createPageTool(?string $scheme = null): CreatePage
+function createPageTool(): CreatePage
 {
-    return new CreatePage(
-        resolve(CreatePageFromName::class),
-        resolve(BlockVocabulary::class),
-        resolve(StampSchemeDefaults::class),
-        $scheme === null ? null : defaultScheme($scheme),
-    );
+    return new CreatePage(resolve(CreatePageFromName::class), resolve(BlockVocabulary::class));
 }
 
 it('creates a page as a hidden draft, with a slug derived from the name', function (): void {
@@ -75,36 +68,9 @@ it('starts a page with a skeleton of real sections, each with its sample copy', 
         // Sample copy, not empty fields: an empty required field would fail the
         // block's own validation the moment the operator opened the page.
         ->and($blocks[0]['data']['heading'])->not->toBeEmpty()
-        // The variant is stamped and comes FIRST, matching what AddPageBlock
-        // writes — key order is load-bearing for RecordPageRevision's `===`.
-        ->and(array_key_first($blocks[0]['data']))->toBe('variant');
-});
-
-/*
- * A new page should look like it belongs to the site before anyone types into it,
- * so the site's scheme supplies both halves — layouts and section rhythm.
- */
-it("lays the new page out in the site's own style when it is on a scheme", function (): void {
-    $this->runInTenant($this->tenant, fn (): string => createPageTool(DefaultTheme::BOLD_EDITORIAL)
-        ->handle(new Request(['title' => 'Work', 'sections' => ['hero', 'gallery']])));
-
-    $blocks = $this->runInTenant($this->tenant, fn (): array => Page::query()->where('slug', 'work')->sole()->blocks);
-
-    expect($blocks[0]['data']['variant'])->toBe('full-bleed-overlay')
-        ->and($blocks[1]['data']['appearance'])
-        ->toBe(['tone' => 'inverted', 'spacing' => 'tight']);
-});
-
-it("falls back to each block's own default layout when the site has no preset", function (): void {
-    // A site on a custom palette has detached from its preset, and the block's
-    // own default is then exactly right.
-    $this->runInTenant($this->tenant, fn (): string => createPageTool()
-        ->handle(new Request(['title' => 'Work', 'sections' => ['hero']])));
-
-    $blocks = $this->runInTenant($this->tenant, fn (): array => Page::query()->where('slug', 'work')->sole()->blocks);
-
-    expect($blocks[0]['data']['variant'])->toBe('centered-minimal')
-        ->and($blocks[0]['data'])->not->toHaveKey('appearance');
+        // Layout and rhythm are the scheme's, decided at render: a fresh section
+        // stores no variant and no appearance.
+        ->and(array_intersect(['variant', 'appearance'], [...array_keys($blocks[0]['data']), ...array_keys($blocks[1]['data'])]))->toBeEmpty();
 });
 
 it('refuses to create anything when a requested section is not a real type', function (): void {

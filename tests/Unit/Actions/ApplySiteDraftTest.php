@@ -44,7 +44,7 @@ function applyDraftFor(Tenant $tenant, array $pages, string $scheme = DefaultThe
     ));
 }
 
-it('creates every page as a draft, back-fills the preset and stamps the navigation', function (): void {
+it('creates every page as a draft exactly as written and stamps the navigation', function (): void {
     $tenant = Tenant::factory()->create();
     $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe'], 1);
 
@@ -59,10 +59,9 @@ it('creates every page as a draft, back-fills the preset and stamps the navigati
         ->and($home->tenant_id)->toBe($tenant->id)
         ->and($home->status)->toBe(PageStatus::Draft)
         ->and($home->seo_description)->toBe('Fresh sourdough daily.')
-        // The preset speaks where the draft was silent: WarmCraft's features
-        // layout and its shaded, airy band.
-        ->and($home->blocks[1]['data']['variant'])->toBe('alternating')
-        ->and($home->blocks[1]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy'])
+        // Blocks land as the draft wrote them: the scheme's layout and band are
+        // decided at render, never copied in.
+        ->and($home->blocks)->toBe(draftHomeBlocks())
         ->and($about->status)->toBe(PageStatus::Draft)
         ->and($about->seo_description)->toBeNull();
 

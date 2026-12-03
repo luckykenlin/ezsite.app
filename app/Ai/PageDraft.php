@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Ai;
 
 use App\Site\Blocks\BlockShape;
+use App\Site\Blocks\BlockType;
+use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\SectionLayout;
+use App\Themes\ActiveScheme;
 use Illuminate\Support\Str;
 
 /**
@@ -109,7 +112,15 @@ final class PageDraft
 
         foreach ($this->blocks as $position => $block) {
             $data = $block['data'];
-            $variant = $data[BlockShape::VARIANT_KEY] ?? null;
+            $contract = resolve(BlockVocabulary::class)->get($block['type']);
+
+            // The layout the block shows: its own choice, else the saved
+            // scheme's — so a block that chose nothing still tells the model
+            // which layout it is looking at.
+            $stored = $data[BlockShape::VARIANT_KEY] ?? null;
+            $variant = $contract instanceof BlockType && (! is_string($stored) || $stored === '')
+                ? resolve(ActiveScheme::class)->variant($contract, null)
+                : $stored;
 
             // Appearance joins the variant in the parenthesised header rather
             // than the content JSON: both are presentation the model sets

@@ -20,9 +20,10 @@ use App\Design\DesignTokens;
  * `definition()->schemes`), never statically — and the slug is what the tokens
  * store ({@see DesignTokens::$scheme}), which is why the two must agree.
  *
- * Pure data. The behaviour that reads it — stamping a page, saving a
- * selection, grounding the assistant — lives on the actions and tools that
- * used to read the enum.
+ * Pure data. The behaviour that reads it — resolving a page's blocks at
+ * render, saving a selection, grounding the assistant — lives on
+ * {@see ActiveScheme}, the actions and the tools. A scheme is never copied
+ * into a block: it decides at render, and a block stores only explicit choices.
  */
 final readonly class Scheme
 {
@@ -35,9 +36,9 @@ final readonly class Scheme
      *                                                       block the theme
      *                                                       offers
      * @param  array<string, array<string, string>>  $blockAppearanceDefaults  `type => [axis => value]`,
-     *                                                                         deliberately partial; tone and
-     *                                                                         spacing are stamped onto blocks,
-     *                                                                         structural axes are read at render
+     *                                                                         deliberately partial; read at
+     *                                                                         render for every axis, never
+     *                                                                         copied into a block
      *                                                                         ({@see ActiveScheme})
      * @param  list<string>  $synonyms  the adjectives an operator reaches for
      *                                  ("premium", "warm") — disjoint across a

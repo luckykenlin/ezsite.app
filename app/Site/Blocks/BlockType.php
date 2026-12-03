@@ -62,8 +62,8 @@ final readonly class BlockType
      *                                       to live as literals in the blade files
      *                                       — declared here so tools, schemes and
      *                                       the inspector can QUERY them (the
-     *                                       StampSchemeDefaults known-limit this
-     *                                       fixes). Chrome declares none.
+     *                                       render-time alternation seeds from
+     *                                       them). Chrome declares none.
      * @param  array<string, array<string, string>>  $variantAxes  per-variant
      *                                                             default overrides,
      *                                                             `variant => [axis => value]`
