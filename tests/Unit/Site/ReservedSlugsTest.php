@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\Post;
-use App\Models\ReviewRequest;
 use App\Site\ReservedSlugs;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -12,7 +11,7 @@ use Stancl\Tenancy\Middleware\ScopeSessions;
 test('the reserved list covers every root route a page could hide behind', function (): void {
     // Derived from the constant the route is built from, so moving the prefix moves
     // the reservation with it.
-    expect(ReservedSlugs::all())->toBe([Post::PATH_PREFIX, ReviewRequest::PATH_PREFIX, 'sitemap.xml', 'robots.txt']);
+    expect(ReservedSlugs::all())->toBe([Post::PATH_PREFIX, 'sitemap.xml', 'robots.txt']);
 });
 
 test('the list tracks every root path the tenant routes actually claim', function (): void {
@@ -47,7 +46,7 @@ test('a root slug that a route already owns is reserved', function (string $slug
     'with slashes around it' => ['/updates/', true],
     'in capitals' => ['Updates', true],
     'the sitemap' => ['sitemap.xml', true],
-    'the review short link' => ['r', true],
+    'an ordinary one-letter page' => ['r', false],
     'an ordinary page' => ['about', false],
     'something merely similar' => ['updates-and-news', false],
 ]);
@@ -66,5 +65,5 @@ test('a generated slug steps around a reserved one visibly', function (): void {
 });
 
 test('the list reads as a sentence for the operator who tripped over it', function (): void {
-    expect(ReservedSlugs::describe())->toBe('updates, r, sitemap.xml and robots.txt');
+    expect(ReservedSlugs::describe())->toBe('updates, sitemap.xml and robots.txt');
 });

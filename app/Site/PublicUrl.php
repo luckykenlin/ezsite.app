@@ -6,7 +6,6 @@ namespace App\Site;
 
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\ReviewRequest;
 
 /**
  * The absolute public address of anything a tenant site serves.
@@ -20,7 +19,7 @@ use App\Models\ReviewRequest;
  */
 final readonly class PublicUrl
 {
-    public static function to(Page|Post|ReviewRequest $model): string
+    public static function to(Page|Post $model): string
     {
         return url($model->getUrl());
     }

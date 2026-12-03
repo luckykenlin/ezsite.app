@@ -56,6 +56,8 @@
 
 ### `review_requests`(催评,RLS 作用域)
 
+> **已落地的是简化版**:"Ask for reviews" 页的柜台二维码直接指向 Google 写评价链接(`BuildReviewDestinationUrl`),**没有** `review_requests` 表、`/r/{token}` 短链或点击统计——它们不属于垂直主题 MVP,已删除。下面是未来发送层(SMS/email 催评)的设计草案,不是当前代码。
+
 | 列 | 类型 | 说明 |
 |---|---|---|
 | id | bigint PK | |

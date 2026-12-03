@@ -5,32 +5,32 @@ declare(strict_types=1);
 namespace App\Actions\Reviews;
 
 use App\Models\Location;
-use App\Models\ReviewRequest;
-use App\Site\PublicUrl;
 use Illuminate\Support\HtmlString;
 
 /**
- * The "Ask for reviews" page's view model: one card per branch — the tracked
- * link, the QR to print, and (where the place id is missing) nothing, so the
- * page can say what to do about it.
+ * The "Ask for reviews" page's view model: one card per branch — the Google
+ * review URL and the QR to print, or (where the place id is missing) nothing,
+ * so the page can say what to do about it.
  *
- * Minting links on read is deliberate: the page IS the sending layer for the
- * counter-card channel, and a durable link per branch has to exist by the
- * time the owner prints it. The caller is expected to memoize per request
- * (the page uses a Livewire computed property), so a Livewire re-render does
- * not re-run the find-or-create loop or re-encode every QR.
+ * The caller is expected to memoize per request (the page uses a Livewire
+ * computed property), so a Livewire re-render does not re-encode every QR.
+ *
+ * COMPLIANCE: this asks real customers for honest reviews. There is no
+ * filtering step and there must never be one — review gating (asking only the
+ * happy ones) is banned outright by Yelp and incentivised reviews are banned
+ * by Google. The link is the same for everybody who is handed it.
  */
 final readonly class BuildReviewCards
 {
     public function __construct(
-        private BuildReviewLink $links,
+        private BuildReviewDestinationUrl $destination,
         private RenderReviewQr $qr,
     ) {
         //
     }
 
     /**
-     * @return list<array{location: Location, url: string|null, qr: HtmlString|null, clicked: bool}>
+     * @return list<array{location: Location, url: string|null, qr: HtmlString|null}>
      */
     public function handle(): array
     {
@@ -38,14 +38,12 @@ final readonly class BuildReviewCards
             ->primaryFirst()
             ->get()
             ->map(function (Location $location): array {
-                $request = $this->links->handle($location);
-                $url = $request instanceof ReviewRequest ? PublicUrl::to($request) : null;
+                $url = $this->destination->handle($location);
 
                 return [
                     'location' => $location,
                     'url' => $url,
                     'qr' => $url === null ? null : $this->qr->handle($url),
-                    'clicked' => $request instanceof ReviewRequest && $request->clicked_at !== null,
                 ];
             })
             ->all());

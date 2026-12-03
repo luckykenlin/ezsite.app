@@ -14,7 +14,7 @@ use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Computed;
 
 /**
- * The counter card: a tracked review link per branch, and a QR to print.
+ * The counter card: a Google review link per branch, and a QR to print.
  *
  * This is the highest-leverage screen in the whole updates feature and the cheapest
  * to build, which is worth saying out loud because it looks like the smallest.
@@ -44,11 +44,11 @@ final class AskForReviews extends Page
     /**
      * One card per branch, built by {@see BuildReviewCards}.
      *
-     * Computed, so the loop that mints links and encodes QR SVGs runs once per
+     * Computed, so the loop that encodes QR SVGs runs once per
      * request rather than on every Livewire re-render (collapsing the rules
      * section was re-querying every branch before this).
      *
-     * @return list<array{location: Location, url: string|null, qr: HtmlString|null, clicked: bool}>
+     * @return list<array{location: Location, url: string|null, qr: HtmlString|null}>
      */
     #[Computed]
     public function cards(): array
