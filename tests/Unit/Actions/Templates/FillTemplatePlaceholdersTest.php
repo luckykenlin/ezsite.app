@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Templates\FillTemplatePlaceholders;
+use App\Templates\PlaceholderSubstitution;
 use App\Templates\SiteTemplate;
 
 /**
@@ -44,17 +45,18 @@ it('replaces every placeholder in every template, leaving no literal braces behi
     SiteTemplate::cases(),
 ));
 
-it('falls back to the demo profile and each field example when nothing was answered', function (): void {
-    $template = SiteTemplate::NailSalon;
-    $definition = $template->definition();
+it("fills the template's own demo values when no answers are given", function (): void {
+    $definition = SiteTemplate::NailSalon->definition();
 
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition);
-    $strings = [...flattenStrings($filled['pages']), ...flattenStrings($filled['header']), ...flattenStrings($filled['footer'])];
+    $copy = implode(' ', [...flattenStrings($filled['pages']), ...flattenStrings($filled['header']), ...flattenStrings($filled['footer'])]);
 
-    expect(implode(' ', $strings))->toContain($definition->demoProfile->tagline)
-        // The skip path is only safe because an unanswered industry field
-        // resolves to its own example rather than to nothing.
-        ->toContain($definition->extraFields[0]->example);
+    // The demo site reads like a real shop: profile AND fact tokens both come
+    // from the template, never from the theme's replace-me prompts.
+    expect($copy)->toContain($definition->demoProfile->tagline)
+        ->toContain('Average rating, two hundred reviews')
+        ->toContain($definition->demoFacts['service_one'])
+        ->not->toContain('Replace');
 });
 
 it('prefers the answers over the fallbacks, and treats a blank answer as unanswered', function (): void {
@@ -76,8 +78,13 @@ it('prefers the answers over the fallbacks, and treats a blank answer as unanswe
         ->and($copy)->toContain('Portland')
         ->and($copy)->toContain('Twice-Cooked Pork')
         ->and($copy)->not->toContain($definition->demoProfile->name)
-        // Whitespace is not an answer.
-        ->and($copy)->toContain($definition->demoProfile->tagline);
+        // Whitespace is not an answer: the neutral line stands in, and the
+        // demo's tagline is not borrowed.
+        ->and($copy)->toContain(PlaceholderSubstitution::PROFILE_FALLBACKS['tagline'])
+        ->and($copy)->not->toContain($definition->demoProfile->tagline)
+        // A fact nobody answered keeps the theme's honest prompt.
+        ->and($copy)->toContain('Replace with your average rating')
+        ->and($copy)->not->toContain('4.9');
 });
 
 it('substitutes in a single pass, so an answer that looks like a placeholder is left alone', function (): void {

@@ -113,8 +113,10 @@ it('skips straight past the industry questions and still ships a full site', fun
     $this->runInTenant($tenant, function () use ($definition): void {
         $copy = (string) json_encode(Page::query()->pluck('blocks'));
 
-        // Skipping means the example content, not the half-typed answer.
-        expect($copy)->toContain($definition->extraFields[0]->example)
+        // Skipping means the theme's honest prompt, not the half-typed answer
+        // and not the demo's value.
+        expect($copy)->toContain('Replace with a service')
+            ->not->toContain($definition->demoFacts[$definition->extraFields[0]->key])
             ->not->toContain('half-typed');
     });
 });

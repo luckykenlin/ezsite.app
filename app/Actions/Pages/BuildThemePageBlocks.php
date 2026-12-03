@@ -7,6 +7,7 @@ namespace App\Actions\Pages;
 use App\Ai\SiteDraftValidator;
 use App\Site\BindResolver;
 use App\Templates\PlaceholderSubstitution;
+use App\Themes\CurrentTheme;
 use App\Themes\ThemePage;
 
 /**
@@ -23,9 +24,11 @@ use App\Themes\ThemePage;
  * designer's explicit choices and stay stored; the site's scheme is NOT copied
  * in, because it decides at render ({@see ResolveBlockStyles}).
  *
- * Unlike {@see \App\Actions\Templates\FillTemplatePlaceholders}, unanswered
- * tokens fall back to NEUTRAL copy rather than a demo profile: this runs on a
- * real tenant, and inventing a plausible-looking city or phone number would
+ * The page is the same vivid copy a template's signup fills, through the same
+ * policy ({@see PlaceholderSubstitution::values()}): the tenant's own rows
+ * answer the profile tokens, and no fact is ever answered — a rating, a price
+ * or a quote the page does not know stays the theme catalog's honest "replace
+ * this" prompt, because this runs on a real tenant and an invented fact would
  * be worse than an obvious replace-me.
  */
 final readonly class BuildThemePageBlocks
@@ -33,6 +36,7 @@ final readonly class BuildThemePageBlocks
     public function __construct(
         private BindResolver $binds,
         private SiteDraftValidator $validator,
+        private CurrentTheme $theme,
     ) {
         //
     }
@@ -42,7 +46,7 @@ final readonly class BuildThemePageBlocks
      */
     public function handle(ThemePage $page): array
     {
-        $values = $this->values();
+        $values = PlaceholderSubstitution::values($this->theme->definition()->placeholders, $this->profile());
 
         $blocks = $this->validator->blocks(
             PlaceholderSubstitution::fill($page->blocks, $values),
@@ -51,37 +55,37 @@ final readonly class BuildThemePageBlocks
         $meta = $page->metaDescription;
 
         return [
-            'title' => $page->title,
+            'title' => strtr($page->title, $values),
             'metaDescription' => $meta === null ? null : strtr($meta, $values),
             'blocks' => $blocks,
         ];
     }
 
     /**
-     * The substitution map from the tenant's own records — primary location
-     * first for the place-and-reach facts, business fields as the fallback,
-     * neutral replace-me copy when neither row answers.
+     * The profile answers from the tenant's own records — primary location
+     * first for the place-and-reach facts, business fields as the fallback;
+     * a token neither row answers is simply absent.
      *
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
-    private function values(): array
+    private function profile(): array
     {
         $business = $this->binds->business();
         $location = $this->binds->location(null);
 
         return [
-            '{business_name}' => $this->firstFilled([$business?->name], 'Your business'),
-            '{tagline}' => $this->firstFilled([$business?->tagline], 'A line that says what you do'),
-            '{city}' => $this->firstFilled([$location?->city], 'your area'),
-            '{phone}' => $this->firstFilled([$location?->phone, $business?->contact_phone], '(000) 000-0000'),
-            '{email}' => $this->firstFilled([$location?->email, $business?->contact_email], 'hello@example.com'),
+            'business_name' => $business?->name,
+            'tagline' => $business?->tagline,
+            'city' => $location?->city,
+            'phone' => $this->firstFilled([$location?->phone, $business?->contact_phone]),
+            'email' => $this->firstFilled([$location?->email, $business?->contact_email]),
         ];
     }
 
     /**
      * @param  list<string|null>  $candidates
      */
-    private function firstFilled(array $candidates, string $fallback): string
+    private function firstFilled(array $candidates): ?string
     {
         foreach ($candidates as $candidate) {
             if (is_string($candidate) && mb_trim($candidate) !== '') {
@@ -89,6 +93,6 @@ final readonly class BuildThemePageBlocks
             }
         }
 
-        return $fallback;
+        return null;
     }
 }

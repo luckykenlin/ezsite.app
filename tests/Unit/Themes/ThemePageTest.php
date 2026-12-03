@@ -40,7 +40,7 @@ function validateThemePage(Theme $theme, ThemePage $page): array
 {
     app()->instance(CurrentTheme::class, new CurrentTheme($theme->definition()));
 
-    return resolve(SiteDraftValidator::class)->blocks(fillThemePage($page));
+    return resolve(SiteDraftValidator::class)->blocks(fillThemePage($theme, $page));
 }
 
 /**
@@ -49,15 +49,15 @@ function validateThemePage(Theme $theme, ThemePage $page): array
  *
  * @return list<array<string, mixed>>
  */
-function fillThemePage(ThemePage $page): array
+function fillThemePage(Theme $theme, ThemePage $page): array
 {
-    return PlaceholderSubstitution::fill($page->blocks, [
-        '{business_name}' => 'The Lacquer Room',
-        '{tagline}' => 'Hand-painted nails, one chair at a time',
-        '{city}' => 'Savannah',
-        '{phone}' => '(912) 555-0184',
-        '{email}' => 'hello@lacquerroom.example',
-    ]);
+    return PlaceholderSubstitution::fill($page->blocks, PlaceholderSubstitution::values($theme->definition()->placeholders, [
+        'business_name' => 'The Lacquer Room',
+        'tagline' => 'Hand-painted nails, one chair at a time',
+        'city' => 'Savannah',
+        'phone' => '(912) 555-0184',
+        'email' => 'hello@lacquerroom.example',
+    ]));
 }
 
 it('survives the site draft validator with no block dropped', function (Theme $theme, ThemePage $page): void {
@@ -116,15 +116,15 @@ it('leaves no literal placeholder brace once every token is answered', function 
         }
     };
 
-    $walk(fillThemePage($page), $walk);
+    $walk(fillThemePage($theme, $page), $walk);
 
     expect($braces)->toBeEmpty();
 
-    // The meta description personalizes through the same map, so its tokens
-    // must be drawn from the same closed set the block copy uses.
-    preg_match_all('/\{([a-z_]+)}/', (string) $page->metaDescription, $matches);
+    // The title and meta description personalize through the same map, so
+    // their tokens must be drawn from the same closed set the block copy uses.
+    preg_match_all('/\{([a-z_]+)}/', $page->title.' '.$page->metaDescription, $matches);
 
-    expect($matches[1])->each->toBeIn(['business_name', 'tagline', 'city', 'phone', 'email']);
+    expect($matches[1])->each->toBeIn(array_keys(PlaceholderSubstitution::PROFILE_FALLBACKS));
 })->with('theme_pages');
 
 it('composes a page worth landing on: enough blocks, at most one hero', function (Theme $theme, ThemePage $page): void {
@@ -140,3 +140,33 @@ it('gives every page a label, a description, an icon and a title', function (The
         ->and($page->icon)->toBeInstanceOf(Heroicon::class)
         ->and($page->title)->not->toBeEmpty();
 })->with('theme_pages');
+
+it('declares every fact token its pages and chrome use, and uses every token it declares', function (Theme $theme): void {
+    $definition = $theme->definition();
+    $used = [];
+
+    foreach ([array_map(fn (ThemePage $page): array => $page->blocks, $definition->pages), $definition->chrome] as $tree) {
+        array_walk_recursive($tree, function (mixed $value) use (&$used): void {
+            if (is_string($value)) {
+                preg_match_all('/\{([a-z_]+)}/', $value, $matches);
+                $used = [...$used, ...$matches[1]];
+            }
+        });
+    }
+
+    $facts = array_diff(array_unique($used), array_keys(PlaceholderSubstitution::PROFILE_FALLBACKS));
+    $catalog = array_keys($definition->placeholders);
+
+    expect(array_diff($facts, $catalog))->toBeEmpty()
+        ->and(array_diff($catalog, $facts))->toBeEmpty()
+        // A fallback is a prompt, not a claim: substitution is single-pass, so
+        // a token inside one would print literally.
+        ->and($definition->placeholders)->each->not->toMatch('/\{[a-z_]+}/');
+})->with(fn (): array => array_map(fn (Theme $theme): array => [$theme], Theme::cases()));
+
+it('lets exactly one page per theme land on the home path', function (Theme $theme): void {
+    $slugs = array_map(fn (ThemePage $page): string => $page->slug(), $theme->definition()->pages);
+
+    expect(array_keys($slugs, '/', true))->toBe(['home'])
+        ->and($slugs)->toBe(array_unique($slugs));
+})->with(fn (): array => array_map(fn (Theme $theme): array => [$theme], Theme::cases()));

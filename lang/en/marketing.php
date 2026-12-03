@@ -308,7 +308,7 @@ return [
 
         'questions' => [
             'title' => 'What we’ll ask you',
-            'note' => 'All optional — skip them and the example copy stays.',
+            'note' => 'All optional — skip them and the page keeps a “replace this” prompt.',
         ],
 
         'mobile' => [
@@ -347,8 +347,8 @@ return [
         'city' => 'Town or city',
         'phone' => 'Phone',
 
-        'content_intro' => 'These go straight onto your pages. Leave any of them blank — or skip the lot — and the template’s example content stays until you change it in the editor.',
-        'skip' => 'Skip — use example content, edit later',
+        'content_intro' => 'These go straight onto your pages. Leave any of them blank — or skip the lot — and the page keeps a “replace this” prompt until you fill it in the editor.',
+        'skip' => 'Skip — fill these in later in the editor',
 
         'account_intro' => 'Last step. This is the account you’ll sign in with to edit your site.',
         'email' => 'Email',

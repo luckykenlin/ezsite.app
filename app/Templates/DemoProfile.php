@@ -9,10 +9,11 @@ namespace App\Templates;
  * the single Location that the bind-capable blocks (`contact`, the header and
  * footer) resolve against.
  *
- * It doubles as the fallback for every unanswered placeholder, which is why
- * the fields mirror the wizard's step-1 questions exactly. A visitor who skips
- * the guided form gets this profile's copy — complete, publishable and
- * obviously replaceable — rather than a page with `{city}` printed on it.
+ * It answers the five profile tokens of the DEMO site only, which is why the
+ * fields mirror the wizard's step-1 questions exactly. An owner's signup never
+ * reads it: a profile token they leave blank falls back to neutral copy
+ * ({@see PlaceholderSubstitution::PROFILE_FALLBACKS}), because the demo's town
+ * and phone number belong to its invented business.
  */
 final readonly class DemoProfile
 {

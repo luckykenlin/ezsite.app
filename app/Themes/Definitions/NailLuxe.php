@@ -10,11 +10,13 @@ use App\Design\FontPair;
 use App\Design\MotionStyle;
 use App\Design\RadiusScale;
 use App\Design\TypeStyle;
+use App\Themes\Definitions\NailLuxe\Chrome;
 use App\Themes\Definitions\NailLuxe\Pages\Artists;
 use App\Themes\Definitions\NailLuxe\Pages\Contact;
 use App\Themes\Definitions\NailLuxe\Pages\Home;
 use App\Themes\Definitions\NailLuxe\Pages\Services;
 use App\Themes\Definitions\NailLuxe\Pages\Work;
+use App\Themes\Definitions\NailLuxe\Placeholders;
 use App\Themes\Scheme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
@@ -132,6 +134,8 @@ final readonly class NailLuxe
             stylesheet: 'resources/themes/nail-luxe/theme.css',
             schemes: self::schemes(),
             pages: self::pages(),
+            chrome: Chrome::blocks(),
+            placeholders: Placeholders::catalog(),
         );
     }
 

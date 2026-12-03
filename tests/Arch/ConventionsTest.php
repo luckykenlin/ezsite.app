@@ -14,6 +14,8 @@ use App\Models\Location;
 use App\Models\Page;
 use App\Models\SiteSetting;
 use App\Templates\SiteTemplate;
+use App\Themes\Definitions\NailLuxe\Chrome;
+use App\Themes\Definitions\NailLuxe\Placeholders;
 use App\Themes\Theme;
 
 /**
@@ -74,11 +76,17 @@ arch('template definitions expose exactly one entry point')
 
 arch('theme definitions and their pages are final readonly artifacts with one entry point')
     // Same reasoning as templates: a theme (and every page it designs) is a
-    // versioned artifact a diff can read, never a row.
+    // versioned artifact a diff can read, never a row. The chrome and the
+    // placeholder catalog are the theme's other designed data, so they are
+    // artifacts too, each with the one static accessor its theme reads.
     ->expect('App\Themes\Definitions')
     ->toBeFinal()
-    ->toBeReadonly()
-    ->toHaveMethod('definition');
+    ->toBeReadonly();
+
+arch('every theme definition and page exposes definition()')
+    ->expect('App\Themes\Definitions')
+    ->toHaveMethod('definition')
+    ->ignoring([Chrome::class, Placeholders::class]);
 
 arch('page blocks extend the app base block and are final')
     ->expect('App\Filament\Fabricator\PageBlocks')

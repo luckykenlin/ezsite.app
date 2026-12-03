@@ -189,8 +189,8 @@ final class ApplyTemplate extends Component
 
     /**
      * Skip the industry questions: clear whatever was half-typed and move on.
-     * The example content then fills every placeholder — see
-     * {@see \App\Actions\Templates\FillTemplatePlaceholders}.
+     * Every fact the pages leave open then keeps the theme's honest "replace
+     * this" prompt — see {@see \App\Actions\Templates\FillTemplatePlaceholders}.
      */
     public function skipDetails(): void
     {

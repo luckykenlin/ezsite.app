@@ -38,16 +38,16 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
             ->and($business->brand_primary)->toBe($definition->brandPrimary)
             ->and($business->scheme)->toBe($definition->scheme)
             ->and(Location::query()->sole()->city)->toBe($definition->demoProfile->city)
-            ->and($pages)->toHaveSameSize($definition->pages)
+            ->and($pages)->toHaveSameSize($definition->pages())
             ->and($pages->pluck('status')->unique()->all())->toBe([PageStatus::Published])
-            ->and($pages->pluck('slug')->all())->toBe(array_column($definition->pages, 'slug'));
+            ->and($pages->pluck('slug')->all())->toBe(array_column($definition->pages(), 'slug'));
 
         // The template's own navigation labels survive: ApplySiteDraft only
         // stamps a generated nav when the tenant has none, and the chrome is
         // saved first.
         $header = SiteSetting::query()->sole()->header;
 
-        expect($header[0]['data']['nav_links'])->toBe($definition->chrome[0]['data']['nav_links']);
+        expect($header[0]['data']['nav_links'])->toBe($definition->chrome()[0]['data']['nav_links']);
 
         // Every page is real content, not a placeholder scaffold.
         foreach ($pages as $page) {
@@ -55,7 +55,18 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
                 ->and(json_encode($page->blocks))->not->toContain('{business_name}');
         }
 
-        expect($template->demoSubdomain())->toStartWith('demo-');
+        // The demo is the one place the template's invented facts live: its
+        // figures, its menu and its voices are all present, and none of the
+        // theme's replace-me prompts is.
+        $encode = static fn (mixed $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $copy = $encode($pages->pluck('blocks'));
+
+        foreach (['figure_one', 'figure_one_label', 'service_one', 'review_one', 'review_two_author', 'founder_name', 'walk_ins_answer'] as $fact) {
+            expect($copy)->toContain(mb_trim($encode($definition->demoFacts[$fact]), '"'));
+        }
+
+        expect($copy)->not->toContain('Replace ')
+            ->and($template->demoSubdomain())->toStartWith('demo-');
     });
 })->with(fn (): array => array_map(
     fn (SiteTemplate $template): array => [$template],
@@ -79,7 +90,7 @@ it('re-runs onto the same tenant, replacing last deploy s published pages', func
     $this->runInTenant($second, function () use ($template): void {
         expect(Business::query()->count())->toBe(1)
             ->and(Location::query()->count())->toBe(1)
-            ->and(Page::query()->count())->toBe(count($template->definition()->pages))
+            ->and(Page::query()->count())->toBe(count($template->definition()->pages()))
             // Published pages are overwritten here, unlike on the AI path —
             // nobody hand-edits a demo site, and the deploy is the source of
             // truth for what it says.

@@ -6,6 +6,7 @@ use App\Actions\Pages\BuildThemePageBlocks;
 use App\Models\Location;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockShape;
+use App\Templates\SiteTemplate;
 use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemePage;
@@ -34,10 +35,10 @@ it('personalizes the copy from the business and its primary location', function 
 
     $built = buildThemePageFor($tenant, 'home');
 
-    expect($built['title'])->toBe('Home')
-        ->and($built['metaDescription'])->toBe('The Lacquer Room — Hand-painted nails, one chair at a time. A nail studio in Savannah.')
+    expect($built['title'])->toBe('The Lacquer Room')
+        ->and($built['metaDescription'])->toBe('The Lacquer Room — Hand-painted nails, one chair at a time. Structured gel and freehand nail art in Savannah, by appointment.')
         ->and($built['blocks'][0]['data']['eyebrow'])->toBe('Nail studio · Savannah')
-        ->and($built['blocks'][0]['data']['subheading'])->toStartWith('Hand-painted nails, one chair at a time.')
+        ->and($built['blocks'][0]['data']['heading'])->toBe('Nails, painted *slowly* and by hand')
         ->and($built['blocks'][1]['type'])->toBe('credentials')
         ->and($built['blocks'][1]['data']['quote_role'])->toBe('Founder, The Lacquer Room');
 
@@ -67,7 +68,7 @@ it('answers every token with neutral replace-me copy when no rows exist', functi
     $built = buildThemePageFor($tenant, 'home');
 
     expect($built['blocks'][0]['data']['eyebrow'])->toBe('Nail studio · your area')
-        ->and($built['metaDescription'])->toBe('Your business — A line that says what you do. A nail studio in your area.')
+        ->and($built['metaDescription'])->toBe('Your business — A line that says what you do. Structured gel and freehand nail art in your area, by appointment.')
         ->and(end(buildThemePageFor($tenant, 'services')['blocks'])['data']['cta_label'])->toBe('Call (000) 000-0000');
 });
 
@@ -121,5 +122,27 @@ it('carries the image queries through under the reserved transit key', function 
 
     $built = buildThemePageFor($tenant, 'home');
 
-    expect($built['blocks'][0]['data'][BlockShape::IMAGE_QUERY_KEY])->toBe('manicure hands close up soft light');
+    expect($built['blocks'][0]['data'][BlockShape::IMAGE_QUERY_KEY])->toBe('manicure hands soft light');
+});
+
+it('keeps the vivid copy and answers every fact with an honest prompt, never a demo value', function (): void {
+    $tenant = Tenant::factory()->create();
+    $this->createTenantBusiness($tenant, ['name' => 'Jade Pearl', 'tagline' => 'Nails with patience']);
+    $this->runInTenant($tenant, fn () => Location::query()->firstOrFail()->update(['city' => 'Portland']));
+
+    $copy = (string) json_encode(buildThemePageFor($tenant, 'home')['blocks'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $demo = SiteTemplate::NailSalon->definition();
+
+    // The theme's own voice and the owner's own details...
+    expect($copy)->toContain('Nails, painted *slowly* and by hand')
+        ->toContain('Nail studio · Portland')
+        ->toContain('Founder, Jade Pearl')
+        // ...with a prompt wherever the page would otherwise assert a fact.
+        ->toContain('Replace with your average rating')
+        ->toContain('Replace this with a sentence from the owner')
+        ->toContain('Replace with a service')
+        ->not->toContain('4.9')
+        ->not->toContain($demo->demoFacts['founder_quote'])
+        ->not->toContain($demo->demoFacts['review_one'])
+        ->not->toContain($demo->demoFacts['offer_heading']);
 });

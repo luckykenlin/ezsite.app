@@ -23,9 +23,15 @@ use Filament\Support\Icons\Heroicon;
  *
  * `$blocks` is in {@see \App\Ai\SiteDraftValidator} INPUT shape — flat
  * `variant`/`tone`/`spacing` siblings of `type`/`data`, an unprefixed
- * `image_query` inside `data` — for the same reason templates author in it: a
- * page that drifts from what the validator lets through renders through a path
- * nothing else uses. `ThemePageTest` runs every one through the validator.
+ * `image_query` inside `data` — so a page that drifts from what the validator
+ * lets through cannot exist. `ThemePageTest` runs every one through the
+ * validator.
+ *
+ * The page is the single source of its structure AND copy: a template only
+ * names it by key ({@see \App\Templates\TemplateDefinition::$pageKeys}) and
+ * supplies demo values for the `{tokens}` the copy leaves open. Copy that
+ * asserts a fact about a business is such a token, declared in the theme's
+ * {@see ThemeDefinition::$placeholders}.
  *
  * No slug for the picker: a created page's slug is derived from whatever title
  * the operator (or `$title`) supplies by
@@ -44,6 +50,7 @@ final readonly class ThemePage
 {
     /**
      * @param  string  $key  stable identifier, the picker's form value
+     * @param  string  $title  may carry tokens (`{business_name}`), filled with the blocks
      * @param  list<array<string, mixed>>  $blocks  SiteDraftValidator INPUT shape
      * @param  string|null  $draftSlug  e.g. `/about`; null when the AI site
      *                                  draft may not produce this page
@@ -59,5 +66,14 @@ final readonly class ThemePage
         public ?string $draftSlug = null,
     ) {
         //
+    }
+
+    /**
+     * The path this page lands on when a template builds a site: its draft
+     * slug, or `/` for the one page that has none — the home page.
+     */
+    public function slug(): string
+    {
+        return $this->draftSlug ?? '/';
     }
 }

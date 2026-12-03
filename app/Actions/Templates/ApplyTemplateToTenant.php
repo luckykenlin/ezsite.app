@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
  *
  * One ordering constraint is load-bearing: chrome is saved BEFORE the draft,
  * because {@see ApplySiteDraft} only stamps a navigation when the tenant has
- * none. Saving the template's own header first is what keeps its hand-written
+ * none. Saving the theme's own header first is what keeps its hand-written
  * nav labels ("Work", "Visit") instead of page titles.
  *
  * The validator and the draft writer are resolved INSIDE {@see handle()},
@@ -72,7 +72,11 @@ final readonly class ApplyTemplateToTenant
                     ...$definition->businessAttributes(),
                     ...($details instanceof SignupDetails ? [
                         'name' => $details->businessName,
-                        'tagline' => $details->tagline ?? $definition->demoProfile->tagline,
+                        // No demo-profile fallback for the tagline, description or city:
+                        // they describe the demo's invented business, and a blank here
+                        // is what the pages' neutral fallbacks answer.
+                        'tagline' => $details->tagline,
+                        'description' => null,
                         'contact_email' => $details->email,
                         // No demo-profile fallback: the template's number belongs
                         // to its invented business, and a real site advertising it
@@ -90,7 +94,7 @@ final readonly class ApplyTemplateToTenant
                     ...$definition->locationAttributes(),
                     ...($details instanceof SignupDetails ? [
                         'label' => $details->businessName,
-                        'city' => $details->city ?? $definition->demoProfile->city,
+                        'city' => $details->city,
                         // The template's street address belongs to its invented
                         // business, not to this one — better blank than wrong, and
                         // the location form is the first thing the editor offers.
@@ -102,7 +106,7 @@ final readonly class ApplyTemplateToTenant
                 ],
             );
 
-            $content = $this->fillPlaceholders->handle($definition, $details?->placeholders() ?? []);
+            $content = $this->fillPlaceholders->handle($definition, $details?->placeholders());
 
             $this->saveSiteChrome->handle($content['header'], $content['footer']);
 

@@ -28,6 +28,17 @@ namespace App\Themes;
  * `draftSlug` is also the closed menu of supporting pages the AI site draft may
  * produce ({@see draftSlugs()}) — a theme decides both, because both are pages
  * built from its own blocks and variants.
+ *
+ * `$chrome` is the header and footer a site on this theme opens with, in the
+ * same input shape as a page's blocks. A theme owns its chrome for the reason it
+ * owns its pages: the structure and the copy are one design, and a template is
+ * only the fill data pointed at it.
+ *
+ * `$placeholders` is the theme's catalog of FACT tokens: every `{token}` in its
+ * pages and chrome other than the five profile tokens, each mapped to the honest
+ * "replace this" text an owner sees until they write their own. Declared once,
+ * here, so a page names a fact by token and never carries an invented one; a
+ * demo template overrides them with its own demo values.
  */
 final readonly class ThemeDefinition
 {
@@ -39,6 +50,8 @@ final readonly class ThemeDefinition
      *                                                    display order; the
      *                                                    first is the default
      * @param  array<string, ThemePage>  $pages  keyed by key, in display order
+     * @param  list<array{type: string, data: array<string, mixed>}>  $chrome  header and footer block entries
+     * @param  array<string, string>  $placeholders  `token => owner fallback`, tokens without braces
      */
     public function __construct(
         public string $label,
@@ -46,6 +59,8 @@ final readonly class ThemeDefinition
         public string $stylesheet,
         public array $schemes,
         public array $pages = [],
+        public array $chrome = [],
+        public array $placeholders = [],
     ) {
         //
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Pages\CreateThemePage;
 use App\Enums\PageStatus;
 use App\Jobs\PopulateDraftImagesJob;
+use App\Models\Location;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockShape;
@@ -44,6 +45,27 @@ it('creates a draft page named after the theme page, seeded with its blocks', fu
 
     expect($page->blocks[0]['type'])->toBe('hero')
         ->and($page->blocks[0]['data'][BlockShape::VARIANT_KEY])->toBe('editorial');
+});
+
+it("creates the services page with the theme's vivid copy, the owner's details and honest prompts for facts", function (): void {
+    $tenant = Tenant::factory()->create();
+    $this->createTenantBusiness($tenant, ['name' => 'Jade Pearl', 'contact_phone' => '(415) 555-0199']);
+    $this->runInTenant($tenant, fn () => Location::query()->firstOrFail()->update(['city' => 'Portland', 'phone' => '(415) 555-0199']));
+
+    $page = createThemePageFor($tenant, 'services');
+    $copy = (string) json_encode($page->blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    expect($page->title)->toBe('Services')
+        ->and($page->seo_description)->toBe('Manicures, pedicures and nail art at Jade Pearl in Portland, with prices and how long each appointment takes.')
+        ->and($copy)->toContain('What a chair *gets you*')
+        ->toContain('Asked at the *desk*')
+        ->toContain('Call (415) 555-0199')
+        // Every fact is a prompt; none is the demo studio's.
+        ->toContain('Replace with a service')
+        ->toContain('Replace this with your own answer.')
+        ->not->toContain('Structured gel manicure')
+        ->not->toContain('Tuesday afternoons')
+        ->not->toContain('fifteen dollars');
 });
 
 it('lets the operator name the page over the theme page default', function (): void {

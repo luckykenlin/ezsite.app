@@ -16,10 +16,10 @@ use Illuminate\Support\Facades\Lang;
  * enumerability that the gallery, the router (`/templates/{template}` binds
  * this enum directly), `demo:seed` and every test iterate over.
  *
- * Each case's page structure lives in its own class under {@see Definitions} —
- * one `match` returning a dozen 250-line literals would be a single unreadable
- * method — and this enum is the index plus the accessors for the
- * gallery-facing prose, which lives under `marketing.templates` in
+ * Each case's fill data lives in its own class under {@see Definitions} —
+ * which theme pages it includes, who the demo business is, what the photo
+ * searches are; the pages themselves belong to its theme — and this enum is the
+ * index plus the accessors for the gallery-facing prose, which lives under `marketing.templates` in
  * `lang/{locale}/marketing.php`.
  */
 enum SiteTemplate: string
