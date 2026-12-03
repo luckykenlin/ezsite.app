@@ -9,9 +9,9 @@ namespace App\Design;
  * hexes — arriving from the Site Styles panel, an AI tool call or a cache
  * entry.
  *
- * A selection is NOT a token set. The eight axes on {@see DesignTokens} belong
+ * A selection is NOT a token set. The five axes on {@see DesignTokens} belong
  * to a scheme; what an operator or the assistant selects is a
- * theme scheme (which supplies all eight at once) and, when that scheme is
+ * theme scheme (which supplies all five at once) and, when that scheme is
  * built on the brand palette, the three brand colours. So the only keys that
  * survive here are the ones a design surface can act on, and the staged
  * shape has nowhere to carry an axis — the reader resolves the slug through

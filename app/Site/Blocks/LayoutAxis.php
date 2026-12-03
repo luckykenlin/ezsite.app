@@ -11,8 +11,8 @@ use LogicException;
  *
  * Two kinds, and the split is the point. Tone and spacing are per-block
  * choices: stored in `data.appearance`, editable in the panel, settable by the
- * AI ({@see self::stored()}). The other five — width, align, columns, item
- * style, image shape — are STRUCTURE, and the theme owns structure: they are
+ * AI ({@see self::stored()}). The other four — width, align, columns and item
+ * style — are STRUCTURE, and the theme owns structure: they are
  * never stored, never offered to an editor or a model, and resolve at render
  * from the active scheme's entry, then the theme's per-variant overrides, then
  * the block type's defaults ({@see SectionLayout::resolve()},
@@ -39,8 +39,6 @@ enum LayoutAxis: string
 
     case ItemStyle = 'item_style';
 
-    case ImageShape = 'image_shape';
-
     /**
      * The axes a block may carry in `data.appearance` — the only ones an
      * editor or the AI can change. The rest are theme constants.
@@ -55,7 +53,7 @@ enum LayoutAxis: string
     /**
      * The value enum behind this axis.
      *
-     * @return class-string<SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>
+     * @return class-string<SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>
      */
     public function enumClass(): string
     {
@@ -66,7 +64,6 @@ enum LayoutAxis: string
             self::Align => SectionAlign::class,
             self::Columns => SectionColumns::class,
             self::ItemStyle => SectionItemStyle::class,
-            self::ImageShape => SectionImageShape::class,
         };
     }
 

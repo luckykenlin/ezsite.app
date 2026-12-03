@@ -64,11 +64,9 @@ enum SectionTone: string
         return match ($this) {
             self::Base => 'bg-base-100 text-base-content',
             self::Muted => 'bg-base-200 text-base-content',
-            // Not `bg-primary`: the accent surface is a token
-            // (App\Design\AccentStyle fills --accent-surface, which may be a
-            // gradient), and only a component class in the theme stylesheet
-            // (resources/themes/{theme}/theme.css) can consume
-            // it — a Tailwind utility cannot carry a var-driven gradient.
+            // Not `bg-primary`: the accent surface is a component class in the
+            // theme stylesheet (resources/themes/{theme}/theme.css), which owns
+            // how the brand colour is painted behind a section.
             self::Accent => 'site-tone-accent',
             self::Inverted => 'bg-neutral text-neutral-content',
             self::Plain => '',
@@ -109,7 +107,7 @@ enum SectionTone: string
      *
      * The answer there is to INVERT the band's own pair rather than to reach for
      * another palette slot. `btn-neutral` looks obvious on a brand band and is
-     * not: on a monochrome palette (App\Design\ColorPalette::Charcoal, ::Stone)
+     * not: on a monochrome palette
      * primary and neutral are both near-black, so a neutral button on an accent
      * band disappears for exactly the same reason. A band's own CONTENT colour is
      * the one thing guaranteed to read against it — ColorPaletteTest enforces

@@ -1213,7 +1213,7 @@
  * Each `.pe-specimen` carries a full theme variable set in its `style`
  * attribute (App\Design\ThemeVariables::inline over a scheme's token set),
  * and every rule below paints itself FROM those variables. That is the whole
- * mechanism: `--accent-surface` is already a background value, `--font-heading`
+ * mechanism: `--color-primary` is already a background value, `--font-heading`
  * is already the face, so a specimen is the real thing at miniature scale
  * rather than a drawing of it. One specimen per scheme, drawing the whole
  * look — the per-axis facets went with the free design axes.
@@ -1265,14 +1265,14 @@
 }
 
 /* The button reads two axes at once — `--radius-field` for its corner and
-   `--accent-surface` for its fill. */
+   `--color-primary` for its fill. */
 .pe-specimen-button {
     padding: 0.3125rem 0.875rem;
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
     border-radius: var(--radius-field);
-    background: var(--accent-surface);
+    background: var(--color-primary);
     color: var(--color-primary-content);
 }
 

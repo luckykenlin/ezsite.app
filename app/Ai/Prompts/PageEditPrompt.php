@@ -187,8 +187,8 @@ final readonly class PageEditPrompt implements Stringable
             // renders whatever its own layout was designed to do, NOT that it is
             // unstyled and waiting to be fixed.
             ."\nEvery section also has a background and vertical spacing, set with "
-            .'SetBlockAppearance. Columns, width, header alignment, card or plain items and image '
-            .'shape are not settable: they come with the section\'s layout, so "two columns" or '
+            .'SetBlockAppearance. Columns, width, header alignment and card or plain items '
+            .'are not settable: they come with the section\'s layout, so "two columns" or '
             .'"drop the cards" means switching its layout with SetBlockVariant, or saying the '
             .'theme does not offer it. The page outline names a background or spacing only where '
             .'one has been set; a section without them uses what its layout was designed to do, '

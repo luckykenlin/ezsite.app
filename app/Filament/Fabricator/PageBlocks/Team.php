@@ -55,7 +55,6 @@ final class Team extends Block
         'align' => 'center',
         'columns' => 'three',
         'item_style' => 'plain',
-        'image_shape' => 'circle',
     ];
 
     /**

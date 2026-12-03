@@ -77,7 +77,6 @@ final class Offerings extends Block
         'align' => 'center',
         'columns' => 'three',
         'item_style' => 'card',
-        'image_shape' => 'wide',
     ];
 
     /**

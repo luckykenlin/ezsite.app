@@ -51,7 +51,7 @@ it('refuses to edit, offer or resolve a structural axis', function (LayoutAxis $
     expect(fn (): mixed => $axis->resolve('wide'))
         ->toThrow(LogicException::class, 'belongs to the theme')
         ->and(fn (): string => $axis->label())->toThrow(LogicException::class);
-})->with([LayoutAxis::Width, LayoutAxis::Align, LayoutAxis::Columns, LayoutAxis::ItemStyle, LayoutAxis::ImageShape]);
+})->with([LayoutAxis::Width, LayoutAxis::Align, LayoutAxis::Columns, LayoutAxis::ItemStyle]);
 
 it('stores exactly tone and spacing; the other five axes belong to the theme', function (): void {
     expect(LayoutAxis::stored())->toBe([LayoutAxis::Tone, LayoutAxis::Spacing]);

@@ -10,7 +10,7 @@ use Illuminate\Support\HtmlString;
 /**
  * Compiles a business's design tokens into the runtime CSS-variable
  * overrides the tenant site's <head> emits. Always the full deterministic
- * set — colors, radius, density, fonts — so rendering never depends on
+ * set — colors, radius, spacing, fonts — so rendering never depends on
  * which keys happen to be stored. Every value comes from an enum constant
  * or a regex-validated hex; nothing user-controlled reaches the style tag
  * unescaped.
@@ -27,6 +27,21 @@ use Illuminate\Support\HtmlString;
 final class ThemeVariables
 {
     /**
+     * Tailwind's root spacing unit and DaisyUI's control sizes, nudged ~12%
+     * wider than the framework default so every spacing utility in the block
+     * views breathes at once. Every scheme runs this one density, so it is a
+     * constant rather than a token; a theme that wants another reintroduces
+     * the axis.
+     *
+     * @var array<string, string>
+     */
+    private const array SPACING = [
+        '--spacing' => '0.28125rem',
+        '--size-field' => '0.28125rem',
+        '--size-selector' => '0.28125rem',
+    ];
+
+    /**
      * @return array<string, string>
      */
     public static function variablesFor(DesignTokens $tokens, ?Business $business = null): array
@@ -34,17 +49,14 @@ final class ThemeVariables
         return [
             ...$tokens->palette->colors($business),
             ...$tokens->radius->variables(),
-            ...$tokens->density->variables(),
+            ...self::SPACING,
             ...$tokens->typeStyle->variables(),
-            ...$tokens->divider->variables(),
-            ...$tokens->accent->variables(),
             ...$tokens->motion->variables(),
             '--font-sans' => $tokens->fontPair->bodyStack(),
             '--font-heading' => $tokens->fontPair->headingStack(),
-            // Not a custom property, but it belongs in the same :root block:
-            // without it a dark palette gets light-scheme form controls and
-            // scrollbars, which is the one part of the page CSS cannot paint.
-            'color-scheme' => $tokens->palette->isDark() ? 'dark' : 'light',
+            // Not a custom property, but it belongs in the same :root block.
+            // Every palette is light, so native controls and scrollbars are too.
+            'color-scheme' => 'light',
         ];
     }
 

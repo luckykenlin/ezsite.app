@@ -56,9 +56,9 @@ it('loads the real font faces the specimens are drawn in', function (): void {
 
     // Every family a pair can resolve to, registered from one linked sheet. An
     // empty set is what a 404 or a wrong build path looks like.
-    // One display serif, one poster grotesque and one text sans: three
-    // different files from three different FontPair cases.
-    expect($families)->toContain('Bodoni Moda', 'Archivo Black', 'Public Sans');
+    // One high-contrast display serif, one single-cut quiet serif and one text
+    // sans: files from three different FontPair cases.
+    expect($families)->toContain('Bodoni Moda', 'Instrument Serif', 'Karla');
 
     $browser->assertNoJavaScriptErrors();
 });

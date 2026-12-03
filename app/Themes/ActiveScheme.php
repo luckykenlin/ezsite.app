@@ -18,7 +18,7 @@ use App\Site\Blocks\BlockType;
  * comes from its `blockVariantDefaults` ({@see variant()}); its tone and
  * spacing from `blockAppearanceDefaults` (resolved over the page by
  * {@see \App\Actions\Pages\ResolveBlockStyles}); and its structure — width,
- * alignment, columns, item style, image shape — from the same map
+ * alignment, columns, item style — from the same map
  * ({@see axis()}), never stored on a block. All follow the same source: the saved business's `scheme`
  * slug, or, while the editor previews an unsaved site-style draft, the
  * draft's slug ({@see stage()}, called once by the preview controller with the

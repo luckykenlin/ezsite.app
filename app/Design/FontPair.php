@@ -30,29 +30,18 @@ use Illuminate\Support\Str;
  */
 enum FontPair: string
 {
-    case Signage = 'signage';
     case WarmEditorial = 'warm-editorial';
     case HighContrast = 'high-contrast';
-    case NeoGrotesque = 'neo-grotesque';
-    case Contemporary = 'contemporary';
-    case Soft = 'soft';
     case QuietSerif = 'quiet-serif';
 
     public function headingFamily(): string
     {
         return match ($this) {
-            // A true poster grotesque — the lettering above a takeaway
-            // counter, which is exactly the register a burger or pizza shop
-            // is already using on its own shopfront.
-            self::Signage => 'Archivo Black',
             self::WarmEditorial => 'Newsreader',
             // A didone: hairline thins against heavy stems, which is the
             // vocabulary of every salon and spa that has ever printed a price
             // list.
             self::HighContrast => 'Bodoni Moda',
-            self::NeoGrotesque => 'Schibsted Grotesk',
-            self::Contemporary => 'Bricolage Grotesque',
-            self::Soft => 'Gabarito',
             self::QuietSerif => 'Instrument Serif',
         };
     }
@@ -60,43 +49,15 @@ enum FontPair: string
     public function bodyFamily(): string
     {
         return match ($this) {
-            self::Signage => 'Archivo',
             self::WarmEditorial => 'Figtree',
             self::HighContrast => 'Karla',
-            self::NeoGrotesque, self::Contemporary => 'Public Sans',
-            self::Soft => 'Onest',
             self::QuietSerif => 'Instrument Sans',
         };
     }
 
-    /**
-     * Whether this pair's HEADING face is drawn finely enough to be set at a
-     * weight under 500 — the pairing rule {@see TypeStyle::Serene} depends on.
-     *
-     * A missing weight snaps to the nearest bundled one, which usually just
-     * softens a style. For a light display face it does the opposite: the whole
-     * point of a hairline serif at 6rem is the hairlines, and snapping 300 to
-     * 500 replaces the look with a slightly-too-small version of a different
-     * one. So this is a property of the FACE, not only of what is bundled.
-     *
-     * Newsreader carries it because it is a high-contrast text serif that ships
-     * a real 300 and holds its shape at display size. Bodoni Moda is the other
-     * fine-drawn face here and deliberately does NOT: its lightest cut is 400,
-     * so a 300 would snap, which is the exact failure this guards.
-     */
-    public function supportsLightDisplay(): bool
-    {
-        return $this === self::WarmEditorial;
-    }
-
     public function headingStack(): string
     {
-        $fallback = match ($this) {
-            self::WarmEditorial, self::HighContrast, self::QuietSerif => 'ui-serif, Georgia, serif',
-            default => 'ui-sans-serif, system-ui, sans-serif',
-        };
-
-        return sprintf("'%s', %s", $this->headingFamily(), $fallback);
+        return sprintf("'%s', ui-serif, Georgia, serif", $this->headingFamily());
     }
 
     public function bodyStack(): string

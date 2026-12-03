@@ -26,7 +26,7 @@ use InvalidArgumentException;
 final readonly class SectionLayout
 {
     /**
-     * @param  array<string, SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>  $resolved
+     * @param  array<string, SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>  $resolved
      */
     private function __construct(
         private BlockType $type,
@@ -282,11 +282,6 @@ final readonly class SectionLayout
         return $style instanceof SectionItemStyle && $style->isCard();
     }
 
-    public function image(): string
-    {
-        return $this->axis(LayoutAxis::ImageShape)->classes();
-    }
-
     /**
      * The contract's tone default (as its stored string), for the shell:
      * views pass `:tone="$layout->toneDefault()"` so the default leaves the
@@ -302,7 +297,7 @@ final readonly class SectionLayout
         return $this->type->axisDefault(LayoutAxis::Spacing, $this->variant);
     }
 
-    private function axis(LayoutAxis $axis): SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth
+    private function axis(LayoutAxis $axis): SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth
     {
         return $this->resolved[$axis->value]
             ?? throw new InvalidArgumentException(

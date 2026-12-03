@@ -58,7 +58,6 @@ final class Gallery extends Block
         'spacing' => 'normal',
         'width' => 'wide',
         'columns' => 'three',
-        'image_shape' => 'square',
     ];
 
     /**

@@ -21,8 +21,8 @@ it('always paints a background and foreground together', function (SectionTone $
     }
 
     expect($classes)->not->toBeEmpty()
-        // The accent surface is a single component class, because only CSS can
-        // consume the var-driven gradient the AccentStyle token may put there.
+        // The accent surface is a single component class, because the theme
+        // stylesheet owns how the brand colour is painted behind a section.
         ->and($tone === SectionTone::Accent || str_contains($classes, 'text-'))->toBeTrue();
 })->with(SectionTone::cases());
 

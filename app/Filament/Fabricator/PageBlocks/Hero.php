@@ -47,7 +47,6 @@ final class Hero extends Block
         'spacing' => 'airy',
         'width' => 'narrow',
         'align' => 'center',
-        'image_shape' => 'standard',
     ];
 
     /**

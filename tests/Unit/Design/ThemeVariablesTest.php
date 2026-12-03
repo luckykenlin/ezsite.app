@@ -6,7 +6,6 @@ use App\Design\ColorPalette;
 use App\Design\DesignTokens;
 use App\Design\FontPair;
 use App\Design\RadiusScale;
-use App\Design\SpacingDensity;
 use App\Design\ThemeVariables;
 use App\Themes\Definitions\NailLuxe;
 
@@ -25,13 +24,12 @@ it("compiles a scheme's tokens into the variable set and renders one scoped styl
         ->toContain('--color-primary: oklch(37% 0.12 5);');
 });
 
-it('compiles the neutral token set, including the type style contract', function (): void {
-    $defaults = ThemeVariables::variablesFor(new DesignTokens(ColorPalette::Default, FontPair::NeoGrotesque, RadiusScale::Md, SpacingDensity::Normal));
+it('compiles the brand palette with no business to the neutral token set, including the type style contract', function (): void {
+    $defaults = ThemeVariables::variablesFor(new DesignTokens(ColorPalette::Brand, FontPair::QuietSerif, RadiusScale::Lg));
 
     expect($defaults['--color-primary'])->toBe('oklch(45% 0.24 277.023)')
-        ->and($defaults['--radius-box'])->toBe('0.5rem')
-        ->and($defaults['--spacing'])->toBe('0.25rem')
-        ->and($defaults['--font-heading'])->toContain('Schibsted Grotesk')
+        ->and($defaults['--radius-box'])->toBe('1rem')
+        ->and($defaults['--font-heading'])->toContain('Instrument Serif')
         // The TypeStyle contract rides in the same set (Classic here).
         ->and($defaults['--type-scale'])->toBe('1')
         ->and($defaults['--type-heading-weight'])->toBe('700');
@@ -50,12 +48,9 @@ it('renders the same declarations as an attribute body, for one element instead 
         ->and(ThemeVariables::styleFor($tokens)->toHtml())->toContain($inline);
 });
 
-it('tells the browser the palette scheme, so native UI follows a dark site', function (): void {
-    $light = new DesignTokens(ColorPalette::Default, FontPair::NeoGrotesque, RadiusScale::Md, SpacingDensity::Normal);
-    $midnight = new DesignTokens(ColorPalette::Midnight, FontPair::NeoGrotesque, RadiusScale::Md, SpacingDensity::Normal);
+it('tells the browser every palette is light, so native UI follows the page', function (): void {
+    $tokens = themeScheme(NailLuxe::BLUSH_PLUM)->tokens;
 
-    expect(ThemeVariables::variablesFor($light)['color-scheme'])->toBe('light')
-        ->and(ThemeVariables::variablesFor($midnight)['color-scheme'])->toBe('dark')
-        ->and(ThemeVariables::styleFor($midnight)->toHtml())
-        ->toContain('color-scheme: dark;');
+    expect(ThemeVariables::variablesFor($tokens)['color-scheme'])->toBe('light')
+        ->and(ThemeVariables::styleFor($tokens)->toHtml())->toContain('color-scheme: light;');
 });

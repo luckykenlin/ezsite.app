@@ -323,7 +323,7 @@ it('offers the model only background and spacing, and sends structure to the lay
     $prompt = editPrompt(heroPageDraft());
 
     expect($prompt)->not->toContain('axes: ')
-        ->toContain('Columns, width, header alignment, card or plain items and image shape are not settable')
+        ->toContain('Columns, width, header alignment and card or plain items are not settable')
         ->toContain('switching its layout with SetBlockVariant')
         ->not->toContain('narrow is');
 });

@@ -297,9 +297,6 @@ test('the page-block views type through the shared site-* classes, never utility
         'lg:grid-cols-3',
         'site-card bg-base-200',
         'site-card bg-base-100',
-        'aspect-video',
-        'aspect-square',
-        'aspect-[4/5]',
         // The header-to-content gap is SectionSpacing's (headerGap()); pasted
         // back into a view it pins an `airy` section to the same internal
         // rhythm as a `tight` one, which is how a roomy preset ended up as a

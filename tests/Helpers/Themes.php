@@ -6,7 +6,6 @@ use App\Design\ColorPalette;
 use App\Design\DesignTokens;
 use App\Design\FontPair;
 use App\Design\RadiusScale;
-use App\Design\SpacingDensity;
 use App\Themes\Definitions\NailLuxe;
 use App\Themes\Scheme;
 use App\Themes\Theme;
@@ -52,7 +51,7 @@ function brandSchemeTheme(): ThemeDefinition
                 slug: 'house-colours',
                 label: 'House colours',
                 description: 'Your own colours.',
-                tokens: new DesignTokens(ColorPalette::Brand, FontPair::QuietSerif, RadiusScale::Md, SpacingDensity::Normal),
+                tokens: new DesignTokens(ColorPalette::Brand, FontPair::QuietSerif, RadiusScale::Lg),
                 blockVariantDefaults: [],
                 blockAppearanceDefaults: [],
             ),

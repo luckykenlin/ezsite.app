@@ -312,7 +312,7 @@ it('never reads a structural axis a model sends, at block level or in its data',
     $draft['pages'][0]['blocks'][1]['columns'] = 'two';
     $draft['pages'][0]['blocks'][1]['item_style'] = 'plain';
     $draft['pages'][0]['blocks'][1]['width'] = 'narrow';
-    $draft['pages'][0]['blocks'][1]['data']['appearance'] = ['align' => 'start', 'image_shape' => 'circle'];
+    $draft['pages'][0]['blocks'][1]['data']['appearance'] = ['align' => 'start', 'width' => 'narrow'];
     $draft['pages'][0]['blocks'][1]['spacing'] = 'airy';
 
     $blocks = draftValidator()->handle($draft, 'Fallback')['pages'][0]['blocks'];

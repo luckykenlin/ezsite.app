@@ -3,9 +3,6 @@
 declare(strict_types=1);
 
 use App\Design\FontPair;
-use App\Design\TypeStyle;
-use App\Themes\Scheme;
-use App\Themes\Theme;
 
 /**
  * The families bundled by the vite fonts plugin, as `family => weights`.
@@ -79,7 +76,9 @@ it('bundles every family a pair can resolve to', function (): void {
 
 /*
  * And the reverse, because an orphan is a download every tenant pays for: a
- * bundled family nothing can select is dead weight in the fonts manifest.
+ * bundled family nothing can select is dead weight in the fonts manifest. The
+ * one exception is the central marketing site's own face, which is not a
+ * tenant pair (resources/css/central.css names it directly).
  */
 it('bundles nothing no pair can select', function (): void {
     $selectable = [];
@@ -89,41 +88,5 @@ it('bundles nothing no pair can select', function (): void {
         $selectable[$pair->bodyFamily()] = true;
     }
 
-    expect(array_diff(array_keys(bundledFonts()), array_keys($selectable)))->toBeEmpty();
-});
-
-/*
- * The pairing rule that makes a sub-500 display weight safe.
- *
- * TypeStyle::Serene sets its display at 300 and every other style sits at 500
- * or above, because a browser snaps a missing weight to the nearest bundled one
- * — a forgiving failure for most type, and a total one for a high-contrast
- * serif at 6rem. So a light-display style may only ship inside a scheme whose heading
- * face is drawn for it AND actually bundles the weight.
- */
-it('only pairs a light display weight with a face drawn and bundled for it', function (Scheme $scheme): void {
-    $tokens = $scheme->tokens;
-    $weight = (int) $tokens->typeStyle->variables()['--type-display-weight'];
-    $bundled = bundledFonts()[$tokens->fontPair->headingFamily()] ?? [];
-
-    // Stated as an implication rather than an early return, so a scheme that
-    // sits at 500 or above still asserts something: that it is allowed to.
-    expect($weight >= 500 || $tokens->fontPair->supportsLightDisplay())->toBeTrue()
-        ->and($weight >= 500 || in_array($weight, $bundled, true))->toBeTrue();
-})->with(array_merge(...array_map(
-    // Every theme's schemes, keyed theme/slug so a failure names both.
-    static fn (Theme $theme): array => array_combine(
-        array_map(static fn (string $slug): string => $theme->value.'/'.$slug, array_keys($theme->definition()->schemes)),
-        array_map(static fn (Scheme $scheme): array => [$scheme], array_values($theme->definition()->schemes)),
-    ),
-    Theme::cases(),
-)));
-
-it('draws exactly one face finely enough to whisper', function (): void {
-    // Kept explicit: `supportsLightDisplay()` is a judgement about a typeface,
-    // so the one face that carries it should be named where a reader can argue
-    // with the choice.
-    expect(array_values(array_filter(FontPair::cases(), fn (FontPair $pair): bool => $pair->supportsLightDisplay())))
-        ->toBe([FontPair::WarmEditorial])
-        ->and(TypeStyle::Serene->variables()['--type-display-weight'])->toBe('300');
+    expect(array_values(array_diff(array_keys(bundledFonts()), array_keys($selectable))))->toBe(['Schibsted Grotesk']);
 });

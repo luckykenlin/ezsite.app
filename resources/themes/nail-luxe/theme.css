@@ -311,28 +311,11 @@
     }
 
     /* ------------------------------------------------------------------
-     * Section surfaces (the shell's tones and the divider seam).
+     * Section surfaces (the shell's tones).
      * ------------------------------------------------------------------ */
     .site-tone-accent {
-        background: var(--accent-surface, var(--color-primary));
+        background: var(--color-primary);
         color: var(--color-primary-content);
-    }
-
-    .site-divider {
-        display: var(--divider-display, none);
-        position: relative;
-        height: 3rem;
-        margin-top: -3rem;
-        background-color: inherit;
-        clip-path: var(--divider-clip, none);
-    }
-
-    .site-tone-accent > .site-divider {
-        background: var(--accent-surface, var(--color-primary));
-    }
-
-    section:first-of-type > .site-divider {
-        display: none;
     }
 
     /* ------------------------------------------------------------------

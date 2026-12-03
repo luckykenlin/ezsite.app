@@ -13,7 +13,6 @@ it('resolves a section to its contract defaults when nothing is stored', functio
         ->and($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
         ->and($layout->item())->toBe('site-card bg-base-200')
         ->and($layout->isCard())->toBeTrue()
-        ->and($layout->image())->toBe('aspect-video')
         ->and($layout->toneDefault())->toBe('base')
         ->and($layout->spacingDefault())->toBe('normal');
 })->with([
@@ -31,7 +30,6 @@ it('resolves tone and spacing from storage but never lets storage restructure a 
         'item_style' => 'plain',
         'width' => 'narrow',
         'align' => 'start',
-        'image_shape' => 'circle',
     ]);
 
     expect($layout->item())->toBe('site-card bg-base-100')
@@ -40,7 +38,6 @@ it('resolves tone and spacing from storage but never lets storage restructure a 
         ->and($layout->isCard())->toBeTrue()
         ->and($layout->container())->toBe('mx-auto px-6 max-w-7xl')
         ->and($layout->heading())->toBe('site-h2 text-center')
-        ->and($layout->image())->toBe('aspect-video')
         ->and($layout->headerGap())->toBe(SectionSpacing::Tall->headerGap());
 });
 
