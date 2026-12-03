@@ -37,7 +37,7 @@ final class ImportLibraryPhotos extends Command
         $orientationOption = $this->option('orientation');
         $orientation = is_string($orientationOption) ? PhotoOrientation::tryFrom($orientationOption) : null;
 
-        if (! is_string($query) || mb_trim($query) === '') {
+        if (mb_trim($query) === '') {
             $this->components->error('The search query must not be blank.');
 
             return self::FAILURE;
