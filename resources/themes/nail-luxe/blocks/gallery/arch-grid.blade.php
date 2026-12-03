@@ -14,14 +14,14 @@
 @endphp
 <x-site.section :appearance="$appearance" :tone="$layout->toneDefault()" :spacing="$layout->spacingDefault()">
     @if ($heading)
-        <div class="{{ $layout->headerContainer() }} site-head site-head-center">
+        <div class="{{ $layout->container() }} site-head site-head-center">
             <x-site.ornament />
             <h2 data-editor-field="heading" class="site-h2 text-center"><x-site.emphasis :text="$heading" /></h2>
         </div>
     @endif
 
     <div class="{{ $layout->container() }}">
-        <div @class(['site-arch-row grid gap-5 md:gap-8', 'site-arch-row-bleed' => $layout->isPadded(), $layout->gridFor(count($items)), $layout->headerGap() => (bool) $heading])>
+        <div @class(['site-arch-row grid gap-5 md:gap-8', 'site-arch-row-bleed', $layout->gridFor(count($items)), $layout->headerGap() => (bool) $heading])>
             @foreach ($items as $item)
                 <figure @class(['site-arch-tile', 'site-arch-tile-offset' => $loop->even])>
                     <div class="site-arch">

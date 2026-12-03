@@ -128,68 +128,12 @@ final readonly class SectionLayout
     }
 
     /**
-     * The section's inner container: centring is the frame every view shares,
-     * the measure is a choice, and the side padding follows the measure —
-     * {@see SectionWidth::Full} drops it, which is what makes that case bleed
-     * to the viewport rather than merely being wide.
+     * The section's inner container: centring and side padding are the frame
+     * every view shares, the measure is the theme's choice.
      */
     public function container(): string
     {
-        $width = $this->axis(LayoutAxis::Width);
-        $padding = $width instanceof SectionWidth && ! $width->padded() ? '' : 'px-6 ';
-
-        return 'mx-auto '.$padding.$width->classes();
-    }
-
-    /**
-     * The container for a bleeding section's WORDS.
-     *
-     * {@see SectionWidth::Full} takes the side padding off so photography can
-     * touch both edges of the screen — but a heading pinned to the left edge of
-     * a 1440px window is not a design, it is a missing margin. So the header
-     * keeps a normal padded measure while the media below it bleeds, and every
-     * other width returns the section's ordinary container unchanged.
-     */
-    public function headerContainer(): string
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return $width instanceof SectionWidth && ! $width->padded()
-            ? 'mx-auto px-6 max-w-7xl'
-            : $this->container();
-    }
-
-    /**
-     * Whether this section's container keeps the shared side padding.
-     *
-     * Asked by the one view that reaches OUTSIDE its container on purpose:
-     * the filmstrip gallery negative-margins itself by the padding so the
-     * scroller touches the viewport while its first frame still lines up under
-     * the heading. On {@see SectionWidth::Full} there is no padding to cancel,
-     * so the negative margin becomes 24px of horizontal page overflow — which
-     * is what it did the day a preset first asked for a bleeding gallery.
-     */
-    public function isPadded(): bool
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return ! ($width instanceof SectionWidth) || $width->padded();
-    }
-
-    /**
-     * The clip wrapper around one photograph.
-     *
-     * Rounded normally, square when the section bleeds: a corner radius only
-     * reads as a radius against a margin, and at the viewport edge it turns
-     * into a sliver of background nobody asked for.
-     */
-    public function mediaFrame(): string
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return $width instanceof SectionWidth && ! $width->padded()
-            ? 'overflow-hidden'
-            : 'rounded-box overflow-hidden';
+        return 'mx-auto px-6 '.$this->axis(LayoutAxis::Width)->classes();
     }
 
     /**

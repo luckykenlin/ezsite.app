@@ -77,7 +77,7 @@ it('spends nothing on a gallery whose every item already has an image', function
         ->toBe([['media_id' => 5], ['url' => 'https://example.com/x.jpg']]);
 });
 
-it('fills offering and feature items per label, skipping slots that already hold an image', function (): void {
+it('fills offering items per label, skipping slots that already hold an image or have no label', function (): void {
     $provider = $this->poolStockPhotoProvider();
     $tenant = Tenant::factory()->create();
     $this->createTenantBusiness($tenant, ['category' => 'cafe'], 1);
@@ -86,6 +86,7 @@ it('fills offering and feature items per label, skipping slots that already hold
         ['type' => 'offerings', 'data' => ['items' => [
             ['name' => 'Flat white', 'price' => '4'],
             ['name' => 'Espresso', 'price' => '3', 'image_id' => 999],
+            ['name' => '   ', 'price' => '5'],
         ]]],
         ['type' => 'hero', 'data' => ['heading' => 'Hi', 'image_url' => 'https://example.com/mine.jpg']],
     ]);
@@ -98,6 +99,8 @@ it('fills offering and feature items per label, skipping slots that already hold
     expect($blocks[0]['data']['items'][0]['image_id'])->toBeInt()
         // An operator-held slot is never overwritten…
         ->and($blocks[0]['data']['items'][1]['image_id'])->toBe(999)
+        // …an item with no name has nothing to search by…
+        ->and($blocks[0]['data']['items'][2])->not->toHaveKey('image_id')
         // …and a hero with its own image spends nothing.
         ->and($blocks[1]['data'])->not->toHaveKey('image_id')
         ->and(array_column($provider->searches, 'query'))->toBe(['Flat white cafe']);
