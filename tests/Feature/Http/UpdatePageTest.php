@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Actions\Posts\PublishPost;
-use App\Actions\SaveSiteCapture;
 use App\Enums\PostKind;
 use App\Models\Business;
 use App\Models\Media;
@@ -265,22 +264,15 @@ it('lists the updates newest first', function (): void {
 it('leaves an enquiry from an update out of the pages id space', function (): void {
     // The bug this guards: `posts` and `pages` are separate id sequences, so a
     // page_id borrowed from an update would silently attribute the lead to an
-    // unrelated page — in the exact table the whole ROI story reads from. The
-    // popup on an update page emits no page_id at all.
+    // unrelated page. An update page emits no page_id at all.
     $tenant = tenantWithUpdates();
 
     $this->runInTenant($tenant, function () use ($tenant): void {
-        resolve(SaveSiteCapture::class)->handle(
-            ['enabled' => true, 'heading' => 'Get 10% off', 'fields' => 'email'],
-            [],
-        );
-
         Post::factory()->published()->create(['tenant_id' => $tenant->id, 'slug' => 'spring']);
     });
 
     $this->get(updateUrl('spring'))
         ->assertOk()
-        ->assertSee('Get 10% off')
         ->assertDontSee('name="page_id"', false);
 });
 
@@ -355,90 +347,6 @@ it('never lets a kind other than hours reach the notice bar', function (): void 
 
     expect($response->content())->not->toContain('site-notice-bar')
         ->and(PostKind::Hours->requiresDateRange())->toBeFalse();
-});
-
-it('lets the popup follow the current offer when the operator asks it to', function (): void {
-    // Read-time derived, never written into site_settings: the offer appears when
-    // its window opens and is gone the moment it closes, with nothing to switch off.
-    // The house rule this follows is the documented one — factual data is
-    // referenced, never copied.
-    $tenant = tenantWithUpdates();
-
-    $this->runInTenant($tenant, function () use ($tenant): void {
-        resolve(SaveSiteCapture::class)->handle(
-            [
-                'enabled' => true,
-                'follow_offer' => true,
-                'heading' => 'Join our list',
-                'offer' => 'Occasional news.',
-                'fields' => 'email',
-            ],
-            [],
-        );
-
-        Post::factory()->offer()->create([
-            'tenant_id' => $tenant->id,
-            'title' => 'Two days of ten percent off',
-            'excerpt' => 'Book any gel set before Sunday.',
-            'slug' => 'ten-percent',
-        ]);
-    });
-
-    $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
-        ->assertOk()
-        ->assertSee('Two days of ten percent off')
-        ->assertSee('Book any gel set before Sunday.')
-        // The coupon is worth more than the prose here — it is the reason a visitor
-        // hands over an email address.
-        ->assertSee('Use code SPRING10.')
-        ->assertSee('One per customer. Not valid with other offers.')
-        ->assertDontSee('Join our list');
-});
-
-it('gives the popup its own wording back the moment the offer ends', function (): void {
-    $tenant = tenantWithUpdates();
-
-    $this->runInTenant($tenant, function () use ($tenant): void {
-        resolve(SaveSiteCapture::class)->handle(
-            ['enabled' => true, 'follow_offer' => true, 'heading' => 'Join our list', 'fields' => 'email'],
-            [],
-        );
-
-        Post::factory()->offer()->expired()->create([
-            'tenant_id' => $tenant->id,
-            'title' => 'Last month deal',
-            'slug' => 'last-month',
-        ]);
-    });
-
-    $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
-        ->assertOk()
-        ->assertSee('Join our list')
-        ->assertDontSee('Last month deal');
-});
-
-it('leaves a configured popup alone unless the operator opted in', function (): void {
-    // Silently rewriting a popup somebody configured is a surprise, and a salon may
-    // want a standing "book a consultation" popup that outlives any one deal.
-    $tenant = tenantWithUpdates();
-
-    $this->runInTenant($tenant, function () use ($tenant): void {
-        resolve(SaveSiteCapture::class)->handle(
-            ['enabled' => true, 'heading' => 'Join our list', 'fields' => 'email'],
-            [],
-        );
-
-        Post::factory()->offer()->create([
-            'tenant_id' => $tenant->id,
-            'title' => 'Two days of ten percent off',
-            'slug' => 'ten-percent',
-        ]);
-    });
-
-    $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
-        ->assertOk()
-        ->assertSee('Join our list')
-        ->assertDontSee('Two days of ten percent off');
 });
 
 it('shares with the generated card rather than the raw photograph', function (): void {

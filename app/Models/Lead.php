@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 
 /**
  * An enquiry a visitor left on the public tenant site — from the contact
- * block's form, an inline signup block, or the site-wide popup. RLS-only
+ * block's form, an inline signup block or the reservation block. RLS-only
  * isolation, like every other tenant-owned model — no global scope, no trait
  * beyond the write-context guard.
  *

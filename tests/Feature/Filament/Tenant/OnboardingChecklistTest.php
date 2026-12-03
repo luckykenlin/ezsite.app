@@ -43,7 +43,7 @@ function finishSetup(Tenant $tenant): void
             'blocks' => [],
         ]);
 
-        resolve(SaveSiteCapture::class)->handle(['enabled' => true, 'heading' => 'Get 10% off'], []);
+        resolve(SaveSiteCapture::class)->handle(['enabled' => true]);
     });
 }
 

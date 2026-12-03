@@ -537,30 +537,6 @@
         }
     }
 
-    /* The dismiss affordance on the offer popup — a hit area, not a button
-       shape, so it carries none of the chrome above. */
-    .site-btn-close {
-        display: inline-flex;
-        width: 2.25rem;
-        height: 2.25rem;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius-selector, 0.25rem);
-        color: inherit;
-        cursor: pointer;
-        transition: background-color 0.18s ease;
-    }
-
-    @media (hover: hover) {
-        .site-btn-close:hover {
-            background-color: color-mix(
-                in oklch,
-                currentcolor 10%,
-                transparent
-            );
-        }
-    }
-
     /*
      * The card interior. `flex: auto` and the auto-margined action row are
      * what keep a row of plan cards' buttons on one line when the copy above
@@ -1722,7 +1698,6 @@
         .site-card:hover,
         .site-link-cta::after,
         .site-btn,
-        .site-btn-close,
         .site-link,
         .site-nav-link::after {
             transition: none;

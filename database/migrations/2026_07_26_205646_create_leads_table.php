@@ -29,7 +29,7 @@ return new class extends Migration
                 ->constrained(config()->string('filament-fabricator.table_name', 'pages'))
                 ->nullOnDelete();
 
-            // Nullable: the low-friction surfaces (popup, inline signup) trade
+            // Nullable: the low-friction surfaces (inline signup) trade
             // a name for a higher completion rate and ask only for a reply
             // channel. The real invariant — at least one of email/phone — is
             // enforced in the request, not here, because either column alone

@@ -41,7 +41,7 @@ enum OnboardingTask: string
             self::SiteAddress => __('Add your street address'),
             self::PhoneNumber => __('Check the phone number on your site'),
             self::Logo => __('Upload your logo'),
-            self::CaptureSurface => __('Switch on a way to collect enquiries'),
+            self::CaptureSurface => __('Switch on the mobile call bar'),
         };
     }
 
@@ -58,7 +58,7 @@ enum OnboardingTask: string
             self::SiteAddress => __('Your template left this blank on purpose — its address belonged to an invented business. Google needs yours before it will show you in local results.'),
             self::PhoneNumber => __('Your template left this blank on purpose — its number belonged to an invented business. Visitors who would rather call than write need yours.'),
             self::Logo => __('Until you add one, your header and your share previews fall back to your business name set in type.'),
-            self::CaptureSurface => __('The offer popup and the sticky mobile call bar are both switched off. Each one gives a visitor who is not ready to phone a second way to reach you.'),
+            self::CaptureSurface => __('The sticky mobile call bar is switched off. It gives a visitor on a phone a one-tap way to ring you.'),
         };
     }
 }

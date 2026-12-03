@@ -52,8 +52,7 @@ final class StoreLeadController extends Controller
      * submitted so the thank-you is in view.
      *
      * A JS-enhanced submit asks for JSON instead and swaps the success message
-     * in place — the popup could not survive a redirect, and no surface should
-     * lose the visitor's scroll position.
+     * in place, so no surface loses the visitor's scroll position.
      */
     private function done(StoreLeadRequest $request, string $formId): RedirectResponse|JsonResponse
     {

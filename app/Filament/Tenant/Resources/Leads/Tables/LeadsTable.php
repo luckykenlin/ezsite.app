@@ -50,8 +50,8 @@ final class LeadsTable
                     ->label('Reservation')
                     ->state(fn (Lead $record): ?string => $record->reservationLine())
                     ->placeholder('—'),
-                // Which surface earned it — the column that answers "is the
-                // popup worth the interruption?".
+                // Which surface earned it — the column that answers "which
+                // form earns the most?".
                 TextColumn::make('source')
                     ->badge(),
                 TextColumn::make('location.label')

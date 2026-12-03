@@ -6,7 +6,7 @@
  * HEAD_END hook in FilamentServiceProvider. Written for this theme rather
  * than layered on the default sheet: the two share the `.site-*` vocabulary
  * that SHARED components (the section shell, the lead form, the hours table,
- * the popup, the notice and update pages) are written against, and nothing
+ * the notice and update pages) are written against, and nothing
  * else.
  *
  * Every colour, face and corner comes from the per-tenant CSS variables
@@ -527,28 +527,6 @@
                 in oklch,
                 var(--color-primary-content) 86%,
                 var(--color-primary)
-            );
-        }
-    }
-
-    .site-btn-close {
-        display: inline-flex;
-        width: 2.25rem;
-        height: 2.25rem;
-        align-items: center;
-        justify-content: center;
-        border-radius: 999px;
-        color: inherit;
-        cursor: pointer;
-        transition: background-color 0.18s ease;
-    }
-
-    @media (hover: hover) {
-        .site-btn-close:hover {
-            background-color: color-mix(
-                in oklch,
-                currentcolor 10%,
-                transparent
             );
         }
     }
@@ -1902,7 +1880,6 @@
         .site-link-cta::after,
         .site-btn,
         .site-btn-dot::before,
-        .site-btn-close,
         .site-link,
         .site-faq-icon,
         .site-nav-link::after {

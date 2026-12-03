@@ -13,11 +13,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A submission from any public capture surface — the contact block's form, an
- * inline signup block, the site-wide popup, or the reservation block. They all
+ * inline signup block, or the reservation block. They all
  * post the same shape and differ only in `source` and which inputs they render.
  *
  * Errors land in a per-FORM bag (named by {@see LeadFormIds}) because a page
- * may carry several forms at once — a failed popup must never paint errors
+ * may carry several forms at once — a failed signup must never paint errors
  * onto the contact form further down the page.
  *
  * The accessors narrow every value at the boundary, so the controller and

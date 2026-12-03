@@ -11,7 +11,7 @@ namespace App\Site;
  * Several forms can now share a page, and each needs its own identity for
  * three things that would otherwise collide: the `#lead-…` anchor a redirect
  * lands on, the session flag that decides which form shows its thank-you, and
- * the validation error bag. Without it, submitting the popup would paint
+ * the validation error bag. Without it, submitting the signup form would paint
  * "Thanks!" on the contact form too.
  *
  * The id round-trips through visitor-controlled markup — rendered into the
@@ -73,8 +73,7 @@ final class LeadFormIds
     /**
      * The next id for a surface, e.g. `signup-1`, `signup-2`.
      *
-     * The site-wide surfaces pass their own fixed id instead — there is only
-     * ever one popup, and `contact` is an anchor with links pointing at it.
+     * The site-wide surfaces pass their own fixed id instead — `contact` is an anchor with links pointing at it.
      */
     public function next(string $prefix): string
     {

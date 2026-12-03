@@ -78,8 +78,7 @@ final readonly class BuildOnboardingProgress
             // what the render side asks.
             OnboardingTask::Logo->value => $business?->logoUrl() !== null,
 
-            OnboardingTask::CaptureSurface->value => $this->capture->popupEnabled()
-                || $this->capture->callBarEnabled(),
+            OnboardingTask::CaptureSurface->value => $this->capture->callBarEnabled(),
         ]);
     }
 }

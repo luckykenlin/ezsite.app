@@ -46,7 +46,7 @@ test('an enquiry from a phone-only surface says so instead of inviting a reply',
         'email' => null,
         'phone' => '+1 555 0100',
         'message' => null,
-        'source' => LeadSource::Popup,
+        'source' => LeadSource::InlineForm,
     ]);
 
     $mailable = new NewEnquiry($lead, new SiteMailIdentity('Golden Dragon'), 'http://acme.ezsite.test/admin/leads');
@@ -55,7 +55,7 @@ test('an enquiry from a phone-only surface says so instead of inviting a reply',
 
     $mailable->assertHasSubject('New enquiry from +1 555 0100')
         ->assertSeeInHtml('left no email address')
-        ->assertSeeInHtml('Popup')
+        ->assertSeeInHtml('Inline form')
         ->assertDontSeeInHtml('Reply to this email');
 });
 

@@ -1,12 +1,12 @@
 {{--
     A whole public document on a tenant site: the base layout, the site chrome
-    around the body, and the floating capture surfaces under it.
+    around the body, and the floating call bar under it.
 
     Extracted out of `layouts/main.blade.php` when `/updates` arrived, because an
     update is not a Fabricator page and cannot be rendered through a layout typed
     to one — but it must come out looking like the same website, with the same
-    header, the same footer and the same offer popup. One shell means a change to
-    the footer or the popup is one edit, not two that drift.
+    header and the same footer. One shell means a change to the footer is one
+    edit, not two that drift.
 
     `page` is a Fabricator Page or null. It reaches two places, both of which
     already tolerate null:
@@ -35,8 +35,8 @@
 
 <x-filament-fabricator::layouts.base :page="$page" :title="$title" :seo-data="$seoData">
     {{-- Tells resources/js/site.ts to stand down: the canvas has its own
-         interaction model (canvas-glue.ts swallows every click), and a popup
-         opened over the page being edited could not be dismissed. The marker
+         interaction model (canvas-glue.ts swallows every click), and a fixed bar
+         over the page being edited would cover the block being worked on. The marker
          lives here rather than in the base layout, which is a deliberate
          verbatim copy of the package's. --}}
     @if (is_array($editorKeys))
@@ -65,16 +65,11 @@
         <x-filament-fabricator::page-blocks :blocks="resolve(\App\Site\SiteChrome::class)->footerBlocks()" />
     @endif
 
-    {{-- The floating capture surfaces, last so they layer over the page and so
-         the call bar's spacer sits below the footer. Public renders only: an
-         undismissable modal over the editor canvas, or a fixed bar covering the
-         block the operator is editing, would both be bugs. --}}
+    {{-- The floating call bar, last so it layers over the page and so its
+         spacer sits below the footer. Public renders only: a fixed bar
+         covering the block the operator is editing would be a bug. --}}
     @unless (is_array($editorKeys))
         @php($capture = resolve(\App\Site\SiteCapture::class))
-
-        @if ($capture->popupEnabled())
-            <x-site.popup :capture="$capture" :page="$page" />
-        @endif
 
         @if ($capture->callBarEnabled())
             <x-site.call-bar :capture="$capture" />

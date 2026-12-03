@@ -10,23 +10,19 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 
 /**
- * The capture-form field skeletons that the {@see \App\Filament\Fabricator\PageBlocks\Signup}
- * block and the popup half of {@see \App\Filament\Tenant\Pages\CaptureSettings}
- * share: same names, labels and limits, because both write the shape one
- * renderer reads.
+ * The capture-form field skeletons the {@see \App\Filament\Fabricator\PageBlocks\Signup}
+ * and {@see \App\Filament\Fabricator\PageBlocks\Reservation} blocks share:
+ * same names, labels and limits, because both write the shape one renderer
+ * reads.
  *
- * Skeletons, deliberately — each caller chains its own helper text, defaults
- * and required rules, since the advice that fits a mid-page block differs
- * from what fits the site-wide popup. What must NOT drift (the label copy and
- * the column-width limits) lives here once.
- *
- * The popup passes its nested state path (`popup.offer`); the block uses the
- * bare name.
+ * Skeletons, deliberately: each caller chains its own helper text, defaults
+ * and required rules. What must NOT drift (the label copy and the
+ * column-width limits) lives here once.
  */
 final class CaptureFields
 {
     /**
-     * The reassurance line both surfaces suggest — and the render fallback
+     * The reassurance line the capture blocks suggest — and the render fallback
      * they preview.
      */
     public const string FINE_PRINT_PLACEHOLDER = 'No spam. Unsubscribe anytime.';

@@ -1,17 +1,17 @@
 {{--
     The public enquiry form, shared by every capture surface: the contact
-    block, the inline signup block, and the site-wide popup. Posts to the
+    block, the inline signup block and the reservation block. Posts to the
     tenant's own `leads.store` route (see StoreLeadController).
 
     Without JavaScript, success and validation come back through the session
     exactly as they always did — so the form still works with JS off, and in
     the page editor's canvas (where clicks are swallowed in the capture phase,
     so it can't be submitted by accident). With `resources/js/site.ts` loaded
-    the submit is intercepted and answered as JSON, which is what lets the
-    popup succeed without a page reload.
+    the submit is intercepted and answered as JSON, so the thank-you swaps in
+    without a page reload.
 
     `formId` is what makes several forms on one page possible: it keys the
-    anchor, the success flash and the validation error bag, so a failed popup
+    anchor, the success flash and the validation error bag, so a failed signup
     never paints its errors onto the contact form further down the page. It is
     required — a caller that omitted it would silently share state with every
     other form.
@@ -138,8 +138,7 @@
              `btn-primary` is invisible on a section whose background IS the
              primary colour, which is every signup block's own tone default
              (see App\Site\Blocks\SectionTone::buttonClasses()). The default here
-             is for a caller with no section tone to ask — the offer popup, which
-             paints its own dialog surface. --}}
+             is for a caller with no section tone to ask. --}}
         <button type="submit" class="{{ $buttonClass }}">{{ $buttonLabel ?: __('Send message') }}</button>
 
         @if ($finePrint)

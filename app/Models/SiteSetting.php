@@ -13,9 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Per-tenant site-wide settings: the header/footer block entries the main
  * layout renders around every page (see SiteChrome), and the lead-capture
- * surfaces that float above it (see SiteCapture). One row per tenant (unique
- * tenant_id); null columns fall back to the default chrome, or to no popup and
- * no call bar.
+ * call bar that floats above it (see SiteCapture). One row per tenant (unique
+ * tenant_id); null columns fall back to the default chrome, or to no call bar.
  *
  * @property int $id
  * @property string $tenant_id

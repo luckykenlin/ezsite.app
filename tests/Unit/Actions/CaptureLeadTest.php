@@ -46,12 +46,12 @@ it('records which surface produced the lead', function (): void {
 
     $lead = $this->runInTenant($tenant, fn (): Lead => resolve(CaptureLead::class)->handle(
         ['email' => 'mei@example.com'],
-        LeadSource::Popup,
+        LeadSource::InlineForm,
     ));
 
     $stored = Lead::query()->findOrFail($lead->getKey());
 
-    expect($stored->source)->toBe(LeadSource::Popup)
+    expect($stored->source)->toBe(LeadSource::InlineForm)
         ->and($stored->name)->toBeNull();
 });
 

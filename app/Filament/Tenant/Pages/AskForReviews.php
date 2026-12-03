@@ -36,8 +36,8 @@ final class AskForReviews extends Page
     protected static ?string $title = 'Ask for reviews';
 
     /**
-     * Above the popup settings: a review is worth more than a captured email, and
-     * the ordering should say so.
+     * Above the call bar settings: a review is worth more than a captured email,
+     * and the ordering should say so.
      */
     protected static ?int $navigationSort = 1;
 

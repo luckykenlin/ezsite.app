@@ -42,7 +42,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SiteContext::class);
         $this->app->scoped(SiteSettingsLoader::class);
         // Four surfaces ask about updates on one public page load — the home
-        // page's block, the nav entry, the offer popup and the hours notice —
+        // page's block, the nav entry and the hours notice —
         // and PostFeed answers all four from a single windowed read.
         $this->app->scoped(PostFeed::class);
 

@@ -3,7 +3,7 @@
 
     `x-site.document` owns the base layout, the site chrome and the capture
     surfaces, and is shared with `/updates` — so a change to the footer or the
-    popup is one edit rather than two that drift.
+    call bar is one edit rather than two that drift.
 
     `editorKeys`/`editorChrome` are only ever passed by the page editor's canvas
     preview: `editorKeys` flows to the page's own blocks (click-to-select), and

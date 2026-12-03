@@ -28,7 +28,7 @@
 ])
 @php
     // Scoped by the form's own id, not a random one: a page may carry several
-    // enquiry forms (a contact block and the offer popup), the label's `for`
+    // enquiry forms (a contact block and a signup block), the label's `for`
     // has to reach the right box in each, and a value that changes per render
     // would make the markup non-deterministic for no gain.
     $id = 'lead-'.$formId.'-'.$field;

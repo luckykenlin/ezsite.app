@@ -10,8 +10,8 @@ use Filament\Support\Contracts\HasLabel;
  * Which inputs a capture form asks for.
  *
  * Every field costs completions, so the right set is a marketing decision, not
- * a layout one: a popup trading a discount for an email should ask for the
- * email and nothing else, while the contact page — reached by someone who came
+ * a layout one: an inline signup trading a discount for an email should ask for
+ * the email and nothing else, while the contact page — reached by someone who came
  * specifically to enquire — can afford four fields and gets a better-qualified
  * lead for them.
  *

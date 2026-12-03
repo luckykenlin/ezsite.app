@@ -126,18 +126,15 @@ it('accepts the logo however it was attached', function (string $column, Closure
     'the legacy upload path' => ['logo_path', fn (): string => 'logos/jade.png'],
 ]);
 
-it('accepts either capture surface on its own', function (array $popup, array $callBar): void {
+it('is done once the mobile call bar is switched on', function (): void {
     $tenant = Tenant::factory()->create();
 
     expect(onboardingFor($tenant)->isDone(OnboardingTask::CaptureSurface))->toBeFalse();
 
-    $this->runInTenant($tenant, fn () => resolve(SaveSiteCapture::class)->handle($popup, $callBar));
+    $this->runInTenant($tenant, fn () => resolve(SaveSiteCapture::class)->handle(['enabled' => true]));
 
     expect(onboardingFor($tenant)->isDone(OnboardingTask::CaptureSurface))->toBeTrue();
-})->with([
-    'the offer popup' => [['enabled' => true, 'heading' => 'Get 10% off'], []],
-    'the mobile call bar' => [[], ['enabled' => true]],
-]);
+});
 
 it('sees only the current tenant, whatever another site has finished', function (): void {
     // RLS is the only thing scoping these reads, so a neighbour's finished
@@ -168,7 +165,7 @@ it('reports a fully finished site as complete', function (): void {
             'address_line1' => '24 Baker Street',
         ]);
 
-        resolve(SaveSiteCapture::class)->handle(['enabled' => true, 'heading' => 'Get 10% off'], []);
+        resolve(SaveSiteCapture::class)->handle(['enabled' => true]);
     });
 
     expect(onboardingFor($tenant)->isComplete())->toBeTrue();

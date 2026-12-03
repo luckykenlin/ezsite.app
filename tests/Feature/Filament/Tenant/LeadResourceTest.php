@@ -57,19 +57,19 @@ it('filters by status', function (): void {
 
 it('shows which surface produced each enquiry, and filters by it', function (): void {
     // The question the inbox has to answer before an operator can decide
-    // whether the popup is worth the interruption.
+    // which form earns the most.
     $form = tenantLead(['name' => 'From the contact page', 'source' => LeadSource::ContactForm]);
     $inline = tenantLead(['name' => 'From a signup block', 'source' => LeadSource::InlineForm]);
-    $popup = tenantLead(['name' => 'From the popup', 'source' => LeadSource::Popup]);
+    $reservation = tenantLead(['name' => 'From a booking', 'source' => LeadSource::Reservation]);
 
     Livewire::test(ListLeads::class)
         ->call('loadTable')
-        ->assertCanSeeTableRecords([$form, $inline, $popup])
+        ->assertCanSeeTableRecords([$form, $inline, $reservation])
         ->assertSee('Contact form')
         ->assertSee('Inline form')
-        ->assertSee('Popup')
-        ->filterTable('source', LeadSource::Popup->value)
-        ->assertCanSeeTableRecords([$popup])
+        ->assertSee('Reservation')
+        ->filterTable('source', LeadSource::Reservation->value)
+        ->assertCanSeeTableRecords([$reservation])
         ->assertCanNotSeeTableRecords([$form, $inline]);
 });
 
@@ -98,7 +98,7 @@ it('names an enquiry that never gave one', function (): void {
         'name' => null,
         'phone' => null,
         'email' => 'jordan@example.com',
-        'source' => LeadSource::Popup,
+        'source' => LeadSource::InlineForm,
     ]);
 
     Livewire::test(ListLeads::class)

@@ -43,7 +43,7 @@ final class LeadFactory extends Factory
             'name' => null,
             'phone' => null,
             'message' => null,
-            'source' => LeadSource::Popup,
+            'source' => LeadSource::InlineForm,
         ]);
     }
 
