@@ -29,13 +29,6 @@ use Illuminate\Support\Str;
  * @property string|null $phone
  * @property string|null $message
  * @property LeadSource $source
- * @property string|null $utm_source
- * @property string|null $utm_medium
- * @property string|null $utm_campaign
- * @property string|null $utm_term
- * @property string|null $utm_content
- * @property string|null $referrer
- * @property string|null $landing_path
  * @property LeadStatus $status
  * @property Carbon|null $read_at
  * @property string|null $ip_address

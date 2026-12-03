@@ -8,8 +8,7 @@
     `:page="null"` is deliberate and load-bearing: the popup's lead form emits a
     `page_id` only when it has one, and `posts` and `pages` are separate id
     sequences — a borrowed id would silently attribute this enquiry to an
-    unrelated page. With no page it attributes through `landing_path` + `utm_*`
-    instead, which RememberLeadAttribution already records.
+    unrelated page.
 
     No utility literals here: the layout comes from the same SectionLayout the
     `updates` block resolves, so this page inherits the design system rather than

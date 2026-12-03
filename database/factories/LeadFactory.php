@@ -62,20 +62,6 @@ final class LeadFactory extends Factory
     }
 
     /**
-     * A lead that arrived carrying first-touch campaign data.
-     */
-    public function attributed(): self
-    {
-        return $this->state(fn (): array => [
-            'utm_source' => 'google',
-            'utm_medium' => 'cpc',
-            'utm_campaign' => 'spring-offer',
-            'referrer' => 'https://www.google.com/',
-            'landing_path' => '/?utm_source=google',
-        ]);
-    }
-
-    /**
      * A lead the operator has already seen.
      */
     public function read(): self

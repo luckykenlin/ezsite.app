@@ -6,7 +6,6 @@ namespace App\Actions;
 
 use App\Enums\LeadSource;
 use App\Events\LeadCaptured;
-use App\Http\Middleware\RememberLeadAttribution;
 use App\Models\Lead;
 use App\Models\Location;
 use App\Models\Page;
@@ -27,11 +26,6 @@ final readonly class CaptureLead
 {
     /**
      * @param  array{name?: string|null, email?: string|null, phone?: string|null, message?: string|null, reserved_date?: string|null, reserved_time?: string|null, party_size?: int|null}  $data
-     * @param  array<string, string|null>  $attribution  first-touch UTM/referrer, keyed by lead
-     *                                                   column exactly as {@see RememberLeadAttribution::read()}
-     *                                                   returns it — the narrowing lives there,
-     *                                                   beside the writer, and a stray key here
-     *                                                   fails the insert loudly
      */
     public function handle(
         array $data,
@@ -39,7 +33,6 @@ final readonly class CaptureLead
         ?Location $location = null,
         ?Page $page = null,
         ?string $ipAddress = null,
-        array $attribution = [],
     ): Lead {
         $lead = DB::transaction(fn (): Lead => Lead::query()->create([
             'tenant_id' => tenant('id'),
@@ -54,7 +47,6 @@ final readonly class CaptureLead
             'party_size' => $data['party_size'] ?? null,
             'source' => $source,
             'ip_address' => $ipAddress,
-            ...$attribution,
         ]));
 
         // Dispatched after the transaction commits, so a listener can never

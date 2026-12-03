@@ -93,9 +93,7 @@ it('keeps the pre-prefix addresses working', function (string $path): void {
 })->with(['/templates', '/templates/pizza-shop', '/start/pizza-shop']);
 
 it('carries the query string through a legacy redirect', function (): void {
-    // RememberLeadAttribution reads UTM parameters on the LANDING request, which
-    // after this redirect is the localised one — dropping the query here would
-    // attribute every campaign click to "direct".
+    // Campaign links must keep their query through the redirect.
     $this->withHeader('Accept-Language', 'en-US,en;q=0.9')
         ->get(centralUrl('/templates?utm_source=newsletter'))
         ->assertRedirect(centralUrl('/en/templates?utm_source=newsletter'));

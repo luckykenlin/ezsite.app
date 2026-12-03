@@ -56,35 +56,6 @@ final class LeadInfolist
                             ->label('IP address')
                             ->placeholder('—'),
                     ]),
-                // First-touch attribution, collapsed because it is empty for
-                // the direct traffic most small sites live on — but it is the
-                // only place the operator can check whether an ad is working.
-                Section::make('Campaign')
-                    ->columns(2)
-                    ->collapsed()
-                    ->schema([
-                        TextEntry::make('utm_source')
-                            ->label('Source')
-                            ->placeholder('—'),
-                        TextEntry::make('utm_medium')
-                            ->label('Medium')
-                            ->placeholder('—'),
-                        TextEntry::make('utm_campaign')
-                            ->label('Campaign')
-                            ->placeholder('—'),
-                        TextEntry::make('utm_term')
-                            ->label('Term')
-                            ->placeholder('—'),
-                        TextEntry::make('utm_content')
-                            ->label('Content')
-                            ->placeholder('—'),
-                        TextEntry::make('landing_path')
-                            ->label('Landed on')
-                            ->placeholder('—'),
-                        TextEntry::make('referrer')
-                            ->placeholder('Direct')
-                            ->columnSpanFull(),
-                    ]),
             ]);
     }
 }

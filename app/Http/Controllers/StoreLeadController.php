@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\CaptureLead;
 use App\Enums\PageStatus;
-use App\Http\Middleware\RememberLeadAttribution;
 use App\Http\Requests\StoreLeadRequest;
 use App\Models\Location;
 use App\Models\Page;
@@ -43,7 +42,6 @@ final class StoreLeadController extends Controller
             $this->location($request->locationId()),
             $this->page($request->pageId()),
             $request->ip(),
-            RememberLeadAttribution::read($request),
         );
 
         return $this->done($request, $formId);
@@ -70,7 +68,7 @@ final class StoreLeadController extends Controller
 
     /**
      * A stale or forged id resolves to null rather than failing the
-     * submission: the enquiry itself matters more than its attribution. RLS
+     * submission: the enquiry itself matters more than where it came from. RLS
      * already makes another tenant's id invisible here.
      */
     private function location(?int $id): ?Location

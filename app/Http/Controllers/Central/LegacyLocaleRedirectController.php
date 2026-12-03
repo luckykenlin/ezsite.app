@@ -16,9 +16,7 @@ use Illuminate\Http\Request;
  * Every inbound link, bookmark and indexed page predating the `{locale}` prefix
  * points at these, and the alternative to keeping them is a wall of 404s. The
  * whole path is forwarded intact — query string included — so a link with UTM
- * parameters still lands on the right page with its attribution
- * ({@see \App\Http\Middleware\RememberLeadAttribution} reads the query on the
- * LANDING request, which after this redirect is the localised one).
+ * parameters still lands on the right page with them.
  *
  * A class rather than a closure in routes/web.php: a closure route cannot be
  * serialised, and `php artisan route:cache` would fail on the whole file.

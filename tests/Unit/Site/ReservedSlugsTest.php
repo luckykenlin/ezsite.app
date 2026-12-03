@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\RememberLeadAttribution;
 use App\Models\Post;
 use App\Models\ReviewRequest;
 use App\Site\ReservedSlugs;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Stancl\Tenancy\Middleware\ScopeSessions;
 
 test('the reserved list covers every root route a page could hide behind', function (): void {
     // Derived from the constant the route is built from, so moving the prefix moves
@@ -20,11 +20,11 @@ test('the list tracks every root path the tenant routes actually claim', functio
     // tenant GET route above the fallback and forgets the reservation, and the
     // next operator page with that slug silently vanishes behind it. Derive
     // the claimed roots from the router so that PR fails here instead.
-    // The PUBLIC tenant group is picked out by RememberLeadAttribution —
+    // The PUBLIC tenant group is picked out by ScopeSessions —
     // the one middleware unique to routes/tenant.php (panel and package
     // routes carry the tenancy middleware too, but never that one).
     $claimedRoots = collect(resolve(Router::class)->getRoutes()->getRoutes())
-        ->filter(fn (Route $route): bool => in_array(RememberLeadAttribution::class, $route->gatherMiddleware(), true))
+        ->filter(fn (Route $route): bool => in_array(ScopeSessions::class, $route->gatherMiddleware(), true))
         ->reject(fn (Route $route): bool => $route->isFallback)
         ->filter(fn (Route $route): bool => in_array('GET', $route->methods(), true))
         ->map(fn (Route $route): string => explode('/', $route->uri())[0])

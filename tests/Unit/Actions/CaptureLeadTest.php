@@ -41,31 +41,18 @@ it('stores the enquiry against the current tenant', function (): void {
         ->and($stored->ip_address)->toBe('203.0.113.7');
 });
 
-it('records which surface produced the lead, and the first-touch campaign', function (): void {
+it('records which surface produced the lead', function (): void {
     $tenant = Tenant::factory()->create();
 
     $lead = $this->runInTenant($tenant, fn (): Lead => resolve(CaptureLead::class)->handle(
         ['email' => 'mei@example.com'],
         LeadSource::Popup,
-        // Keyed by lead column, the shape RememberLeadAttribution::read()
-        // returns — dropping unknown session keys is ITS test, not this one's.
-        attribution: [
-            'utm_source' => 'google',
-            'utm_medium' => 'cpc',
-            'referrer' => 'https://www.google.com/',
-            'landing_path' => '/?utm_source=google',
-        ],
     ));
 
     $stored = Lead::query()->findOrFail($lead->getKey());
 
     expect($stored->source)->toBe(LeadSource::Popup)
-        ->and($stored->name)->toBeNull()
-        ->and($stored->utm_source)->toBe('google')
-        ->and($stored->utm_medium)->toBe('cpc')
-        ->and($stored->utm_campaign)->toBeNull()
-        ->and($stored->referrer)->toBe('https://www.google.com/')
-        ->and($stored->landing_path)->toBe('/?utm_source=google');
+        ->and($stored->name)->toBeNull();
 });
 
 it('announces the capture rather than knowing how operators are told', function (): void {

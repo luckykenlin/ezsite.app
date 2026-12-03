@@ -18,7 +18,7 @@
       what keeps an enquiry from an UPDATE page out of the `pages` id space:
       `posts` and `pages` are separate sequences, so a `page_id` borrowed from an
       update would silently attribute the lead to an unrelated page. Update pages
-      pass null and attribute through `landing_path` + `utm_*` instead.
+      pass null.
 
     `editorKeys` / `editorChrome` are passed only by the page editor's canvas
     preview and only ever from `layouts/main.blade.php`. They are the reason this
