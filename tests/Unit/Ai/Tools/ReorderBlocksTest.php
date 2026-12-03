@@ -17,7 +17,7 @@ function orderableDraft(): PageDraft
 {
     return new PageDraft([
         ['key' => 'k1', 'type' => 'hero', 'data' => []],
-        ['key' => 'k2', 'type' => 'features', 'data' => []],
+        ['key' => 'k2', 'type' => 'faq', 'data' => []],
         ['key' => 'k3', 'type' => 'testimonials', 'data' => []],
     ]);
 }
@@ -27,7 +27,7 @@ it('applies a complete new order', function (): void {
 
     $result = reorderTool($draft)->handle(new Request(['keys' => ['k1', 'k3', 'k2']]));
 
-    expect(array_column($draft->blocks(), 'type'))->toBe(['hero', 'testimonials', 'features'])
+    expect(array_column($draft->blocks(), 'type'))->toBe(['hero', 'testimonials', 'faq'])
         ->and($result)->toContain('Reordered the page');
 });
 

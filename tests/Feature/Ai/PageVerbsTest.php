@@ -113,7 +113,7 @@ it('publishes the addable types in its schema, chrome excluded', function (): vo
     // Named types, not `->toBe($vocabulary->pageTypeNames())` — the schema is
     // built from exactly that call, so restating it holds however it is built.
     expect($serialized['sections']['items']['enum'])
-        ->toContain('hero', 'features', 'testimonials', 'gallery', 'cta', 'contact', 'heading')
+        ->toContain('hero', 'offerings', 'testimonials', 'gallery', 'cta', 'contact', 'heading')
         ->not->toContain('header')
         ->not->toContain('footer')
         // The two verbs it does NOT have, stated where the model reads it.
@@ -135,7 +135,7 @@ it('copies the working draft rather than the saved page', function (): void {
 
     // The draft the operator is looking at has moved on from what is stored.
     $draft = new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Unsaved headline']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Unsaved headline']],
     ]);
 
     $result = $this->runInTenant($this->tenant, fn (): string => new DuplicatePage(

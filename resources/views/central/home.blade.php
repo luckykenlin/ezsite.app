@@ -33,7 +33,7 @@
                     class="central-btn"
                 >{{ __('marketing.actions.start') }}</a>
                 <a
-                    href="{{ route('central.templates.show', SiteTemplate::ChineseRestaurant) }}"
+                    href="{{ route('central.templates.show', SiteTemplate::NailSalon) }}"
                     class="central-link text-sm"
                 >{{ __('marketing.home.hero.example') }}</a>
             </div>
@@ -74,10 +74,10 @@
     {{-- S2 · The stat band. No invented user counts: two numbers are
          computed, two restate promises made elsewhere on the page. --}}
     <x-central.section tone="muted" spacing="tight">
-        <dl class="mx-auto grid max-w-7xl gap-10 px-6 sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="mx-auto grid max-w-7xl gap-10 px-6 sm:grid-cols-3">
             @foreach ([
                 [(string) SiteTemplate::libraryCount(), __('marketing.home.stats.templates.label')],
-                [(string) count(Theme::Default->definition()->schemes), __('marketing.home.stats.looks.label')],
+                [(string) count(Theme::FALLBACK->definition()->schemes), __('marketing.home.stats.looks.label')],
                 [__('marketing.home.stats.minutes.value'), __('marketing.home.stats.minutes.label')],
                 [__('marketing.home.stats.drag.value'), __('marketing.home.stats.drag.label')],
             ] as [$value, $label])
@@ -173,19 +173,19 @@
     </x-central.section>
 
     {{-- S6 · The design system: the page's second colour moment, carried
-         entirely by the default theme's scheme palettes. --}}
+         entirely by the fallback theme's scheme palettes. --}}
     <x-central.section tone="muted" id="looks">
         <div class="mx-auto max-w-7xl px-6">
             <div class="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
                 <p class="central-eyebrow">{{ __('marketing.home.design.eyebrow') }}</p>
                 <h2 class="central-display-sm">
-                    {{ __('marketing.home.design.title', ['count' => count(Theme::Default->definition()->schemes)]) }}
+                    {{ __('marketing.home.design.title', ['count' => count(Theme::FALLBACK->definition()->schemes)]) }}
                 </h2>
                 <p class="central-intro">{{ __('marketing.home.design.intro') }}</p>
             </div>
 
-            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (Theme::Default->definition()->schemes as $scheme)
+            <div class="mt-12 grid gap-5 sm:grid-cols-3">
+                @foreach (Theme::FALLBACK->definition()->schemes as $scheme)
                     @php $tokens = $scheme->tokens; @endphp
                     <div class="bg-paper border-ink/10 overflow-hidden rounded-2xl border">
                         <div class="flex h-20">
@@ -223,12 +223,12 @@
             </div>
 
             <div class="mt-14 grid items-start gap-8 lg:grid-cols-3">
-                @foreach ($featured as $index => $template)
+                @foreach ($templates as $template)
                     @php
                         $demoUrl = $gallery->demoUrl($template);
                         $desktop = $gallery->screenshot($template, TemplateGallery::DESKTOP_WIDTH);
                     @endphp
-                    <div @class(['flex flex-col gap-4', 'lg:mt-12' => $index === 1, 'lg:mt-6' => $index === 2])>
+                    <div class="flex flex-col gap-4">
                         <x-central.demo-frame :url="parse_url($demoUrl, PHP_URL_HOST)">
                             @if ($desktop)
                                 <img
@@ -351,7 +351,7 @@
             <div class="mt-14 grid gap-x-14 md:grid-cols-2">
                 @foreach ([
                     ['q' => __('marketing.home.faq.items.speed.q'), 'a' => __('marketing.home.faq.items.speed.a', ['host' => $host])],
-                    ['q' => __('marketing.home.faq.items.design.q'), 'a' => __('marketing.home.faq.items.design.a', ['count' => count(Theme::Default->definition()->schemes)])],
+                    ['q' => __('marketing.home.faq.items.design.q'), 'a' => __('marketing.home.faq.items.design.a', ['count' => count(Theme::FALLBACK->definition()->schemes)])],
                     ['q' => __('marketing.home.faq.items.domain.q'), 'a' => __('marketing.home.faq.items.domain.a')],
                     ['q' => __('marketing.home.faq.items.ai.q'), 'a' => __('marketing.home.faq.items.ai.a')],
                     ['q' => __('marketing.home.faq.items.edit.q'), 'a' => __('marketing.home.faq.items.edit.a')],

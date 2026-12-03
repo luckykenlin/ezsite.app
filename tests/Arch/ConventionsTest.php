@@ -267,7 +267,7 @@ test('every page block view renders through the shared section shell', function 
 });
 
 test('the page-block views type through the shared site-* classes, never utility literals', function (): void {
-    // The heading/eyebrow/intro treatments live ONCE in resources/themes/default/theme.css
+    // The heading/eyebrow/intro treatments live ONCE in each theme's stylesheet (resources/themes/*/theme.css)
     // (.site-h2 and friends), where the TypeStyle token's --type-* variables
     // can reach them. A pasted utility literal (`text-3xl font-bold
     // tracking-tight`, the pre-refactor state of a dozen views) silently
@@ -473,7 +473,7 @@ test('the database lifecycle the suite depends on is not undermined', function (
 
 test('both languages of the marketing site carry exactly the same keys', function (): void {
     // A missing translation does not throw and does not blank — it renders the
-    // KEY PATH on the page (`templates.hair-studio.fields.service_one.label`).
+    // KEY PATH on the page (`templates.nail-salon.fields.service_one.label`).
     // That failure mode is loud in the browser and invisible in CI, so this is
     // the guard: whatever lang/en gains, lang/zh has to gain too.
     //
@@ -517,17 +517,17 @@ test('every template, scheme and wizard question is translated', function (): vo
     $templates = $marketing['templates'];
     $presets = $marketing['presets'];
 
-    // The marketing site shows the default theme's schemes under the
+    // The marketing site shows the fallback theme's schemes under the
     // `marketing.presets` group — the lang keys keep their old name.
-    foreach (Theme::Default->definition()->schemes as $slug => $scheme) {
+    foreach (Theme::NailLuxe->definition()->schemes as $slug => $scheme) {
         expect($presets)->toHaveKey($slug.'.label')
             ->and($presets)->toHaveKey($slug.'.description');
     }
 
     foreach (SiteTemplate::cases() as $template) {
         // The template card names its scheme from the same group, and a
-        // template on a vertical theme names a scheme the default theme does
-        // not have — a missing key would print its own path on the card.
+        // template names a scheme of its theme — a missing key would print
+        // its own path on the card.
         expect($presets)->toHaveKey($template->definition()->scheme.'.label');
 
         expect($templates)->toHaveKey($template->value.'.label')

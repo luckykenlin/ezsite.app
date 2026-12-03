@@ -109,7 +109,6 @@ final readonly class PopulateDraftImages
             'hero' => $this->fillHero($type, $data, $query ?? $this->fallbackQuery($business), $budget),
             'gallery' => $this->fillGallery($data, $query ?? $this->fallbackQuery($business), $budget),
             'offerings' => $this->fillItems($data, 'items', 'name', $business, $budget),
-            'features' => $this->fillItems($data, 'features', 'title', $business, $budget),
             default => $data,
         };
     }

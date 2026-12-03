@@ -23,11 +23,11 @@ use Illuminate\Support\Facades\Log;
  *
  * KNOWN LIMIT — the field whitelist is TOP-LEVEL ONLY. `BlockType::$fields`
  * is a flat list of {@see \Filament\Forms\Components\Field} names, so a `Repeater`
- * contributes just its own name (`features`) and never its `->schema()` children.
+ * contributes just its own name (`testimonials`) and never its `->schema()` children.
  * Inside a repeater item, therefore, keys are shape-limited (scalars only, one
  * level deep, each de-tagged) but NOT name-limited: an undeclared item key
  * survives. That is currently inert rather than exploitable — every repeater view
- * reads explicit keys (`$item['icon']`, `$link['url']`), nothing iterates
+ * reads explicit keys (`$item['quote']`, `$link['url']`), nothing iterates
  * arbitrary keys, and a nested key cannot become an HTML attribute because it
  * sits inside a declared prop's array. Fixing it properly means teaching
  * `contract()` about nested shapes; until a real need appears, this comment is

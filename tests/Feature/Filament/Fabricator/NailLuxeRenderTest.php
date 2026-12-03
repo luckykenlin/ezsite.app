@@ -85,11 +85,9 @@ it('renders every block and layout the theme lists through its own view', functi
 
     $response
         ->assertSeeHtml($marker)
-        ->assertSeeHtml('data-vite-entry="resources/themes/nail-luxe/theme.css"')
-        ->assertDontSeeHtml('resources/themes/default/theme.css');
+        ->assertSeeHtml('data-vite-entry="resources/themes/nail-luxe/theme.css"');
 
-    expect(array_filter($views, fn (string $view): bool => str_starts_with($view, 'themes::default.')))->toBeEmpty()
-        ->and($views)->toContain(Theme::NailLuxe->blockView($block['type'], $block['data']['variant'] ?? null));
+    expect($views)->toContain(Theme::NailLuxe->blockView($block['type'], $block['data']['variant'] ?? null));
 })->with([
     'header studio' => [['type' => 'header', 'data' => ['variant' => 'studio', 'nav_links' => [['label' => 'Services', 'url' => '/services']], 'cta_label' => 'Book', 'cta_url' => '/contact']], 'site-strip'],
     'header centered' => [['type' => 'header', 'data' => ['variant' => 'centered', 'nav_links' => [['label' => 'Services', 'url' => '/services']]]], 'site-header-centered'],

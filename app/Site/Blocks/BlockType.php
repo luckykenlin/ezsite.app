@@ -28,8 +28,8 @@ final readonly class BlockType
      * @param  string  $description  when to reach for this type, in one line, for
      *                               the AI vocabulary. Field NAMES say what a block
      *                               can hold but not what it is FOR, and the two
-     *                               diverge as the vocabulary grows: `features`,
-     *                               `offerings` and `testimonials` are all
+     *                               diverge as the vocabulary grows: `offerings`,
+     *                               `team` and `testimonials` are all
      *                               "heading + a repeater of titled items". Left to
      *                               the type name alone, a model picks between them
      *                               by vibe.

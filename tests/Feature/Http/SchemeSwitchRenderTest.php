@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Actions\ApplyScheme;
 use App\Models\Page;
 use App\Models\Tenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /**
  * The point of letting the scheme decide at render: a scheme switch changes one
@@ -15,9 +15,9 @@ use App\Themes\Definitions\DefaultTheme;
  */
 it('re-skins every page on a scheme switch and restores it on the way back, without rewriting a page', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $business = $this->createTenantBusiness($tenant, ['logo_path' => null, 'scheme' => DefaultTheme::CALM_COASTAL], 0);
+    $business = $this->createTenantBusiness($tenant, ['logo_path' => null, 'scheme' => NailLuxe::BLUSH_PLUM], 0);
     $this->createTenantPage($tenant, [
-        ['type' => 'features', 'data' => ['heading' => 'Why us']],
+        ['type' => 'testimonials', 'data' => ['heading' => 'Why us']],
         ['type' => 'gallery', 'data' => ['heading' => 'Our work']],
     ]);
     $this->createTenantPage($tenant, [['type' => 'gallery', 'data' => ['heading' => 'More work']]], '/work');
@@ -30,25 +30,31 @@ it('re-skins every page on a scheme switch and restores it on the way back, with
         $html = (string) $this->get(sprintf('http://acme.%s%s', $this->centralDomain(), $slug))->assertOk()->getContent();
 
         // The csrf token and nonces are per request, and the font preloads are
-        // emitted by the first render of a process only.
+        // emitted by the first render of a process only (the Livewire assets
+        // too, which the warm-up render below spends).
         return (string) preg_replace(['/(name="csrf-token" content=")[^"]+|(nonce=")[^"]+/', '/<link rel="preload"[^>]*>\s*/'], ['$1$2X', ''], $html);
     };
     $pages = fn (): array => $this->runInTenant($tenant, fn (): array => Page::query()->orderBy('id')->get(['id', 'blocks', 'updated_at'])->toArray());
-    $switchTo = fn (string $scheme) => $this->runInTenant($tenant, fn () => resolve(ApplyScheme::class)->handle($business->refresh(), defaultScheme($scheme)));
+    $switchTo = fn (string $scheme) => $this->runInTenant($tenant, fn () => resolve(ApplyScheme::class)->handle($business->refresh(), themeScheme($scheme)));
+
+    $render('/');
 
     $storedBefore = $pages();
     $original = [$render('/'), $render('/work')];
 
-    $switchTo(DefaultTheme::BOLD_EDITORIAL);
+    $switchTo(NailLuxe::IVORY_NOIR);
     $restyled = [$render('/'), $render('/work')];
 
-    $switchTo(DefaultTheme::CALM_COASTAL);
+    $switchTo(NailLuxe::BLUSH_PLUM);
 
-    // Coastal is airy and never dark; editorial is tight and puts galleries on black.
-    expect($original[0])->toContain('py-24 md:py-32')->not->toContain('py-16 md:py-20')
-        ->and($restyled[0])->toContain('py-16 md:py-20')
-        ->and($restyled[1])->toContain('bg-neutral text-neutral-content')
-        ->and($original[1])->not->toContain('bg-neutral text-neutral-content')
+    // Each scheme paints its own palette; the way back restores the first
+    // look byte for byte.
+    $blush = themeScheme(NailLuxe::BLUSH_PLUM)->tokens->palette->colors()['--color-primary'];
+    $noir = themeScheme(NailLuxe::IVORY_NOIR)->tokens->palette->colors()['--color-primary'];
+
+    expect($original[0])->toContain('--color-primary: '.$blush)->not->toContain('--color-primary: '.$noir)
+        ->and($restyled[0])->toContain('--color-primary: '.$noir)->not->toContain('--color-primary: '.$blush)
+        ->and($restyled[1])->not->toBe($original[1])
         ->and([$render('/'), $render('/work')])->toBe($original)
         ->and($pages())->toBe($storedBefore);
 });

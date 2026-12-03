@@ -33,8 +33,6 @@ return [
     'footer' => [
         'tagline' => '给小生意的好网站。',
         'product' => '产品',
-        'food' => '餐饮模板',
-        'services' => '服务与作品',
         'looks' => '版式',
         'faq' => '常见问题',
     ],
@@ -359,199 +357,13 @@ return [
      * 那些会在套用模板时写进租户的 pages 表，属于站点内容而不是界面文案。
      */
     'templates' => [
-        'chinese-restaurant' => [
-            'label' => '中餐馆',
-            'description' => '一份菜单、一段故事、一张地图。为周五晚上会坐满的家庭厨房而做。',
-            'highlights' => [
-                '带价格的菜单板块，注册时顺手填好',
-                '地址、营业时间、电话都绑在你真实的门店上',
-                '「我们的故事」那一页，文案已经写好了',
-            ],
-            'fields' => [
-                'dish_one' => ['label' => '你的招牌菜'],
-                'dish_one_price' => ['label' => '价格'],
-                'dish_two' => ['label' => '第二道常点的'],
-                'dish_two_price' => ['label' => '价格'],
-                'dish_three' => ['label' => '再来一道'],
-                'dish_three_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'dim-sum-house' => [
-            'label' => '点心茶楼',
-            'description' => '金边菜单卡、分类页签、聚光灯下的烤鸭。为菜单本身就是招牌的茶楼而做。',
-            'highlights' => [
-                '带饰框、可筛选的菜单卡，辣、素、无麸质一目了然',
-                '「主厨推荐」聚光位，留给你最拿得出手的那道菜',
-                '内建订座表单，人数、日期一次填好',
-            ],
-            'fields' => [
-                'dish_one' => ['label' => '你的招牌点心'],
-                'dish_one_price' => ['label' => '价格'],
-                'dish_two' => ['label' => '第二道常点的'],
-                'dish_two_price' => ['label' => '价格'],
-                'dish_three' => [
-                    'label' => '值得主推的那道菜',
-                    'help' => '它会带着照片出现在菜单最顶上的聚光位。',
-                ],
-                'dish_three_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'pizza-shop' => [
-            'label' => '披萨店',
-            'description' => '热闹、喧腾、勾人食欲。街坊一周点两次的那家披萨店。',
-            'highlights' => [
-                '三款招牌披萨连价格，直接从表单填进去',
-                '每一页都有「打电话点单」的横幅',
-                '照片专门挑了柴火炉的暖调',
-            ],
-            'fields' => [
-                'pizza_one' => [
-                    'label' => '你最出名的那款披萨',
-                    'help' => '它排在菜单最前面，所以挑你最想让第一次来的人点的那款。',
-                ],
-                'pizza_one_price' => ['label' => '价格'],
-                'pizza_two' => ['label' => '第二款披萨'],
-                'pizza_two_price' => ['label' => '价格'],
-                'pizza_three' => ['label' => '再来一款'],
-                'pizza_three_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'burger-joint' => [
-            'label' => '汉堡店',
-            'description' => '大字、大图、不绕弯子。为门口总排着队的柜台而做。',
-            'highlights' => [
-                '标题字号是配大图的尺寸，不是配段落的',
-                '菜单板块可以一路加到整块菜单牌',
-                '文案写得直白随性，照原样留着就行',
-            ],
-            'fields' => [
-                'burger_one' => [
-                    'label' => '你的招牌汉堡',
-                    'help' => '客人一进门就会念出名字的那个。',
-                ],
-                'burger_one_price' => ['label' => '价格'],
-                'burger_two' => ['label' => '第二款汉堡'],
-                'burger_two_price' => ['label' => '价格'],
-                'burger_three' => ['label' => '再来一款'],
-                'burger_three_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'bubble-tea' => [
-            'label' => '奶茶店',
-            'description' => '明快、以产品为主，留好了每月换一次的季节菜单位置。',
-            'highlights' => [
-                '季节限定板块，生来就是给你每月换的',
-                '粉彩系的产品照，从共享图库里取',
-                '干净的几何网格，饮品名字再长也不乱',
-            ],
-            'fields' => [
-                'drink_one' => [
-                    'label' => '你的招牌饮品',
-                    'help' => '会摆在窗口那杯。它排在菜单最前面。',
-                ],
-                'drink_one_price' => ['label' => '价格'],
-                'drink_two' => ['label' => '第二款常点的'],
-                'drink_two_price' => ['label' => '价格'],
-                'seasonal_drink' => ['label' => '现在在推什么'],
-                'seasonal_drink_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'fine-dining' => [
-            'label' => '高级餐厅',
-            'description' => '深色、安静、以订座为先。为那种要提前一周订位的餐厅而做。',
-            'highlights' => [
-                '订座表单，日期、时间、人数一次填好',
-                '三幕式菜单，分组标题配价格',
-                '每个到店板块都带嵌入地图和实时营业状态',
-            ],
-            'fields' => [
-                'starter_dish' => [
-                    'label' => '你最出名的前菜',
-                    'help' => '它排在菜单最前面——选那道常客不许你下架的。',
-                ],
-                'starter_dish_price' => ['label' => '价格'],
-                'main_dish' => ['label' => '压轴主菜'],
-                'main_dish_price' => ['label' => '价格'],
-                'dessert_dish' => ['label' => '收尾的甜品'],
-                'dessert_dish_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'sushi-bar' => [
-            'label' => '寿司店',
-            'description' => '克制、精确、留白充分。为一张十二个座位的板前吧台而做。',
-            'highlights' => [
-                '订位表单，按板前吧台的规模设计',
-                '菜单按 Omakase、握寿司、卷物分组',
-                '安静的渐显动效，和店里的节奏一致',
-            ],
-            'fields' => [
-                'omakase_name' => [
-                    'label' => '你的 Omakase，按菜单上的叫法',
-                    'help' => '吧台的招牌套餐——它排在菜单最前面。',
-                ],
-                'omakase_price' => ['label' => '每位价格'],
-                'nigiri_one' => ['label' => '一贯你自豪的握寿司'],
-                'nigiri_one_price' => ['label' => '价格'],
-                'roll_one' => ['label' => '一道客人会回头点的卷物'],
-                'roll_one_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'cafe-brunch' => [
-            'label' => '咖啡·早午餐',
-            'description' => '明亮、温暖、属于早晨。工作日随到随坐，周末早午餐订满。',
-            'highlights' => [
-                '周末早午餐订位表单，日期、时间、人数齐全',
-                '菜单按早午餐、烘焙、咖啡分组',
-                '页中的会员注册板块，放你的常客优惠',
-            ],
-            'fields' => [
-                'brunch_one' => [
-                    'label' => '你最出名的早午餐',
-                    'help' => '它排在菜单最前面——客人先拍照再动叉的那盘。',
-                ],
-                'brunch_one_price' => ['label' => '价格'],
-                'brunch_two' => ['label' => '第二道常点的'],
-                'brunch_two_price' => ['label' => '价格'],
-                'signature_coffee' => ['label' => '必点的那杯咖啡'],
-                'signature_coffee_price' => ['label' => '价格'],
-            ],
-        ],
-
-        'family-bistro' => [
-            'label' => '家庭餐馆',
-            'description' => '温暖、大方、不端着——过生日和周日午餐都订这张邻里餐桌。',
-            'highlights' => [
-                '订座表单，按一大家子的规模设计',
-                '菜单自带儿童餐分组',
-                '文案为生日、常客和周日午餐写好了',
-            ],
-            'fields' => [
-                'main_one' => [
-                    'label' => '大家都点的那道主菜',
-                    'help' => '它排在菜单最前面——一桌人边吃边聊的那盘。',
-                ],
-                'main_one_price' => ['label' => '价格'],
-                'main_two' => ['label' => '第二道常点的'],
-                'main_two_price' => ['label' => '价格'],
-                'kids_meal' => ['label' => '小朋友吃什么'],
-                'kids_meal_price' => ['label' => '价格'],
-            ],
-        ],
-
         'nail-salon' => [
             'label' => '美甲店',
-            'description' => '暗色房间、金色点缀，往下滑一屏就是你的作品集。',
+            'description' => '拱形照片框、衬线大标题，价格表像印出来的卡片。',
             'highlights' => [
-                '首屏往下紧接着就是美甲作品集',
+                '拱形照片框，标题里有一句用斜体',
                 '带价格的服务表，注册时填好',
-                '库里唯一的深色版式，配金色点缀',
+                '三种风格可选：粉紫、奶油鼠尾草、象牙黑',
             ],
             'fields' => [
                 'service_one' => [
@@ -566,47 +378,6 @@ return [
             ],
         ],
 
-        'hair-studio' => [
-            'label' => '发型工作室',
-            'description' => '整整一屏只有字，一张照片都不放。为「排期就是招牌」的工作室而做。',
-            'highlights' => [
-                '开场满屏只有字 —— 首屏不放任何素材照',
-                '剪发与染色的服务表，时长和价格都是真的',
-                '库里唯一会随着滚动、板块依次到场的版式',
-            ],
-            'fields' => [
-                'service_one' => ['label' => '预约最多的那项服务'],
-                'service_one_price' => [
-                    'label' => '做多久、多少钱',
-                    'help' => '先写时长再写价格 —— 在服务表里是一行读完的。',
-                ],
-                'service_two' => ['label' => '第二项服务'],
-                'service_two_price' => ['label' => '时长和价格'],
-                'service_three' => ['label' => '再来一项'],
-                'service_three_price' => ['label' => '时长和价格'],
-            ],
-        ],
-
-        'massage-spa' => [
-            'label' => '按摩与养生',
-            'description' => '开阔、不催人，只留一条安静的预约路径。整页没有一处在提高音量。',
-            'highlights' => [
-                '高挑安静的首屏，只有一个行动按钮',
-                '带时长和价格的项目表',
-                '间距是调过的，整页没有一处催你',
-            ],
-            'fields' => [
-                'treatment_one' => ['label' => '预约最多的那个项目'],
-                'treatment_one_price' => [
-                    'label' => '做多久、多少钱',
-                    'help' => '先写时长再写价格 —— 在项目表里是一行读完的。',
-                ],
-                'treatment_two' => ['label' => '第二个项目'],
-                'treatment_two_price' => ['label' => '时长和价格'],
-                'treatment_three' => ['label' => '再来一个'],
-                'treatment_three_price' => ['label' => '时长和价格'],
-            ],
-        ],
     ],
 
     /*
@@ -617,38 +388,6 @@ return [
      * 模型是靠那段英文判断「再高级一点」该选哪套版式的。详见 lang/en/marketing.php 里这一段的英文注释。
      */
     'presets' => [
-        'warm-craft' => [
-            'label' => '温暖手作',
-            'description' => '土系色调、优雅衬线字、留白充足 —— 适合手作与餐饮小店。',
-        ],
-        'professional-minimal' => [
-            'label' => '专业极简',
-            'description' => '黑白灰、紧凑、以字为主 —— 适合靠信任成交的服务。',
-        ],
-        'fresh-modern' => [
-            'label' => '清爽现代',
-            'description' => '偏绿的几何感，节奏明快 —— 适合有现代感的品牌。',
-        ],
-        'bold-editorial' => [
-            'label' => '大胆杂志',
-            'description' => '高对比的梅子色、利落直角、杂志式排版。',
-        ],
-        'calm-coastal' => [
-            'label' => '海边安静',
-            'description' => '清冷蓝、柔和圆角、开阔留白 —— 适合康养与照护。',
-        ],
-        'playful-friendly' => [
-            'label' => '活泼亲切',
-            'description' => '落日色、圆润造型，说话也友好。',
-        ],
-        'night-lounge' => [
-            'label' => '夜店暗调',
-            'description' => '近黑配金，暗色房间里的厚重字体 —— 库里唯一的深色版式。',
-        ],
-        'quiet-luxe' => [
-            'label' => '安静高级',
-            'description' => '暖石色，发丝般的衬线字放得很大，直角收边，板块随着滚动依次到场。',
-        ],
         'blush-plum' => [
             'label' => '腮红与梅紫',
             'description' => '腮红粉的墙面、深梅紫的字色和窄体衬线字 —— 招牌精品美甲工作室。',

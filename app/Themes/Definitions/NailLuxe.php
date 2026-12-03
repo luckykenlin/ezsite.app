@@ -32,17 +32,15 @@ use App\Themes\ThemePage;
  * component), a small sparkle ornament over each section title, tall arched
  * photo frames, pill buttons, a price list set like a printed card with
  * hairline rules, and a dark rounded footer card inset from the page. The
- * rejected alternative was the default theme recoloured, which is what every
- * generated salon site already looks like.
+ * rejected alternative was a generic theme recoloured, which is what every
+ * generated salon site would otherwise look like.
  *
- * The block list is deliberately short. `features`, `signup` and `reservation`
- * are absent in v1: a studio's reasons-to-choose live in `credentials` and
- * its prices, and it books by phone or form rather than a table reservation —
- * a type listed here without a designed view would render the default
- * theme's look inside this one. `credentials` is this theme's own block.
+ * The block list is deliberately short: a studio's reasons-to-choose live in
+ * `credentials` and its prices, and it books by phone or form rather than a
+ * table reservation, so a type with no designed view here is simply not
+ * offered. `credentials` is this theme's own block.
  *
- * Scheme slugs are constants for the same reason {@see DefaultTheme}'s are:
- * they are what `businesses.scheme` stores.
+ * Scheme slugs are constants because they are what `businesses.scheme` stores.
  */
 final readonly class NailLuxe
 {
@@ -97,7 +95,7 @@ final readonly class NailLuxe
                     // land on it.
                     variants: [
                         'price-list' => 'Price list — names and prices on hairline rules, grouped by category; an item with a photo shows it as a small round thumbnail',
-                        'category-cards' => 'Category cards — one card per group with a count and a link, covered by the group\'s first item photo; a teaser that links to the full price list, not a replacement for it',
+                        'category-cards' => "Category cards — one card per group with a count and a link, covered by the group's first item photo; a teaser that links to the full price list, not a replacement for it",
                     ],
                     variantAxes: [
                         'price-list' => ['width' => 'normal', 'align' => 'center', 'columns' => 'two', 'item_style' => 'plain'],

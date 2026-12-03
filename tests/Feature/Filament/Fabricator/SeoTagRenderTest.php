@@ -11,7 +11,7 @@ it('renders the full seo head for a tenant home page', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantBusiness($tenant, ['name' => 'QQ Nail', 'tagline' => 'Nails done right']);
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $response = $this->get(sprintf('http://acme.%s/', $this->centralDomain()))->assertOk();

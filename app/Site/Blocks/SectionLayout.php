@@ -12,7 +12,7 @@ use InvalidArgumentException;
  * generalization of {@see SectionAppearance}, which stays untouched and keeps
  * owning the shell's two axes.
  *
- * A view opens with `SectionLayout::for('features', 'grid')->resolve($appearance)`
+ * A view opens with `SectionLayout::for('offerings', 'category-cards')->resolve($appearance)`
  * and reads ready class strings from the accessors; every literal class lives
  * in the `Section*` value enums (whose file names keep them inside the theme
  * stylesheet's `@source` glob, resources/themes/{theme}/theme.css), never here and never in the blade.
@@ -167,8 +167,7 @@ final readonly class SectionLayout
      * scroller touches the viewport while its first frame still lines up under
      * the heading. On {@see SectionWidth::Full} there is no padding to cancel,
      * so the negative margin becomes 24px of horizontal page overflow — which
-     * is what it did on the burger-joint template the day that preset asked for
-     * a bleeding gallery.
+     * is what it did the day a preset first asked for a bleeding gallery.
      */
     public function isPadded(): bool
     {

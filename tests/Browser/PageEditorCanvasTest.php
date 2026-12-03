@@ -183,8 +183,8 @@ it('opens the settings drawer from a double-click that lands on no editable text
     test()->actingAs(User::factory()->memberOf($tenant)->create());
 
     $page = test()->createTenantPage($tenant, [
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'heading' => 'Why us', 'features' => [
-            ['title' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'heading' => 'Why us', 'items' => [
+            ['name' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
         ]]],
     ]);
 
@@ -201,7 +201,7 @@ it('opens the settings drawer from a double-click that lands on no editable text
         // under test is the routing — a target whose text matches no single
         // field must land in the drawer, not dead-end.
         $canvas->script(<<<'JS'
-            document.querySelector('[data-block-type="features"]')
+            document.querySelector('[data-block-type="offerings"]')
                 .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
         JS);
     });
@@ -399,8 +399,8 @@ it('commits an inline edit of a repeater item on the canvas', function (): void 
     test()->actingAs(User::factory()->memberOf($tenant)->create());
 
     $page = test()->createTenantPage($tenant, [
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'heading' => 'Why us', 'features' => [
-            ['title' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'heading' => 'Why us', 'items' => [
+            ['name' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
         ]]],
     ]);
 
@@ -412,7 +412,7 @@ it('commits an inline edit of a repeater item on the canvas', function (): void 
     ));
 
     $browser->withinFrame(CANVAS, function ($canvas): void {
-        $canvas->page()->locator('[data-editor-field$=".title"]')->dblclick();
+        $canvas->page()->locator('[data-editor-field$=".name"]')->dblclick();
 
         $canvas->assertPresent('[contenteditable]')
             ->type('[contenteditable]', 'Same-week turnaround')
@@ -423,7 +423,7 @@ it('commits an inline edit of a repeater item on the canvas', function (): void 
     // draft actually uses — which is the translation under test.
     $browser->withinFrame(CANVAS, fn ($canvas) => $canvas->click('[data-editor-toolbar] [data-editor-action="edit"]'))
         ->assertValue(
-            '[id^="blockForm.block.features."][id$=".title"]',
+            '[id^="blockForm.block.items."][id$=".name"]',
             'Same-week turnaround',
         );
 });

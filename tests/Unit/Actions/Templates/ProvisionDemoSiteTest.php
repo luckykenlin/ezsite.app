@@ -63,7 +63,7 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
 ));
 
 it('re-runs onto the same tenant, replacing last deploy s published pages', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
 
     $first = provisionDemo($template);
 
@@ -95,7 +95,7 @@ it('re-runs onto the same tenant, replacing last deploy s published pages', func
  * directly.
  */
 it('re-points a re-provisioned demo at the template s theme', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $first = provisionDemo($template);
 
     DB::table('tenants')->where('id', $first->getKey())->update(['theme' => 'retired-theme']);
@@ -111,7 +111,7 @@ it('pre-warms the shared library and lands real photographs on the pages', funct
     $this->app->instance(StockPhotoProvider::class, $provider);
     Http::fake(['images.pexels.com/*' => Http::response('jpeg-bytes')]);
 
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $tenant = provisionDemo($template, skipPhotos: false);
 
     expect($provider->searches)->not->toBeEmpty()
@@ -137,7 +137,7 @@ it('still publishes a site when the photo provider finds nothing', function (): 
     // The no-key path, which every local machine and CI runner is on: the
     // NullProvider search is empty, nothing imports, and the pages ship
     // photo-less rather than not at all.
-    $tenant = provisionDemo(SiteTemplate::MassageSpa, skipPhotos: false);
+    $tenant = provisionDemo(SiteTemplate::NailSalon, skipPhotos: false);
 
     expect(LibraryPhoto::query()->count())->toBe(0);
 
@@ -151,7 +151,7 @@ it('renders the header above the page and the footer below it, once each', funct
     // pairing has to survive provisioning. It did not: the whole chrome list
     // went into the header argument, so every demo site opened with its own
     // footer stacked under the navigation.
-    $tenant = provisionDemo(SiteTemplate::ChineseRestaurant);
+    $tenant = provisionDemo(SiteTemplate::NailSalon);
 
     $this->runInTenant($tenant, function (): void {
         $settings = SiteSetting::query()->sole();

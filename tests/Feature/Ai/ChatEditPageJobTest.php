@@ -47,7 +47,7 @@ function chatJob(array $blocks, string $token = 'tok', ?int $userId = null, ?str
 
 function jobBlocks(): array
 {
-    return [['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']]];
+    return [['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']]];
 }
 
 it('edits the draft it was handed and publishes the result for the editor', function (): void {
@@ -129,7 +129,7 @@ it('paints a staged style and chrome into the preview mid-turn', function (): vo
     $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
-        new ToolCall('c1', 'SetSiteStyle', ['scheme' => 'warm-craft']),
+        new ToolCall('c1', 'SetSiteStyle', ['scheme' => 'blush-plum']),
         new ToolCall('c2', 'UpdateChrome', ['slot' => 'header', 'add_links' => [['label' => 'Pricing', 'url' => '/pricing']]]),
         'Restyled the site and added Pricing to the menu.',
     ])->preventStrayPrompts();
@@ -147,7 +147,7 @@ it('paints a staged style and chrome into the preview mid-turn', function (): vo
 
     $entry = $this->runInTenant($this->tenant, fn (): ?array => Cache::get(CachePageEditorPreview::key('ptok')));
 
-    expect($entry['design_tokens']['scheme'])->toBe('warm-craft')
+    expect($entry['design_tokens']['scheme'])->toBe('blush-plum')
         ->and($entry['chrome']['header'][0]['data']['nav_links'])->toBe([['label' => 'Pricing', 'url' => '/pricing']])
         // The untouched slot keeps what the editor pushed — a header edit must
         // not clobber a footer the operator was editing by hand.
@@ -298,7 +298,7 @@ it('publishes a staged site style for the editor to pick up', function (): void 
     $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
-        new ToolCall('call-1', 'SetSiteStyle', ['scheme' => 'warm-craft']),
+        new ToolCall('call-1', 'SetSiteStyle', ['scheme' => 'blush-plum']),
         'Warmed the site up.',
     ])->preventStrayPrompts();
 
@@ -306,7 +306,7 @@ it('publishes a staged site style for the editor to pick up', function (): void 
 
     $turn = $this->runInTenant($this->tenant, fn (): ?array => resolve(CacheChatTurn::class)->read('tok'));
 
-    expect($turn['design'])->toBe(['scheme' => 'warm-craft'])
+    expect($turn['design'])->toBe(['scheme' => 'blush-plum'])
         // And still nothing written — the operator applies it from the rail.
         ->and(Business::query()->sole()->scheme)->toBeNull();
 });

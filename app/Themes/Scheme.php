@@ -13,7 +13,7 @@ use App\Design\DesignTokens;
  *
  * This used to be a global enum in `App\Design`, and the relocation is the whole
  * decision: a scheme bundles layout VARIANTS, and variants belong to the theme
- * that draws them ({@see ThemeBlock}), so a scheme that named `menu-card` for a
+ * that draws them ({@see ThemeBlock}), so a scheme that named a layout for a
  * theme with no such view was always one theme away from falling over. Keyed
  * data on {@see ThemeDefinition} rather than an enum per theme, because a
  * theme's schemes are enumerated through the theme (the design panel lists

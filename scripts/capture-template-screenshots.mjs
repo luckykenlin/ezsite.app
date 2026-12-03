@@ -16,7 +16,7 @@
  * hard-coded array, so a ninth template is captured the day it is declared.
  * Name slugs as arguments to capture only those:
  *
- *     node scripts/capture-template-screenshots.mjs hair-studio
+ *     node scripts/capture-template-screenshots.mjs nail-salon
  *
  * which is what you want when adding one template — re-shooting all of them
  * rewrites eight committed images for no reason, and every re-encode is a

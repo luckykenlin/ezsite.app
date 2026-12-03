@@ -6,7 +6,7 @@ use App\Models\Business;
 use App\Models\Location;
 use App\Models\Media;
 use App\Models\Tenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use Illuminate\Database\QueryException;
 
 test('a tenant can only have one business (unique tenant_id)', function (): void {
@@ -145,11 +145,11 @@ test('a business stores its scheme as a slug', function (): void {
     $tenant = Tenant::factory()->create();
 
     $business = $this->runInTenant($tenant, fn (): Business => Business::factory()
-        ->themed(DefaultTheme::WARM_CRAFT)
+        ->themed(NailLuxe::BLUSH_PLUM)
         ->create(['tenant_id' => $tenant->id]));
     $business = Business::query()->findOrFail($business->getKey());
 
-    expect($business->scheme)->toBe(DefaultTheme::WARM_CRAFT);
+    expect($business->scheme)->toBe(NailLuxe::BLUSH_PLUM);
 });
 
 test('a business with no scheme stores null', function (): void {

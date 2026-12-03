@@ -23,7 +23,7 @@ use App\Enums\ChatRole;
 use App\Models\Page;
 use App\Models\PageChatMessage;
 use App\Models\Tenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use Laravel\Ai\Messages\UserMessage;
 use Laravel\Ai\Tools\Request;
 
@@ -69,7 +69,7 @@ it('withholds every tool in Ask mode and overlays the advisory instructions', fu
     $agent = new PageEditorAgent(
         new PageDraft([]),
         Page::factory()->make(['id' => 1]),
-        new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)),
+        new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE)),
         mode: ChatMode::Ask,
     );
 
@@ -90,7 +90,7 @@ it('withholds every tool in Ask mode and overlays the advisory instructions', fu
  * saves the tool's schema tokens on every turn of a profile-less tenant.
  */
 it('adds the site-style verb only when a style draft is supplied', function (): void {
-    $tools = editorAgent(new PageDraft([]), style: new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)))->tools();
+    $tools = editorAgent(new PageDraft([]), style: new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE)))->tools();
 
     expect(array_map(fn (object $tool): string => $tool::class, $tools))->toContain(SetSiteStyle::class);
 });

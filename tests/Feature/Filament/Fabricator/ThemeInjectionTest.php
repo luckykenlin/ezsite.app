@@ -5,24 +5,24 @@ declare(strict_types=1);
 use App\Models\Business;
 use App\Models\Tenant;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use Illuminate\Support\Facades\Storage;
 
 it('injects the tenant theme variables into the public site head', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->runInTenant($tenant, fn (): Business => Business::factory()
-        ->themed(DefaultTheme::WARM_CRAFT)
+        ->themed(NailLuxe::BLUSH_PLUM)
         ->create(['tenant_id' => $tenant->id]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
         ->assertOk()
         ->assertSee('data-site-theme', false)
-        ->assertSee('--color-primary: oklch(55% 0.12 40);', false) // WarmSand
+        ->assertSee('--color-primary: oklch(37% 0.12 5);', false) // Blush
         ->assertSee('--radius-box: 1rem;', false)
-        ->assertSee("--font-heading: 'Newsreader'", false); // WarmEditorial
+        ->assertSee("--font-heading: 'Instrument Serif'", false); // QuietSerif
 });
 
 it('emits the brand hex colors when the palette is brand', function (): void {
@@ -34,7 +34,7 @@ it('emits the brand hex colors when the palette is brand', function (): void {
         'scheme' => 'house-colours',
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -57,7 +57,7 @@ it('gives a logoless site its own generated browser-tab icon', function (): void
         'logo_media_id' => null,
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $response = $this->get(sprintf('http://acme.%s/', $this->centralDomain()))->assertOk();
@@ -80,7 +80,7 @@ it('prefers the logo the owner uploaded as the tab icon', function (): void {
         'logo_media_id' => null,
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -91,7 +91,7 @@ it('prefers the logo the owner uploaded as the tab icon', function (): void {
 it('renders the stock theme with no style tag for a tenant without a business', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))

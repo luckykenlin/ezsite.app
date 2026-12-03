@@ -10,8 +10,7 @@ namespace App\Themes;
  *
  * A readonly value rather than methods on the {@see Theme} enum so that a
  * definition can be built, inspected and compared without the enum in the
- * picture — the parity test that proves the transitional default theme
- * mirrors the block classes reads it that way, and a future theme registry
+ * picture — tests build reduced themes that way, and a future theme registry
  * loaded from disk could produce one too.
  *
  * `$blocks` is keyed by block type and is the theme's whole vocabulary: a type

@@ -19,11 +19,11 @@ function editableChrome(): SiteChromeDraft
 {
     return new SiteChromeDraft([
         'header' => ['type' => 'header', 'data' => [
-            'variant' => 'simple',
+            'variant' => 'studio',
             'nav_links' => [['label' => 'Home', 'url' => '/']],
             'cta_label' => 'Call us',
         ]],
-        'footer' => ['type' => 'footer', 'data' => ['variant' => 'minimal', 'note' => 'Open daily.']],
+        'footer' => ['type' => 'footer', 'data' => ['variant' => 'card', 'note' => 'Open daily.']],
     ]);
 }
 
@@ -49,7 +49,7 @@ it('adds a link to the navigation, keeping the fields it was not sent', function
         // Merged, so an unsent field survives.
         ->and($data['cta_label'])->toBe('Call us')
         // Reserved keys are server-owned and are carried through the merge.
-        ->and($data['variant'])->toBe('simple')
+        ->and($data['variant'])->toBe('studio')
         // The answer has to say it is site-wide: an operator who asked about
         // "this page" needs telling that is not what they changed.
         ->and($result)->toContain('every page of the site');
@@ -69,29 +69,29 @@ it('changes content and layout in one call', function (): void {
     $draft = editableChrome();
 
     chromeTool($draft)->handle(new Request([
-        'slot' => 'footer',
-        'variant' => 'columns',
-        'content' => ['note' => 'Closed Sundays.'],
+        'slot' => 'header',
+        'variant' => 'centered',
+        'content' => ['cta_label' => 'Book now'],
     ]));
 
-    expect($draft->current(ChromeSlot::Footer)['data'])
-        ->toBe(['variant' => 'columns', 'note' => 'Closed Sundays.']);
+    expect($draft->current(ChromeSlot::Header)['data']['variant'])->toBe('centered')
+        ->and($draft->current(ChromeSlot::Header)['data']['cta_label'])->toBe('Book now');
 });
 
 /*
  * The validation is NOT merged just because the tool is. A layout is checked
  * against the slot's own options exactly as SetBlockVariant checks a block's —
- * the schema enum is the union of both slots', so `columns` is a legal argument
+ * the schema enum is the union of both slots', so `card` is a legal argument
  * that a header still must refuse.
  */
 it('refuses a layout the other slot offers but this one does not', function (): void {
     $draft = editableChrome();
 
-    $result = chromeTool($draft)->handle(new Request(['slot' => 'header', 'variant' => 'columns']));
+    $result = chromeTool($draft)->handle(new Request(['slot' => 'header', 'variant' => 'card']));
 
     expect($draft->toArray())->toBeNull()
-        ->and($result)->toContain("The header has no 'columns' layout")
-        ->and($result)->toContain('simple, centered');
+        ->and($result)->toContain("The header has no 'card' layout")
+        ->and($result)->toContain('studio, centered');
 });
 
 /*
@@ -106,7 +106,7 @@ it('strips a reserved key smuggled in as content', function (): void {
         'content' => ['variant' => 'centered', 'cta_label' => 'Book now'],
     ]));
 
-    expect($draft->current(ChromeSlot::Header)['data']['variant'])->toBe('simple')
+    expect($draft->current(ChromeSlot::Header)['data']['variant'])->toBe('studio')
         ->and($draft->current(ChromeSlot::Header)['data']['cta_label'])->toBe('Book now');
 });
 
@@ -272,7 +272,7 @@ it('publishes both slots and every chrome layout in its schema', function (): vo
     )), associative: true);
 
     expect($serialized['slot']['enum'])->toBe(['header', 'footer'])
-        ->and($serialized['variant']['enum'])->toBe(['simple', 'centered', 'inverted', 'columns', 'minimal', 'soft'])
+        ->and($serialized['variant']['enum'])->toBe(['studio', 'centered', 'card'])
         // The load-bearing warning: nav_links is replaced whole, so a model that
         // sends one link deletes the rest of the navigation.
         ->and($serialized['content']['description'])->toContain('REPLACED whole')

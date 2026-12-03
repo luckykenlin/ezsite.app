@@ -31,32 +31,21 @@ it('renders each block variant with its own layout', function (array $block, arr
 
     $response->assertSee($marker, false);
 })->with([
-    'hero centered-minimal' => [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome friends']],
-        ['Welcome friends'], 'max-w-3xl', 'none',
+    'hero arch' => [
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome friends']],
+        ['Welcome friends'], 'site-hero-arch', 'none',
     ],
-    'hero left-text-right-image' => [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Welcome friends']],
-        ['Welcome friends'], 'md:grid-cols-2', 'none',
+    'hero editorial' => [
+        ['type' => 'hero', 'data' => ['variant' => 'editorial', 'heading' => 'Welcome friends']],
+        ['Welcome friends'], 'site-hero-bloom', 'none',
     ],
-    'hero full-bleed-overlay' => [
-        ['type' => 'hero', 'data' => ['variant' => 'full-bleed-overlay', 'heading' => 'Welcome friends']],
-        ['Welcome friends'], 'bg-neutral', 'none',
-    ],
-    'hero full-viewport-quiet' => [
-        ['type' => 'hero', 'data' => ['variant' => 'full-viewport-quiet', 'heading' => 'Welcome friends']],
-        ['Welcome friends'], 'min-h-[85svh]', 'none',
-    ],
-    // The same variant given a photograph: the viewport-filling height is what
-    // gives way, because a full-height section with an image below the fold
-    // reads as an accident.
-    'hero full-viewport-quiet with an image' => [
-        ['type' => 'hero', 'data' => ['variant' => 'full-viewport-quiet', 'heading' => 'Welcome friends', 'image_url' => 'https://example.test/room.jpg']],
+    'hero arch with an image' => [
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome friends', 'image_url' => 'https://example.test/room.jpg']],
         ['Welcome friends'], 'room.jpg', 'none',
     ],
-    'cta banner' => [
+    'cta offer' => [
         ['type' => 'cta', 'data' => [
-            'variant' => 'banner',
+            'variant' => 'offer',
             'heading' => 'Ready to book?',
             'body' => 'Slots fill up fast.',
             'cta_label' => 'Book now',
@@ -64,123 +53,25 @@ it('renders each block variant with its own layout', function (array $block, arr
             'secondary_label' => 'Call us',
             'secondary_url' => 'tel:+15551234567',
         ]],
-        ['Ready to book?', 'Book now', 'Call us'], 'site-tone-accent', 'none',
-    ],
-    'features grid' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'heading' => 'Why choose us',
-            'intro' => 'Three reasons that matter.',
-            'features' => [
-                ['icon' => '⭐', 'title' => 'Fast turnaround', 'description' => 'Same-day service'],
-                ['icon' => '🏆', 'title' => 'Award winning', 'description' => 'Voted #1 locally'],
-            ],
-        ]],
-        ['Why choose us', 'Fast turnaround', 'Award winning'], 'lg:grid-cols-3', 'none',
-    ],
-    'features as a single-column list (the old list variant)' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'heading' => 'Why choose us',
-            'features' => [['title' => 'Fast turnaround', 'description' => 'Same-day service']],
-        ]],
-        ['Why choose us', 'Fast turnaround'], 'grid-cols-1', 'none',
-    ],
-    // An item that carries a photo and a destination — what turns this block
-    // from a benefits list into the service list operators kept asking for.
-    // The stretched-link overlay is what makes the whole card clickable while
-    // leaving exactly ONE link, named by the title.
-    'features grid with an item image and link' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'features' => [[
-                'title' => 'Deep clean',
-                'description' => 'Two hours, whole house.',
-                'image_url' => 'https://example.com/clean.jpg',
-                'link_url' => '/services/deep-clean',
-            ]],
-        ]],
-        ['Deep clean', 'https://example.com/clean.jpg', '/services/deep-clean'], 'after:absolute', 'none',
-    ],
-    // Two items, because the layout's whole point is positional: even rows put
-    // the image column second, and only a second row makes that class render.
-    'features alternating' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'alternating',
-            'heading' => 'Why choose us',
-            'features' => [
-                ['icon' => '⭐', 'title' => 'Fast turnaround', 'description' => 'Same-day service'],
-                ['title' => 'Award winning', 'image_url' => 'https://example.com/award.jpg'],
-            ],
-        ]],
-        ['Why choose us', 'Fast turnaround', 'Award winning'], 'md:order-2', 'none',
-    ],
-    'features rows' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'rows',
-            'heading' => 'Why choose us',
-            'features' => [['title' => 'Fast turnaround', 'description' => 'Same-day service']],
-        ]],
-        ['Why choose us', 'Fast turnaround'], 'site-item-rule-lead', 'none',
-    ],
-    // No image on purpose: the backdrop is guarded, so the centered column must
-    // stand on its own over the plain inverted section.
-    'cta full-photo' => [
-        ['type' => 'cta', 'data' => [
-            'variant' => 'full-photo',
-            'heading' => 'Ready to book?',
-            'body' => 'Slots fill up fast.',
-            'cta_label' => 'Book now',
-            'cta_url' => '/contact',
-            'secondary_label' => 'Call us',
-            'secondary_url' => 'tel:+15551234567',
-        ]],
-        ['Ready to book?', 'Book now', 'Call us'], 'max-w-3xl', 'none',
-    ],
-    'features list with an item image and link' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'features' => [[
-                'title' => 'Deep clean',
-                'image_url' => 'https://example.com/clean.jpg',
-                'link_url' => '/services/deep-clean',
-            ]],
-        ]],
-        ['Deep clean', 'https://example.com/clean.jpg'], 'after:absolute', 'none',
+        ['Ready to book?', 'Book now', 'Call us'], 'site-offer-card', 'none',
     ],
     // prose and faq each gained a second COMPOSITION (not a second style): the
     // heading beside the text, and questions in two columns. Both keep every
     // word visible — an accordion is ruled out for faq at any variant, because
     // the editor canvas intercepts clicks and <details> would never open.
-    'prose stacked' => [
-        ['type' => 'prose', 'data' => [
-            'variant' => 'stacked',
-            'heading' => 'About us',
-            'paragraphs' => [['text' => 'We opened in 2010.']],
-        ]],
-        ['About us', 'We opened in 2010.'], 'max-w-3xl', 'none',
-    ],
-    'prose side-heading' => [
-        ['type' => 'prose', 'data' => [
-            'variant' => 'side-heading',
-            'heading' => 'About us',
-            'paragraphs' => [['text' => 'We opened in 2010.']],
-        ]],
-        ['About us', 'We opened in 2010.'], 'md:sticky', 'none',
-    ],
     'faq list' => [
         ['type' => 'faq', 'data' => [
             'heading' => 'Questions',
             'questions' => [['question' => 'Do you deliver?', 'answer' => 'Within five miles.']],
         ]],
-        ['Questions', 'Do you deliver?', 'Within five miles.'], 'divide-y', 'none',
+        ['Questions', 'Do you deliver?', 'Within five miles.'], 'site-faq-list', 'none',
     ],
     'team renders a person with a role' => [
         ['type' => 'team', 'data' => [
             'heading' => 'Meet the team',
             'members' => [['name' => 'Dana Reed', 'role' => 'Head baker', 'bio' => 'Twelve years at the oven.']],
         ]],
-        ['Meet the team', 'Dana Reed', 'Head baker', 'Twelve years at the oven.'], 'rounded-full', 'none',
+        ['Meet the team', 'Dana Reed', 'Head baker', 'Twelve years at the oven.'], 'site-arch-portrait', 'none',
     ],
     // The practical strip. Its open-or-closed line is derived, not authored,
     // so the marker is the lit dot rather than a phrase from the block data —
@@ -195,27 +86,28 @@ it('renders each block variant with its own layout', function (array $block, arr
     ],
     // One block for menus, service lists and packages alike — what differs
     // between those is the content, not the layout.
-    'offerings cards' => [
+    'offerings category cards' => [
         ['type' => 'offerings', 'data' => [
+            'variant' => 'category-cards',
             'heading' => 'Packages',
             'items' => [
                 ['name' => 'Half day', 'price' => 'from $400', 'image_url' => 'https://example.com/shoot.jpg'],
             ],
         ]],
-        ['Packages', 'Half day', 'from $400', 'https://example.com/shoot.jpg'], 'lg:grid-cols-3', 'none',
+        ['Packages', 'Half day', 'https://example.com/shoot.jpg'], 'site-category-cover', 'none',
     ],
-    // The framed menu card: same stored shape as the other two looks, its own
-    // anatomy. OfferingsBlockTest owns the spotlight/legend/tabs specifics.
-    'offerings menu card' => [
+    // The price list: same stored shape as the cards, its own anatomy.
+    // OfferingsBlockTest owns the grouping and leader specifics.
+    'offerings price list' => [
         ['type' => 'offerings', 'data' => [
-            'variant' => 'menu-card',
-            'heading' => 'Our menu',
+            'variant' => 'price-list',
+            'heading' => 'Our services',
             'items' => [
-                ['group' => 'Dim sum', 'name' => 'Har Gow', 'price' => '$8', 'gluten_free' => true],
-                ['group' => 'Soups', 'name' => 'Wonton Soup', 'price' => '$10'],
+                ['group' => 'Manicures', 'name' => 'Gel manicure', 'price' => '$45'],
+                ['group' => 'Pedicures', 'name' => 'Spa pedicure', 'price' => '$60'],
             ],
         ]],
-        ['Our menu', 'Dim sum', 'Har Gow', '$8', 'Soups', 'Wonton Soup'], 'site-menu-card', 'none',
+        ['Our services', 'Manicures', 'Gel manicure', '$45', 'Pedicures', 'Spa pedicure'], 'site-price-leader', 'none',
     ],
     // Answers stay visible rather than collapsing: the editor canvas swallows
     // clicks, so an accordion would hide the copy the assistant just wrote.
@@ -227,10 +119,9 @@ it('renders each block variant with its own layout', function (array $block, arr
                 ['question' => 'Do you deliver?', 'answer' => 'Within five miles, yes.'],
             ],
         ]],
-        ['Questions', 'The ones we get most.', 'Do you deliver?', 'Within five miles, yes.'], '<dl', 'none',
+        ['Questions', 'The ones we get most.', 'Do you deliver?', 'Within five miles, yes.'], 'site-faq-item', 'none',
     ],
-    // The only block that holds prose. max-w-3xl is the reading measure, not
-    // the 7xl the grid blocks use.
+    // The only block that holds prose.
     'prose' => [
         ['type' => 'prose', 'data' => [
             'heading' => 'About us',
@@ -239,53 +130,37 @@ it('renders each block variant with its own layout', function (array $block, arr
                 ['text' => 'We have been here ever since.'],
             ],
         ]],
-        ['About us', 'We opened in 1998.', 'We have been here ever since.'], 'max-w-3xl', 'none',
+        ['About us', 'We opened in 1998.', 'We have been here ever since.'], 'site-h2', 'none',
     ],
-    'gallery grid' => [
+    'gallery arch grid' => [
         ['type' => 'gallery', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'arch-grid',
             'heading' => 'Our work',
             'images' => [
                 ['url' => 'https://example.com/one.jpg', 'alt' => 'First shot', 'caption' => 'Signature look'],
                 ['url' => 'https://example.com/two.jpg'],
             ],
         ]],
-        ['Our work', 'https://example.com/one.jpg', 'Signature look'], 'lg:grid-cols-3', 'none',
+        ['Our work', 'https://example.com/one.jpg', 'Signature look'], 'site-arch-img', 'none',
     ],
-    'gallery masonry' => [
+    'gallery mosaic' => [
         ['type' => 'gallery', 'data' => [
-            'variant' => 'masonry',
+            'variant' => 'mosaic',
             'heading' => 'Our work',
             'images' => [['url' => 'https://example.com/one.jpg', 'caption' => 'Signature look']],
         ]],
-        ['Our work', 'https://example.com/one.jpg', 'Signature look'], 'columns-2', 'none',
+        ['Our work', 'https://example.com/one.jpg', 'Signature look'], 'site-mosaic-tile', 'none',
     ],
-    'gallery filmstrip' => [
-        ['type' => 'gallery', 'data' => [
-            'variant' => 'filmstrip',
-            'heading' => 'Our work',
-            'images' => [['url' => 'https://example.com/one.jpg', 'caption' => 'Signature look']],
-        ]],
-        ['Our work', 'https://example.com/one.jpg', 'Signature look'], 'snap-x', 'none',
-    ],
-    'testimonials grid' => [
+    'testimonials cards' => [
         ['type' => 'testimonials', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'cards',
             'heading' => 'What clients say',
             'testimonials' => [
                 ['quote' => 'Absolutely wonderful service', 'author' => 'Amy Chen', 'role' => 'Regular', 'avatar_url' => 'https://example.com/amy.jpg'],
                 ['quote' => 'Best in town', 'author' => 'Ben Wu'],
             ],
         ]],
-        ['What clients say', 'Absolutely wonderful service', 'Amy Chen', 'Ben Wu'], 'sm:grid-cols-2', 'none',
-    ],
-    'testimonials carousel' => [
-        ['type' => 'testimonials', 'data' => [
-            'variant' => 'carousel',
-            'heading' => 'What clients say',
-            'testimonials' => [['quote' => 'Absolutely wonderful service', 'author' => 'Amy Chen']],
-        ]],
-        ['What clients say', 'Absolutely wonderful service', 'Amy Chen'], 'carousel-item', 'none',
+        ['What clients say', 'Absolutely wonderful service', 'Amy Chen', 'Ben Wu'], 'site-quote-card', 'none',
     ],
     // Two quotes stored, but the spotlight renders only the first — one voice
     // at full volume is the layout's whole idea.
@@ -298,16 +173,16 @@ it('renders each block variant with its own layout', function (array $block, arr
                 ['quote' => 'Best in town', 'author' => 'Ben Wu'],
             ],
         ]],
-        ['What clients say', 'Absolutely wonderful service', 'Amy Chen'], 'not-italic', 'none',
+        ['What clients say', 'Absolutely wonderful service', 'Amy Chen'], 'site-spotlight-quote', 'none',
     ],
-    'header simple' => [
+    'header studio' => [
         ['type' => 'header', 'data' => [
-            'variant' => 'simple',
+            'variant' => 'studio',
             'nav_links' => [['label' => 'About', 'url' => '/about'], ['label' => 'Menu', 'url' => '/menu']],
             'cta_label' => 'Book a table',
             'cta_url' => '/contact',
         ]],
-        ['Corner Cafe', 'About', 'Menu', 'Book a table'], 'site-nav-links', 'business',
+        ['Corner Cafe', 'About', 'Menu', 'Book a table'], 'site-nav-studio', 'business',
     ],
     'header centered' => [
         ['type' => 'header', 'data' => [
@@ -318,21 +193,13 @@ it('renders each block variant with its own layout', function (array $block, arr
         ]],
         ['Corner Cafe', 'About', 'Book a table'], 'site-nav-stack', 'business',
     ],
-    'footer columns' => [
+    'footer card' => [
         ['type' => 'footer', 'data' => [
-            'variant' => 'columns',
+            'variant' => 'card',
             'nav_links' => [['label' => 'Privacy', 'url' => '/privacy']],
             'note' => 'Licensed and insured.',
         ]],
-        ['Corner Cafe', 'Privacy', 'Licensed and insured.'], 'site-footer-columns', 'business with location',
-    ],
-    'footer minimal' => [
-        ['type' => 'footer', 'data' => [
-            'variant' => 'minimal',
-            'nav_links' => [['label' => 'Privacy', 'url' => '/privacy']],
-            'note' => 'Licensed and insured.',
-        ]],
-        ['Corner Cafe', 'Privacy', 'Licensed and insured.'], 'site-footer-center', 'business with location',
+        ['Corner Cafe', 'Privacy', 'Licensed and insured.'], 'site-footer-card', 'business with location',
     ],
 ]);
 
@@ -366,7 +233,7 @@ it('renders optional fields and skips malformed repeater items per block view', 
 })->with([
     'cta omits a link button when the url is missing' => [
         ['type' => 'cta', 'data' => [
-            'variant' => 'banner',
+            'variant' => 'offer',
             'heading' => 'Just a headline',
             'cta_label' => 'Label without url',
         ]],
@@ -397,7 +264,7 @@ it('renders optional fields and skips malformed repeater items per block view', 
                 ['group' => '   ', 'name' => 'Follow-up', 'price' => '$50'],
             ],
         ]],
-        ['Consultation', 'Follow-up'], ['uppercase tracking-wider'], [],
+        ['Consultation', 'Follow-up'], ['site-ornament-sm'], [],
     ],
     'faq skips a question with no text' => [
         ['type' => 'faq', 'data' => [
@@ -409,29 +276,21 @@ it('renders optional fields and skips malformed repeater items per block view', 
         ]],
         ['A real question?'], ['Orphaned answer.', 'not an array'], [],
     ],
-    'features skips a malformed repeater item' => [
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'features' => [
-                'a1b2-uuid' => ['title' => 'From the panel'],
-                'bad-item' => 'not an array',
-            ],
-        ]],
-        ['From the panel'], ['not an array'], [],
-    ],
-    'gallery skips an image without a url' => [
+    // A photo-less entry keeps its arch as an empty frame by design, so only
+    // a non-array entry is dropped.
+    'gallery skips a malformed image entry' => [
         ['type' => 'gallery', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'arch-grid',
             'images' => [
                 'a1b2-uuid' => ['url' => 'https://example.com/panel.jpg'],
-                'no-url' => ['caption' => 'Orphan caption'],
+                'not-an-item' => 'not an array',
             ],
         ]],
-        ['https://example.com/panel.jpg'], ['Orphan caption'], [],
+        ['https://example.com/panel.jpg'], ['not an array'], [],
     ],
     'testimonials skips a malformed repeater item' => [
         ['type' => 'testimonials', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'cards',
             'testimonials' => [
                 'a1b2-uuid' => ['quote' => 'Panel-authored quote', 'author' => 'Cara'],
                 'bad-item' => 'not an array',
@@ -440,7 +299,7 @@ it('renders optional fields and skips malformed repeater items per block view', 
         ['Panel-authored quote', 'Cara'], ['not an array'], [],
     ],
     'header renders the business logo when one is set' => [
-        ['type' => 'header', 'data' => ['variant' => 'simple']],
+        ['type' => 'header', 'data' => ['variant' => 'studio']],
         ['logos/corner.png'], [], ['name' => 'Corner Cafe', 'logo_path' => 'logos/corner.png'],
     ],
 ]);
@@ -449,11 +308,11 @@ it('escapes authored block content to prevent stored XSS', function (): void {
     $payload = '<script>alert(1)</script>';
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => $payload]],
-        ['type' => 'cta', 'data' => ['variant' => 'banner', 'heading' => $payload, 'cta_label' => 'Go', 'cta_url' => '/x']],
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'features' => [['title' => $payload]]]],
-        ['type' => 'gallery', 'data' => ['variant' => 'grid', 'images' => [['url' => 'https://example.com/x.jpg', 'caption' => $payload]]]],
-        ['type' => 'testimonials', 'data' => ['variant' => 'grid', 'testimonials' => [['quote' => $payload, 'author' => 'Eve']]]],
+        ['type' => 'hero', 'data' => ['variant' => 'editorial', 'heading' => $payload]],
+        ['type' => 'cta', 'data' => ['variant' => 'offer', 'heading' => $payload, 'cta_label' => 'Go', 'cta_url' => '/x']],
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'items' => [['name' => $payload]]]],
+        ['type' => 'gallery', 'data' => ['variant' => 'arch-grid', 'images' => [['url' => 'https://example.com/x.jpg', 'caption' => $payload]]]],
+        ['type' => 'testimonials', 'data' => ['variant' => 'cards', 'testimonials' => [['quote' => $payload, 'author' => 'Eve']]]],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -473,7 +332,7 @@ it('escapes authored block content exactly once, whatever the prop is named', fu
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
         ['type' => 'hero', 'data' => [
-            'variant' => 'centered-minimal',
+            'variant' => 'editorial',
             'heading' => "Tonight's specials & more",
             'cta_label' => "See tonight's menu",
             'cta_url' => '/menu',
@@ -495,7 +354,7 @@ it('strips executable url schemes out of every rendered href and src', function 
     $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe']);
     $this->createTenantPage($tenant, [
         ['type' => 'cta', 'data' => [
-            'variant' => 'banner',
+            'variant' => 'offer',
             'heading' => 'Book now',
             'cta_label' => 'Go',
             'cta_url' => 'javascript:alert(1)',
@@ -503,11 +362,11 @@ it('strips executable url schemes out of every rendered href and src', function 
             'secondary_url' => "java\tscript:alert(2)",
         ]],
         ['type' => 'hero', 'data' => [
-            'variant' => 'full-bleed-overlay',
+            'variant' => 'arch',
             'heading' => 'Welcome',
             'image_url' => 'data:text/html;base64,PHNjcmlwdD4x',
         ]],
-        ['type' => 'gallery', 'data' => ['variant' => 'grid', 'images' => [
+        ['type' => 'gallery', 'data' => ['variant' => 'arch-grid', 'images' => [
             ['url' => 'JaVaScRiPt:alert(3)', 'alt' => 'Bad'],
             ['url' => 'https://example.com/good.jpg', 'alt' => 'Good'],
         ]]],
@@ -537,7 +396,7 @@ it('skips a bound block with a warning when its bind cannot resolve, while sibli
 
     $this->createTenantPage($tenant, [
         $block,
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Still here']],
+        ['type' => 'hero', 'data' => ['variant' => 'editorial', 'heading' => 'Still here']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -552,7 +411,7 @@ it('skips a bound block with a warning when its bind cannot resolve, while sibli
         ->times($warnings);
 })->with([
     'header without a business' => [
-        ['type' => 'header', 'data' => ['variant' => 'simple']], 'site-nav-links', false, 1,
+        ['type' => 'header', 'data' => ['variant' => 'studio']], 'site-nav-studio', false, 1,
     ],
     'contact without a business' => [
         ['type' => 'contact', 'data' => ['heading' => 'Ghost contact']], 'Ghost contact', false, 1,
@@ -568,45 +427,35 @@ it('skips a bound block with a warning when its bind cannot resolve, while sibli
     // Here the failing type IS footer: the page's block and the default
     // footer chrome each warn.
     'footer without locations' => [
-        ['type' => 'footer', 'data' => ['variant' => 'minimal']], 'site-footer-center', true, 2,
+        ['type' => 'footer', 'data' => ['variant' => 'card']], 'site-footer-card', true, 2,
     ],
 ]);
 
 /*
- * The craft layer (resources/themes/default/theme.css) reaches the page through exactly
- * these hooks — a scrim that replaced the flat overlay, the enum-injected
- * card chrome, the offerings price leader, the hung testimonial quote, and
- * the arrow-link secondary CTA. One page exercises all of them so a view
- * refactor cannot silently drop a detail back to the DaisyUI default.
+ * The craft layer (resources/themes/nail-luxe/theme.css) reaches the page through
+ * exactly these hooks — the arched photo frame, the price leader, the quote
+ * mark and the arrow-link secondary CTA. One page exercises all of them so a
+ * view refactor cannot silently drop a detail.
  */
 it('renders the craft details through the shared site-* classes', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
 
     $this->createTenantPage($tenant, [
         ['type' => 'hero', 'data' => [
-            'variant' => 'full-bleed-overlay',
+            'variant' => 'arch',
             'heading' => 'Welcome friends',
             'image_url' => 'https://example.com/hero.jpg',
         ]],
-        ['type' => 'hero', 'data' => [
-            'variant' => 'left-text-right-image',
-            'heading' => 'Meet the bakery',
-            'image_url' => 'https://example.com/side.jpg',
-        ]],
-        ['type' => 'features', 'data' => [
-            'variant' => 'grid',
-            'features' => [['title' => 'Fast turnaround']],
-        ]],
         ['type' => 'offerings', 'data' => [
-            'variant' => 'menu-card',
+            'variant' => 'price-list',
             'items' => [['name' => 'Espresso', 'price' => '$4']],
         ]],
         ['type' => 'testimonials', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'cards',
             'testimonials' => [['quote' => 'Absolutely wonderful service', 'author' => 'Amy Chen']],
         ]],
         ['type' => 'cta', 'data' => [
-            'variant' => 'banner',
+            'variant' => 'offer',
             'heading' => 'Ready to book?',
             'cta_label' => 'Book now',
             'cta_url' => '/contact',
@@ -617,12 +466,9 @@ it('renders the craft details through the shared site-* classes', function (): v
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
         ->assertOk()
-        ->assertSeeHtml('site-scrim')
-        ->assertDontSeeHtml('bg-neutral/60')
-        ->assertSeeHtml('site-frame')
-        ->assertSeeHtml('site-card')
-        ->assertSeeHtml('site-leaders')
-        ->assertSeeHtml('site-quote')
+        ->assertSeeHtml('site-arch')
+        ->assertSeeHtml('site-price-leader')
+        ->assertSeeHtml('site-quote-mark')
         ->assertSeeHtml('site-link-cta');
 });
 
@@ -637,9 +483,9 @@ it('annotates repeater item text with the draft path the inline editor writes to
     $tenant = Tenant::factory()->withDomain('acme')->create();
 
     $this->createTenantPage($tenant, [
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'heading' => 'Why us', 'features' => [
-            ['title' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
-            ['title' => 'Fair pricing', 'description' => 'No surprises.'],
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'heading' => 'Why us', 'items' => [
+            ['name' => 'Fast turnaround', 'description' => 'Same-day, most days.'],
+            ['name' => 'Fair pricing', 'description' => 'No surprises.'],
         ]]],
         ['type' => 'faq', 'data' => ['questions' => [
             ['question' => 'Do you deliver?', 'answer' => 'Within five miles.'],
@@ -652,7 +498,7 @@ it('annotates repeater item text with the draft path the inline editor writes to
         // the same way...
         ->assertSeeHtml('data-editor-field="heading"')
         // ...and each item is addressed by its position in the repeater.
-        ->assertSeeHtml('data-editor-field="features.0.title"')
-        ->assertSeeHtml('data-editor-field="features.1.description"')
+        ->assertSeeHtml('data-editor-field="items.0.name"')
+        ->assertSeeHtml('data-editor-field="items.1.description"')
         ->assertSeeHtml('data-editor-field="questions.0.question"');
 });

@@ -34,7 +34,7 @@ export default defineConfig({
             },
         ],
         sortTailwindcss: {
-            stylesheet: 'resources/themes/default/theme.css',
+            stylesheet: 'resources/themes/nail-luxe/theme.css',
         },
         sortImports: {
             groups: [

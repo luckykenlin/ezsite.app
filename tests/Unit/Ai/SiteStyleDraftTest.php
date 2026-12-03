@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\SiteStyleDraft;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /*
  * The safety property this class exists for. A chat turn runs in a queue worker;
@@ -13,7 +13,7 @@ use App\Themes\Definitions\DefaultTheme;
  * reply. Nothing here may touch the database.
  */
 it('starts from the saved style and reports nothing staged', function (): void {
-    $saved = defaultScheme(DefaultTheme::CALM_COASTAL);
+    $saved = themeScheme(NailLuxe::CREAM_SAGE);
 
     $draft = new SiteStyleDraft($saved);
 
@@ -24,15 +24,15 @@ it('starts from the saved style and reports nothing staged', function (): void {
 });
 
 it('stages a scheme without disturbing the saved scheme', function (): void {
-    $saved = defaultScheme(DefaultTheme::CALM_COASTAL);
+    $saved = themeScheme(NailLuxe::CREAM_SAGE);
     $draft = new SiteStyleDraft($saved);
 
-    $draft->applyScheme(defaultScheme(DefaultTheme::WARM_CRAFT));
+    $draft->applyScheme(themeScheme(NailLuxe::BLUSH_PLUM));
 
-    expect($draft->current()->slug)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($draft->current()->slug)->toBe(NailLuxe::BLUSH_PLUM)
         ->and($draft->touched())->toBeTrue()
         // The object it was constructed with is untouched — the "saved" side.
-        ->and($saved->slug)->toBe(DefaultTheme::CALM_COASTAL);
+        ->and($saved->slug)->toBe(NailLuxe::CREAM_SAGE);
 });
 
 /*
@@ -42,10 +42,10 @@ it('stages a scheme without disturbing the saved scheme', function (): void {
  * the current theme.
  */
 it('serialises a picked scheme as its slug alone', function (): void {
-    $draft = new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL));
-    $draft->applyScheme(defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL));
+    $draft = new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE));
+    $draft->applyScheme(themeScheme(NailLuxe::CREAM_SAGE));
 
-    expect($draft->toArray())->toBe(['scheme' => DefaultTheme::PROFESSIONAL_MINIMAL]);
+    expect($draft->toArray())->toBe(['scheme' => NailLuxe::CREAM_SAGE]);
 });
 
 /*
@@ -54,15 +54,15 @@ it('serialises a picked scheme as its slug alone', function (): void {
  * at, not silently restart from the saved scheme.
  */
 it('reads from a seeded preview and restyles on top of it', function (): void {
-    $seeded = defaultScheme(DefaultTheme::BOLD_EDITORIAL);
-    $draft = new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL), $seeded);
+    $seeded = themeScheme(NailLuxe::IVORY_NOIR);
+    $draft = new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE), $seeded);
 
     expect($draft->current())->toBe($seeded)
         ->and($draft->seededPreview())->toBeTrue();
 
-    $draft->applyScheme(defaultScheme(DefaultTheme::WARM_CRAFT));
+    $draft->applyScheme(themeScheme(NailLuxe::BLUSH_PLUM));
 
-    expect($draft->current()->slug)->toBe(DefaultTheme::WARM_CRAFT);
+    expect($draft->current()->slug)->toBe(NailLuxe::BLUSH_PLUM);
 });
 
 /*
@@ -71,7 +71,7 @@ it('reads from a seeded preview and restyles on top of it', function (): void {
  * had picked it.
  */
 it('stages brand hexes without staging a scheme, leaving the look in force alone', function (): void {
-    $saved = defaultScheme(DefaultTheme::WARM_CRAFT);
+    $saved = themeScheme(NailLuxe::BLUSH_PLUM);
     $draft = new SiteStyleDraft($saved);
 
     $draft->stageBrand(['brand_primary' => '#1a2b3c']);
@@ -85,16 +85,16 @@ it('stages brand hexes without staging a scheme, leaving the look in force alone
 it('keeps a seeded scheme on the canvas through a brand-only follow-up', function (): void {
     // The editor's draft is REPLACED by toArray(), so a brand tweak on top of
     // last turn's unapplied scheme must hand that scheme back too.
-    $draft = new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL), defaultScheme(DefaultTheme::BOLD_EDITORIAL));
+    $draft = new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE), themeScheme(NailLuxe::IVORY_NOIR));
 
     $draft->stageBrand(['brand_primary' => '#1a2b3c']);
 
-    expect($draft->toArray())->toBe(['scheme' => DefaultTheme::BOLD_EDITORIAL, 'brand_primary' => '#1a2b3c']);
+    expect($draft->toArray())->toBe(['scheme' => NailLuxe::IVORY_NOIR, 'brand_primary' => '#1a2b3c']);
 });
 
 it('layers brand hexes staged over seeded over saved', function (): void {
     $draft = new SiteStyleDraft(
-        defaultScheme(DefaultTheme::CALM_COASTAL),
+        themeScheme(NailLuxe::CREAM_SAGE),
         savedBrand: ['brand_primary' => '#111111', 'brand_secondary' => '#222222'],
         seededBrand: ['brand_primary' => '#333333'],
     );
@@ -117,7 +117,7 @@ it('layers brand hexes staged over seeded over saved', function (): void {
  * already up, and a re-staged copy would snapshot an edit nobody made.
  */
 it('does not re-stage a seeded preview the turn left alone', function (): void {
-    $draft = new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL), defaultScheme(DefaultTheme::BOLD_EDITORIAL));
+    $draft = new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE), themeScheme(NailLuxe::IVORY_NOIR));
 
     expect($draft->touched())->toBeFalse()
         ->and($draft->toArray())->toBeNull();

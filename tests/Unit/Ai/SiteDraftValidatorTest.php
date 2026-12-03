@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Ai\SiteDraftValidator;
 use App\Exceptions\SiteDraftUnusable;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemeDefinition;
 use Illuminate\Support\Facades\Log;
@@ -18,15 +18,15 @@ function draftValidator(): SiteDraftValidator
 function validAiDraft(): array
 {
     return [
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'rationale' => 'Earthy tones match a bakery.',
         'pages' => [[
             'title' => 'Home',
             'slug' => '/',
             'blocks' => [
                 ['type' => 'hero', 'data' => ['heading' => 'Welcome friends', 'subheading' => 'Fresh daily']],
-                ['type' => 'features', 'data' => ['heading' => 'Why us', 'features' => [
-                    ['icon' => '⭐', 'title' => 'Handmade', 'description' => 'Small batches'],
+                ['type' => 'testimonials', 'data' => ['heading' => 'Why us', 'testimonials' => [
+                    ['quote' => 'Handmade, in small batches', 'author' => 'Mei'],
                 ]]],
                 ['type' => 'cta', 'data' => ['heading' => 'Come by', 'cta_label' => 'Visit', 'cta_url' => '/contact']],
             ],
@@ -37,10 +37,10 @@ function validAiDraft(): array
 it('passes a clean draft through unchanged', function (): void {
     $result = draftValidator()->handle(validAiDraft(), 'Fallback');
 
-    expect($result['scheme']->slug)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($result['scheme']->slug)->toBe(NailLuxe::BLUSH_PLUM)
         ->and($result['pages'][0]['title'])->toBe('Home')
-        ->and(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'features', 'cta'])
-        ->and($result['pages'][0]['blocks'][1]['data']['features'][0]['title'])->toBe('Handmade');
+        ->and(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'testimonials', 'cta'])
+        ->and($result['pages'][0]['blocks'][1]['data']['testimonials'][0]['author'])->toBe('Mei');
 });
 
 it("falls back to the theme's first scheme when the stored key is unknown", function (): void {
@@ -51,7 +51,7 @@ it("falls back to the theme's first scheme when the stored key is unknown", func
 
     // Named, not `defaultScheme()` — production returns exactly that, so
     // restating it would survive a reordering that silently changes the fallback.
-    expect(draftValidator()->handle($draft, 'Fallback')['scheme']->slug)->toBe(DefaultTheme::WARM_CRAFT);
+    expect(draftValidator()->handle($draft, 'Fallback')['scheme']->slug)->toBe(NailLuxe::BLUSH_PLUM);
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message): bool => $message === 'site_draft.scheme_fallback')
@@ -93,7 +93,7 @@ it('drops unknown and chrome block types with a warning', function (): void {
 
     $result = draftValidator()->handle($draft, 'Fallback');
 
-    expect(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'features', 'cta']);
+    expect(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'testimonials', 'cta']);
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message, array $context): bool => $message === 'site_draft.block_dropped'
@@ -109,7 +109,7 @@ it('drops a duplicate hero', function (): void {
 
     $result = draftValidator()->handle($draft, 'Fallback');
 
-    expect(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'features', 'cta']);
+    expect(array_column($result['pages'][0]['blocks'], 'type'))->toBe(['hero', 'testimonials', 'cta']);
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message, array $context): bool => $message === 'site_draft.block_dropped'
@@ -125,14 +125,14 @@ it('drops a duplicate hero', function (): void {
  */
 it('validates block-level layout choices into data, block level winning over the data salvage', function (): void {
     $draft = validAiDraft();
-    $draft['pages'][0]['blocks'][0]['variant'] = 'centered-minimal';
-    $draft['pages'][0]['blocks'][0]['data']['variant'] = 'full-bleed-overlay';
+    $draft['pages'][0]['blocks'][0]['variant'] = 'arch';
+    $draft['pages'][0]['blocks'][0]['data']['variant'] = 'editorial';
     $draft['pages'][0]['blocks'][1]['tone'] = 'muted';
     $draft['pages'][0]['blocks'][1]['spacing'] = 'airy';
 
     $blocks = draftValidator()->handle($draft, 'Fallback')['pages'][0]['blocks'];
 
-    expect($blocks[0]['data']['variant'])->toBe('centered-minimal')
+    expect($blocks[0]['data']['variant'])->toBe('arch')
         ->and($blocks[1]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy'])
         // A block that chose nothing carries nothing — the preset fill decides later.
         ->and($blocks[2]['data'])->not->toHaveKey('variant')
@@ -143,12 +143,12 @@ it('salvages layout choices the model tucked inside data', function (): void {
     // Prompt-enforced structured output drifts: providers habitually nest the
     // keys inside data, where the sanitizer strips them. The salvage read is free.
     $draft = validAiDraft();
-    $draft['pages'][0]['blocks'][0]['data']['variant'] = 'full-bleed-overlay';
+    $draft['pages'][0]['blocks'][0]['data']['variant'] = 'editorial';
     $draft['pages'][0]['blocks'][1]['data']['appearance'] = ['tone' => 'inverted', 'spacing' => 'tight'];
 
     $blocks = draftValidator()->handle($draft, 'Fallback')['pages'][0]['blocks'];
 
-    expect($blocks[0]['data']['variant'])->toBe('full-bleed-overlay')
+    expect($blocks[0]['data']['variant'])->toBe('editorial')
         ->and($blocks[1]['data']['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight']);
 });
 
@@ -156,8 +156,8 @@ it('drops layout choices outside the enums, logging each dimension', function ()
     Log::spy();
 
     $draft = validAiDraft();
-    // A real variant, but of the wrong type: hero offers no 'grid'.
-    $draft['pages'][0]['blocks'][0]['variant'] = 'grid';
+    // A real variant, but of the wrong type: hero offers no 'mosaic'.
+    $draft['pages'][0]['blocks'][0]['variant'] = 'mosaic';
     $draft['pages'][0]['blocks'][1]['tone'] = 'neon';
     $draft['pages'][0]['blocks'][1]['spacing'] = 'huge';
 
@@ -211,21 +211,21 @@ it('rejects a draft that survives with too few blocks', function (): void {
 
 it('rejects a draft without a hero', function (): void {
     $draft = validAiDraft();
-    $draft['pages'][0]['blocks'][0]['type'] = 'testimonials';
+    $draft['pages'][0]['blocks'][0]['type'] = 'faq';
 
     expect(fn (): array => draftValidator()->handle($draft, 'Fallback'))
         ->toThrow(SiteDraftUnusable::class, 'no hero');
 });
 
 it('rejects an entirely missing page', function (): void {
-    expect(fn (): array => draftValidator()->handle(['scheme' => 'warm-craft', 'pages' => 'oops'], 'Fallback'))
+    expect(fn (): array => draftValidator()->handle(['scheme' => 'blush-plum', 'pages' => 'oops'], 'Fallback'))
         ->toThrow(SiteDraftUnusable::class);
 });
 
 /*
  * Multi-page drafts. The home page keeps the hard bar (a failure there fails
  * the whole draft, retryably); an extra page that does not survive is DROPPED
- * — a thin /about must not cost the operator the home page.
+ * — a thin /artists must not cost the operator the home page.
  */
 function extraPage(string $slug, string $title = 'About Us'): array
 {
@@ -243,11 +243,11 @@ function extraPage(string $slug, string $title = 'About Us'): array
 it('accepts extra pages from the slug menu, home first', function (): void {
     $draft = validAiDraft();
     // The model may answer in any order; the result leads with home.
-    array_unshift($draft['pages'], extraPage('/about'));
+    array_unshift($draft['pages'], extraPage('/artists'));
 
     $pages = draftValidator()->handle($draft, 'Fallback')['pages'];
 
-    expect(array_column($pages, 'slug'))->toBe(['/', '/about'])
+    expect(array_column($pages, 'slug'))->toBe(['/', '/artists'])
         ->and($pages[1]['title'])->toBe('About Us')
         // Extra pages need no hero — the bar is substance, not shape.
         ->and(array_column($pages[1]['blocks'], 'type'))->toBe(['heading', 'prose', 'cta']);
@@ -265,8 +265,8 @@ it('drops extra pages with unknown or duplicate slugs, or too little substance',
 
     $draft = validAiDraft();
     $draft['pages'][] = extraPage('/pricing');                    // not on the menu
-    $draft['pages'][] = extraPage('/about');
-    $draft['pages'][] = extraPage('/about', 'Second About');      // duplicate
+    $draft['pages'][] = extraPage('/artists');
+    $draft['pages'][] = extraPage('/artists', 'Second About');      // duplicate
     $thin = extraPage('/contact');
     $thin['blocks'] = array_slice($thin['blocks'], 0, 2);
     $draft['pages'][] = $thin;                                    // below MIN_BLOCKS
@@ -274,7 +274,7 @@ it('drops extra pages with unknown or duplicate slugs, or too little substance',
 
     $pages = draftValidator()->handle($draft, 'Fallback')['pages'];
 
-    expect(array_column($pages, 'slug'))->toBe(['/', '/about']);
+    expect(array_column($pages, 'slug'))->toBe(['/', '/artists']);
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message): bool => $message === 'site_draft.page_dropped')
@@ -284,21 +284,21 @@ it('drops extra pages with unknown or duplicate slugs, or too little substance',
 it("reads the slug menu from the current theme's draft pages", function (): void {
     // A theme that designs no draft pages offers no supporting pages at all:
     // the menu is the theme's, not a constant on the validator.
-    $default = Theme::Default->definition();
+    $default = Theme::NailLuxe->definition();
     app()->instance(CurrentTheme::class, new CurrentTheme(
         new ThemeDefinition($default->label, $default->blocks, $default->stylesheet, $default->schemes),
     ));
 
     $draft = validAiDraft();
-    $draft['pages'][] = extraPage('/about');
+    $draft['pages'][] = extraPage('/artists');
 
     expect(array_column(draftValidator()->handle($draft, 'Fallback')['pages'], 'slug'))->toBe(['/']);
 });
 
 it('rejects a draft whose pages carry no home at all', function (): void {
     expect(fn (): array => draftValidator()->handle([
-        'scheme' => 'warm-craft',
-        'pages' => [extraPage('/about')],
+        'scheme' => 'blush-plum',
+        'pages' => [extraPage('/artists')],
     ], 'Fallback'))->toThrow(SiteDraftUnusable::class, 'no home page');
 });
 

@@ -36,7 +36,7 @@ final readonly class CreateTenant
         ?string $subdomain = null,
         ?SiteTemplate $template = null,
         bool $isDemo = false,
-        Theme $theme = Theme::Default,
+        Theme $theme = Theme::FALLBACK,
     ): Tenant {
         return DB::transaction(function () use ($name, $email, $subdomain, $template, $isDemo, $theme): Tenant {
             $tenant = Tenant::query()->create([

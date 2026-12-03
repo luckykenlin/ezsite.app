@@ -17,9 +17,9 @@ function appearanceTool(PageDraft $draft): SetBlockAppearance
 function appearanceDraft(): PageDraft
 {
     return new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hello']],
-        ['key' => 'k2', 'type' => 'features', 'data' => [
-            'variant' => 'grid',
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hello']],
+        ['key' => 'k2', 'type' => 'testimonials', 'data' => [
+            'variant' => 'cards',
             'appearance' => ['tone' => 'muted', 'spacing' => 'tight'],
             'heading' => 'Why us',
         ]],
@@ -40,7 +40,7 @@ it('sets both dimensions on a block that had no appearance', function (): void {
     expect($draft->blocks()[0]['data']['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tall'])
         // Copy and layout are untouched: this tool only ever writes the one key.
         ->and($draft->blocks()[0]['data']['heading'])->toBe('Hello')
-        ->and($draft->blocks()[0]['data']['variant'])->toBe('centered-minimal')
+        ->and($draft->blocks()[0]['data']['variant'])->toBe('arch')
         ->and($result)->toContain('the inverted background, tall vertical spacing')
         ->and($result)->toContain('Current page blocks:');
 });
@@ -193,7 +193,7 @@ it('ignores structural axes entirely: the theme owns structure', function (): vo
 
 it('drops a structural axis already sitting in a stored appearance instead of carrying it forward', function (): void {
     $draft = new PageDraft([
-        ['key' => 'k1', 'type' => 'features', 'data' => ['appearance' => ['tone' => 'muted', 'columns' => 'two']]],
+        ['key' => 'k1', 'type' => 'testimonials', 'data' => ['appearance' => ['tone' => 'muted', 'columns' => 'two']]],
     ]);
 
     appearanceTool($draft)->handle(new Request(['key' => 'k1', 'spacing' => 'airy']));

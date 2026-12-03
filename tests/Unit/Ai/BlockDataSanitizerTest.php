@@ -28,7 +28,7 @@ it('strips unknown data fields and the server-owned reserved keys', function ():
 
     $clean = sanitizer()->handle('hero', [
         'heading' => 'Welcome friends',
-        'variant' => 'full-bleed-overlay', // server-owned
+        'variant' => 'editorial', // server-owned
         'bind' => ['location_id' => 99],   // server-owned
         'made_up_field' => 'nope',
     ]);
@@ -56,20 +56,20 @@ it('reports which block types it knows', function (): void {
 it('de-tags every string and sanitizes repeater items down one level', function (): void {
     $hero = sanitizer()->handle('hero', ['heading' => '<script>alert(1)</script>Hi']);
 
-    $features = sanitizer()->handle('features', [
-        'features' => [
-            ['title' => '<b>Bold</b> move', 'weight' => 3, 'nested' => ['too' => 'deep']],
+    $testimonials = sanitizer()->handle('testimonials', [
+        'testimonials' => [
+            ['quote' => '<b>Bold</b> move', 'weight' => 3, 'nested' => ['too' => 'deep']],
             'not an item',
         ],
     ]);
 
     expect($hero['heading'])->toBe('alert(1)Hi')
-        ->and($features['features'])->toBe([['title' => 'Bold move', 'weight' => 3]]);
+        ->and($testimonials['testimonials'])->toBe([['quote' => 'Bold move', 'weight' => 3]]);
 });
 
 it('drops a repeater whose every item is unusable', function (): void {
-    expect(sanitizer()->handle('features', ['features' => ['not an item', 42]]))
-        ->not->toHaveKey('features');
+    expect(sanitizer()->handle('testimonials', ['testimonials' => ['not an item', 42]]))
+        ->not->toHaveKey('testimonials');
 });
 
 it('drops non-scalar leaf values', function (mixed $leaf): void {

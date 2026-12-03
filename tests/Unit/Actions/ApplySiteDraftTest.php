@@ -9,7 +9,7 @@ use App\Models\Business;
 use App\Models\Page;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /**
  * @param  list<array{type: string, data: array<string, mixed>}>  $blocks
@@ -27,7 +27,7 @@ function draftHomeBlocks(): array
 {
     return [
         ['type' => 'hero', 'data' => ['heading' => 'Welcome']],
-        ['type' => 'features', 'data' => ['heading' => 'Why us', 'features' => [['title' => 'Handmade']]]],
+        ['type' => 'testimonials', 'data' => ['heading' => 'Why us', 'testimonials' => [['quote' => 'Handmade', 'author' => 'Mei']]]],
         ['type' => 'cta', 'data' => ['heading' => 'Come by']],
     ];
 }
@@ -35,11 +35,11 @@ function draftHomeBlocks(): array
 /**
  * @param  non-empty-list<array{slug: string, title: string, metaDescription: string|null, blocks: list<array{type: string, data: array<string, mixed>}>}>  $pages
  */
-function applyDraftFor(Tenant $tenant, array $pages, string $scheme = DefaultTheme::WARM_CRAFT, bool $overwritePublished = false): Page
+function applyDraftFor(Tenant $tenant, array $pages, string $scheme = NailLuxe::BLUSH_PLUM, bool $overwritePublished = false): Page
 {
     return test()->runInTenant($tenant, fn (): Page => resolve(ApplySiteDraft::class)->handle(
         Business::query()->firstOrFail(),
-        ['scheme' => defaultScheme($scheme), 'pages' => $pages],
+        ['scheme' => themeScheme($scheme), 'pages' => $pages],
         $overwritePublished,
     ));
 }

@@ -103,10 +103,9 @@ enum SectionTone: string
      * The brand fill is right everywhere except one band, where it fails in
      * the most expensive way available: on `accent` the surface IS the primary
      * colour, so the button becomes a rectangle of background carrying the same
-     * text colour as the copy around it. Every signup block in the library
-     * shipped like that — `Signup`'s own tone default is `accent`, so the one
-     * button on the page whose whole job is to be clicked was invisible on all
-     * seven presets.
+     * text colour as the copy around it. A call-to-action section
+     * set to `accent` shipped like that, so the one button on the page whose
+     * whole job is to be clicked was invisible.
      *
      * The answer there is to INVERT the band's own pair rather than to reach for
      * another palette slot. `btn-neutral` looks obvious on a brand band and is

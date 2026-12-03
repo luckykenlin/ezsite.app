@@ -13,14 +13,14 @@ use Illuminate\Support\Facades\Log;
 
 it('generates the draft on the worker and notifies the triggering user', function (): void {
     SiteDraftAgent::fake([[
-        'scheme' => 'fresh-modern',
+        'scheme' => 'ivory-noir',
         'rationale' => 'Modern fits.',
         'pages' => [[
             'title' => 'Home',
             'slug' => '/',
             'blocks' => [
                 ['type' => 'hero', 'data' => ['heading' => 'Hi']],
-                ['type' => 'features', 'data' => ['heading' => 'Why']],
+                ['type' => 'testimonials', 'data' => ['heading' => 'Why']],
                 ['type' => 'cta', 'data' => ['heading' => 'Go', 'cta_label' => 'Now', 'cta_url' => '/x']],
             ],
         ]],
@@ -40,14 +40,14 @@ it('generates the draft on the worker and notifies the triggering user', functio
 
 it('dispatches the photo follow-up only when stock photos are enabled', function (): void {
     $draft = [
-        'scheme' => 'fresh-modern',
+        'scheme' => 'ivory-noir',
         'rationale' => 'Modern fits.',
         'pages' => [[
             'title' => 'Home',
             'slug' => '/',
             'blocks' => [
                 ['type' => 'hero', 'data' => ['heading' => 'Hi']],
-                ['type' => 'features', 'data' => ['heading' => 'Why']],
+                ['type' => 'testimonials', 'data' => ['heading' => 'Why']],
                 ['type' => 'cta', 'data' => ['heading' => 'Go', 'cta_label' => 'Now', 'cta_url' => '/x']],
             ],
         ]],
@@ -79,7 +79,7 @@ it('notifies about a rejected draft instead of failing the job', function (): vo
     // Survives with too few blocks -> SiteDraftInvalid, on the first attempt
     // AND on the automatic retry.
     $thinDraft = [
-        'scheme' => 'fresh-modern',
+        'scheme' => 'ivory-noir',
         'rationale' => 'Too thin.',
         'pages' => [[
             'title' => 'Home',

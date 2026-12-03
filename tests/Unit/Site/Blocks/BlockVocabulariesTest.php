@@ -6,13 +6,13 @@ use App\Filament\Fabricator\BlockRegistry;
 use App\Site\Blocks\BlockVocabularies;
 use App\Site\Blocks\BlockVocabulary;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
 
 /**
- * A theme that draws two block types only — different enough from the default
+ * A theme that draws two block types only — different enough from the nail-luxe
  * theme that a vocabulary built for one cannot pass for the other's.
  */
 function twoBlockTheme(): ThemeDefinition
@@ -20,8 +20,8 @@ function twoBlockTheme(): ThemeDefinition
     return new ThemeDefinition(
         label: 'Two-block',
         blocks: ['hero' => new ThemeBlock(variants: ['poster' => 'Poster']), 'heading' => new ThemeBlock],
-        stylesheet: Theme::Default->definition()->stylesheet,
-        schemes: [DefaultTheme::WARM_CRAFT => defaultScheme(DefaultTheme::WARM_CRAFT)],
+        stylesheet: Theme::NailLuxe->definition()->stylesheet,
+        schemes: [NailLuxe::BLUSH_PLUM => themeScheme(NailLuxe::BLUSH_PLUM)],
     );
 }
 
@@ -41,8 +41,8 @@ it('gives a second theme in the same container its own vocabulary', function ():
 
     expect(array_keys($twoBlock->all()))->toBe(['heading', 'hero'])
         ->and($twoBlock->get('hero')?->variants)->toBe(['poster'])
-        ->and($default->has('features'))->toBeTrue()
-        ->and($twoBlock->has('features'))->toBeFalse();
+        ->and($default->has('offerings'))->toBeTrue()
+        ->and($twoBlock->has('offerings'))->toBeFalse();
 });
 
 /*

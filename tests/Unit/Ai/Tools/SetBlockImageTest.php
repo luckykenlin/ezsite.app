@@ -28,7 +28,7 @@ function imageTool(PageDraft $draft): SetBlockImage
 function imageDraft(): PageDraft
 {
     return new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hello']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hello']],
         // Repeater items are uuid-keyed, exactly as Filament dehydrates them.
         ['key' => 'k2', 'type' => 'gallery', 'data' => ['heading' => 'Work', 'images' => [
             'uuid-a' => ['alt' => 'One'],
@@ -46,7 +46,7 @@ it('places a media-library image on a block-level slot', function (): void {
 
     expect($draft->blocks()[0]['data']['image_id'])->toBe((int) $media->id)
         // Reserved keys and content survive: the tool writes one field.
-        ->and($draft->blocks()[0]['data']['variant'])->toBe('centered-minimal')
+        ->and($draft->blocks()[0]['data']['variant'])->toBe('arch')
         ->and($draft->blocks()[0]['data']['heading'])->toBe('Hello')
         ->and($result)->toContain('Placed media '.$media->id.' on the hero block');
 });

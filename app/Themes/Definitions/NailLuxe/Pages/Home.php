@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
  * The studio's landing page: the arched opening, the studio's credentials,
  * the service categories, recent work, a client's words and the offer band.
  *
- * Trade-specific, unlike the default theme's pages, because this theme only
+ * Trade-specific, because this theme only
  * exists for nail studios — "manicures, pedicures, gel" is a safe thing to
  * say about every site it draws. Everything a page cannot know (figures, a
  * quote, a price) is an obvious replace-me placeholder and nothing else; the

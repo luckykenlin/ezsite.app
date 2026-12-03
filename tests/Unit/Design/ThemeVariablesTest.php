@@ -8,21 +8,21 @@ use App\Design\FontPair;
 use App\Design\RadiusScale;
 use App\Design\SpacingDensity;
 use App\Design\ThemeVariables;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 it("compiles a scheme's tokens into the variable set and renders one scoped style tag", function (): void {
-    $tokens = defaultScheme(DefaultTheme::WARM_CRAFT)->tokens;
+    $tokens = themeScheme(NailLuxe::BLUSH_PLUM)->tokens;
 
     $variables = ThemeVariables::variablesFor($tokens);
 
-    expect($variables['--color-primary'])->toBe('oklch(55% 0.12 40)') // WarmSand
+    expect($variables['--color-primary'])->toBe('oklch(37% 0.12 5)') // the scheme's palette
         ->and($variables['--radius-box'])->toBe('1rem') // Lg
         ->and($variables['--spacing'])->toBe('0.28125rem') // Spacious
-        ->and($variables['--font-heading'])->toContain('Newsreader') // WarmEditorial
-        ->and($variables['--font-sans'])->toContain('Figtree')
+        ->and($variables['--font-heading'])->toContain('Instrument Serif')
+        ->and($variables['--font-sans'])->toContain('Instrument Sans')
         ->and(ThemeVariables::styleFor($tokens)->toHtml())->toStartWith('<style data-site-theme>:root{')
         ->toEndWith('}</style>')
-        ->toContain('--color-primary: oklch(55% 0.12 40);');
+        ->toContain('--color-primary: oklch(37% 0.12 5);');
 });
 
 it('compiles the neutral token set, including the type style contract', function (): void {
@@ -38,13 +38,13 @@ it('compiles the neutral token set, including the type style contract', function
 });
 
 it('renders the same declarations as an attribute body, for one element instead of a document', function (): void {
-    $tokens = defaultScheme(DefaultTheme::WARM_CRAFT)->tokens;
+    $tokens = themeScheme(NailLuxe::BLUSH_PLUM)->tokens;
 
     $inline = ThemeVariables::inline($tokens);
 
     // The last assertion is the one that matters: it pins the document form to
     // this body, so re-forking the declaration loop into styleFor() fails here.
-    expect($inline)->toContain('--color-primary: oklch(55% 0.12 40);')
+    expect($inline)->toContain('--color-primary: oklch(37% 0.12 5);')
         ->not->toContain('<style')
         ->not->toContain(':root')
         ->and(ThemeVariables::styleFor($tokens)->toHtml())->toContain($inline);

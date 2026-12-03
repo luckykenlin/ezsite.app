@@ -11,10 +11,7 @@ use App\Templates\PhotoQuery;
 use App\Templates\SiteTemplate;
 use App\Templates\TemplateDefinition;
 use App\Templates\TemplateField;
-use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Scheme;
-use App\Themes\Theme;
 
 /**
  * Every template, by name — the dataset every structural assertion below runs
@@ -29,26 +26,14 @@ dataset('templates', fn (): array => array_reduce(
 ));
 
 /**
- * Bind the template's own theme as the current one: the validator, the
- * vocabulary and every variant check read the theme through CurrentTheme, and
- * a template on a vertical theme names block types and layouts the default
- * theme does not draw.
- */
-function bindTemplateTheme(SiteTemplate $template): void
-{
-    app()->instance(CurrentTheme::class, new CurrentTheme($template->definition()->theme->definition()));
-}
-
-/**
  * The filled template run through the same door the AI path uses, under the
- * template's own theme.
+ * fallback theme.
  *
  * @return array{scheme: Scheme, pages: non-empty-list<array{slug: string, title: string, metaDescription: string|null, blocks: list<array{type: string, data: array<string, mixed>}>}>}
  */
 function validateTemplate(SiteTemplate $template): array
 {
     config(['stock-photos.enabled' => true]);
-    bindTemplateTheme($template);
 
     $definition = $template->definition();
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition);
@@ -179,7 +164,6 @@ it('pre-warms the library with photo searches, and asks a short answerable set o
 })->with('templates');
 
 it('names header and footer chrome that renders', function (SiteTemplate $template): void {
-    bindTemplateTheme($template);
 
     $vocabulary = resolve(BlockVocabulary::class);
     $chrome = $template->definition()->chrome;
@@ -238,21 +222,5 @@ it('refuses to resolve a scheme its theme does not offer', function (): void {
     );
 
     expect(fn (): Scheme => $broken->resolvedScheme())
-        ->toThrow(InvalidArgumentException::class, 'The default theme has no "no-such-scheme" scheme.');
-});
-
-it('leaves only the two schemes of the default theme without a template unshowcased', function (): void {
-    // The gallery is the design system's shop window: a scheme no template
-    // reaches for is a scheme no visitor ever sees. Two are unshowcased on
-    // purpose — their only templates (the designer portfolio on BoldEditorial,
-    // the personal resume on ProfessionalMinimal) were retired — and listing
-    // them here keeps the gap deliberate: a third orphan, or a template that
-    // picks one of these up, both show here.
-    $used = array_map(fn (SiteTemplate $t): string => $t->definition()->scheme, SiteTemplate::cases());
-    $unused = array_values(array_filter(
-        array_keys(Theme::Default->definition()->schemes),
-        fn (string $slug): bool => ! in_array($slug, $used, true),
-    ));
-
-    expect($unused)->toBe([DefaultTheme::PROFESSIONAL_MINIMAL, DefaultTheme::BOLD_EDITORIAL]);
+        ->toThrow(InvalidArgumentException::class, 'The nail-luxe theme has no "no-such-scheme" scheme.');
 });

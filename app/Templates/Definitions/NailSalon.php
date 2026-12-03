@@ -14,15 +14,10 @@ use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 
 /**
- * Independent nail studio — the first template on a vertical theme.
- *
- * It renders through {@see Theme::NailLuxe} rather than the default theme: a
- * blush-and-plum boutique with arched photographs, a serif headline whose key
+ * Independent nail studio — the template designed for {@see Theme::NailLuxe}:
+ * a blush-and-plum boutique with arched photographs, a serif headline whose key
  * phrase is set in italic (`*like this*` in a heading), pill buttons, a price
- * list on hairline rules and a dark rounded footer card. The template used to
- * borrow the default theme's dark NightLounge scheme, which made the studio
- * look like a cocktail bar; the vertical theme is what lets it look like the
- * trade it is.
+ * list on hairline rules and a dark rounded footer card.
  *
  * The home page runs the order a client decides in: the arched opening, the
  * studio's credentials (this theme's own block), the menu as category cards,

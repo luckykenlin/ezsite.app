@@ -1,5 +1,7 @@
 # Industry Templates + Demo Sites + Central Landing Page Roadmap
 
+> **Superseded 2026-12-03:** the transitional `default` theme and every template except `NailSalon` were deleted (templates are now designed per theme). The 8-industry plan, the per-industry design table, `SiteTemplate`'s eight cases and the food/services footer split below describe things that no longer exist; only the provisioning, demo-site and gallery mechanics still apply.
+>
 > Drafted 2026-08-02, all four phases shipped 2026-08-02. Kept as the record of what was built and why the decisions below were made; the progress table at the bottom is the index.
 
 ## Background and goal

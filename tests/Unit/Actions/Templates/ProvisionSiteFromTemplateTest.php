@@ -86,12 +86,12 @@ it('builds an account, a tenant and a whole draft site for every template', func
 ));
 
 it('uses the wizard answers where the template left placeholders', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $tenant = provisionFromTemplate($template, signupDetails([
         'tagline' => 'Sichuan cooking, no apologies',
         'city' => 'Portland',
         'phone' => '(415) 555-0199',
-        'answers' => ['dish_one' => 'Mapo Tofu'],
+        'answers' => ['service_one' => 'Mapo Tofu'],
     ]));
 
     $this->runInTenant($tenant, function () use ($template): void {
@@ -107,7 +107,6 @@ it('uses the wizard answers where the template left placeholders', function (): 
             ->and($copy)->toContain('Portland')
             ->and($copy)->not->toContain($template->definition()->demoProfile->city)
             ->and($copy)->toContain('Mapo Tofu')
-            ->and($copy)->toContain('Sichuan cooking, no apologies')
             // An unanswered industry field falls back to its own example, so
             // the menu section is never half empty.
             ->and($copy)->toContain($template->definition()->extraFields[2]->example);
@@ -115,8 +114,8 @@ it('uses the wizard answers where the template left placeholders', function (): 
 });
 
 it('ships the example content when the wizard was skipped entirely', function (): void {
-    $definition = SiteTemplate::MassageSpa->definition();
-    $tenant = provisionFromTemplate(SiteTemplate::MassageSpa);
+    $definition = SiteTemplate::NailSalon->definition();
+    $tenant = provisionFromTemplate(SiteTemplate::NailSalon);
 
     $this->runInTenant($tenant, function () use ($definition): void {
         $copy = json_encode(Page::query()->pluck('blocks'));
@@ -139,7 +138,7 @@ it('attaches an existing account instead of claiming it', function (): void {
     // password and simply gains a second site.
     $existing = User::factory()->create(['email' => 'owner@jadepearl.test', 'password' => Hash::make('their-own-password')]);
 
-    $tenant = provisionFromTemplate(SiteTemplate::PizzaShop);
+    $tenant = provisionFromTemplate(SiteTemplate::NailSalon);
 
     expect(User::query()->count())->toBe(1)
         ->and(Hash::check('their-own-password', $existing->refresh()->password))->toBeTrue()
@@ -150,7 +149,7 @@ it('attaches an existing account instead of claiming it', function (): void {
 it('refuses a subdomain that is taken, and leaves nothing behind', function (): void {
     Tenant::factory()->withDomain('jade-pearl')->create();
 
-    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::BurgerJoint))
+    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::NailSalon))
         ->toThrow(ValidationException::class, 'already taken')
         // Validated before the first write, so there is no half-built tenant.
         ->and(Tenant::query()->count())->toBe(1)
@@ -177,7 +176,7 @@ it('rolls the whole signup back when the host is lost to a race', function (): v
         }
     });
 
-    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::BubbleTea))->toThrow(DomainOccupiedByOtherTenantException::class)
+    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::NailSalon))->toThrow(DomainOccupiedByOtherTenantException::class)
         ->and(User::query()->where('email', 'owner@jadepearl.test')->exists())->toBeFalse();
 
     Queue::assertNothingPushed();

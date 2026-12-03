@@ -24,10 +24,8 @@ final class DatabaseSeeder extends Seeder
             'password' => 'password',
         ]);
 
-        // Only the verticals that have their own theme are seeded — the
-        // product is built one vertical at a time, and the remaining
-        // templates still render through the transitional default theme.
-        // Add a slug here when its vertical theme ships. Photos are skipped
+        // The product is built one vertical at a time, and each template is
+        // designed for its own theme. Photos are skipped
         // so a fresh clone with no provider key seeds in seconds; run
         // `demo:seed nail-salon` on its own to fill them in.
         Artisan::call('demo:seed', [

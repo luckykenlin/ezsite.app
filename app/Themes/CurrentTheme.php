@@ -18,7 +18,7 @@ use App\Models\Tenant;
  * worth caching; reading `tenant()` on every call is what makes it correct.
  *
  * Outside a tenant context (the central panel, the 404 page, a console
- * command) the answer is the default theme, so callers never special-case
+ * command) the answer is {@see Theme::FALLBACK}, so callers never special-case
  * "no tenant".
  *
  * `$override` exists for tests only: with a single theme in the library there
@@ -38,7 +38,7 @@ final readonly class CurrentTheme
     {
         $tenant = tenant();
 
-        return $tenant instanceof Tenant ? $tenant->theme : Theme::Default;
+        return $tenant instanceof Tenant ? $tenant->theme : Theme::FALLBACK;
     }
 
     public function definition(): ThemeDefinition

@@ -87,10 +87,6 @@ it('fills offering and feature items per label, skipping slots that already hold
             ['name' => 'Flat white', 'price' => '4'],
             ['name' => 'Espresso', 'price' => '3', 'image_id' => 999],
         ]]],
-        ['type' => 'features', 'data' => ['features' => [
-            ['title' => 'Fresh beans'],
-            ['description' => 'no label, no photo'],
-        ]]],
         ['type' => 'hero', 'data' => ['heading' => 'Hi', 'image_url' => 'https://example.com/mine.jpg']],
     ]);
     $this->runInTenant($tenant, fn () => Page::query()->whereKey($page->getKey())->update(['status' => PageStatus::Draft]));
@@ -102,12 +98,9 @@ it('fills offering and feature items per label, skipping slots that already hold
     expect($blocks[0]['data']['items'][0]['image_id'])->toBeInt()
         // An operator-held slot is never overwritten…
         ->and($blocks[0]['data']['items'][1]['image_id'])->toBe(999)
-        ->and($blocks[1]['data']['features'][0]['image_id'])->toBeInt()
-        // …an unlabeled item earns no search, and a hero with its own image
-        // spends nothing.
-        ->and($blocks[1]['data']['features'][1])->not->toHaveKey('image_id')
-        ->and($blocks[2]['data'])->not->toHaveKey('image_id')
-        ->and(array_column($provider->searches, 'query'))->toBe(['Flat white cafe', 'Fresh beans cafe']);
+        // …and a hero with its own image spends nothing.
+        ->and($blocks[1]['data'])->not->toHaveKey('image_id')
+        ->and(array_column($provider->searches, 'query'))->toBe(['Flat white cafe']);
 });
 
 it('leaves the draft intact when the provider finds nothing', function (): void {
@@ -171,8 +164,8 @@ it('leaves an imageless hero variant without a photograph nobody asked for', fun
     $this->createTenantBusiness($tenant, [], 1);
 
     $page = $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'full-viewport-quiet', 'heading' => 'Hi']],
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Also hi']],
+        ['type' => 'hero', 'data' => ['variant' => 'editorial', 'heading' => 'Hi']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Also hi']],
     ]);
     $this->runInTenant($tenant, fn () => Page::query()->whereKey($page->getKey())->update(['status' => PageStatus::Draft]));
 

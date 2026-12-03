@@ -6,7 +6,7 @@ use App\Actions\SaveDesignSelection;
 use App\Models\Business;
 use App\Models\Tenant;
 use App\Tenancy\RunInTenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /**
  * @return array{Tenant, Business}
@@ -16,7 +16,7 @@ function designSelectionBusiness(): array
     $tenant = Tenant::factory()->create();
     $business = resolve(RunInTenant::class)->handle(
         $tenant,
-        fn (): Business => Business::factory()->themed(DefaultTheme::WARM_CRAFT)->create(['tenant_id' => $tenant->id]),
+        fn (): Business => Business::factory()->themed(NailLuxe::BLUSH_PLUM)->create(['tenant_id' => $tenant->id]),
     );
 
     return [$tenant, Business::query()->findOrFail($business->getKey())];
@@ -36,7 +36,7 @@ it('persists valid brand hexes and keeps the rest of the row for absent or junk 
         $business->update(['brand_primary' => '#111111', 'brand_secondary' => '#222222']);
 
         resolve(SaveDesignSelection::class)->handle($business, [
-            'scheme' => DefaultTheme::WARM_CRAFT,
+            'scheme' => NailLuxe::BLUSH_PLUM,
             'brand_primary' => '#1A2B3C',
             // Junk is ignored, not written: this string would land inside a
             // <style> tag on the public site.
@@ -56,9 +56,9 @@ it("saves a scheme the current theme offers as the site's scheme slug", function
     [$tenant, $business] = designSelectionBusiness();
 
     $this->runInTenant($tenant, fn (): Business => resolve(SaveDesignSelection::class)
-        ->handle($business, ['scheme' => DefaultTheme::BOLD_EDITORIAL]));
+        ->handle($business, ['scheme' => NailLuxe::IVORY_NOIR]));
 
-    expect(Business::query()->findOrFail($business->getKey())->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL);
+    expect(Business::query()->findOrFail($business->getKey())->scheme)->toBe(NailLuxe::IVORY_NOIR);
 });
 
 /*
@@ -74,7 +74,7 @@ it('ignores a scheme the current theme does not offer, saving the brand hexes re
 
     $stored = Business::query()->findOrFail($business->getKey());
 
-    expect($stored->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($stored->scheme)->toBe(NailLuxe::BLUSH_PLUM)
         ->and($stored->brand_primary)->toBe('#1a2b3c');
 });
 
@@ -104,6 +104,6 @@ it('leaves the scheme as it was when the selection is brand hexes only', functio
 
     $stored = Business::query()->findOrFail($business->getKey());
 
-    expect($stored->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($stored->scheme)->toBe(NailLuxe::BLUSH_PLUM)
         ->and($stored->brand_primary)->toBe('#1a2b3c');
 });

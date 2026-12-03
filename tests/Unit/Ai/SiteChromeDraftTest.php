@@ -17,17 +17,17 @@ function chromeDraft(): SiteChromeDraft
 {
     return new SiteChromeDraft([
         'header' => ['type' => 'header', 'data' => [
-            'variant' => 'simple',
+            'variant' => 'studio',
             'nav_links' => [['label' => 'Home', 'url' => '/']],
         ]],
-        'footer' => ['type' => 'footer', 'data' => ['variant' => 'minimal', 'note' => 'Open daily.']],
+        'footer' => ['type' => 'footer', 'data' => ['variant' => 'card', 'note' => 'Open daily.']],
     ]);
 }
 
 it('reads a slot through to the saved entry until something stages over it', function (): void {
     $draft = chromeDraft();
 
-    expect($draft->current(ChromeSlot::Header)['data']['variant'])->toBe('simple')
+    expect($draft->current(ChromeSlot::Header)['data']['variant'])->toBe('studio')
         // Nothing staged, so nothing for the editor to apply — the whole point,
         // since an unchanged draft would flag the chrome dirty for no reason.
         ->and($draft->toArray())->toBeNull();
@@ -64,8 +64,8 @@ it('falls back to an empty entry for a slot it was given nothing for', function 
 it('always outlines both slots, with the reserved keys lifted out of the content', function (): void {
     $outline = chromeDraft()->outline();
 
-    expect($outline)->toContain('- header (simple)')
-        ->and($outline)->toContain('- footer (minimal)')
+    expect($outline)->toContain('- header (studio)')
+        ->and($outline)->toContain('- footer (card)')
         // The model needs the links it already has: seeing the menu is what
         // stops add_links re-adding an existing link under a second label.
         ->and($outline)->toContain('"label":"Home"')
@@ -77,11 +77,11 @@ it('always outlines both slots, with the reserved keys lifted out of the content
 it('says so plainly when a slot holds nothing at all', function (): void {
     $outline = new SiteChromeDraft([
         'header' => ['type' => 'header', 'data' => []],
-        'footer' => ['type' => 'footer', 'data' => ['variant' => 'minimal']],
+        'footer' => ['type' => 'footer', 'data' => ['variant' => 'card']],
     ])->outline();
 
     expect($outline)->toContain('- header — nothing set')
-        ->and($outline)->toContain('- footer (minimal) — nothing set');
+        ->and($outline)->toContain('- footer (card) — nothing set');
 });
 
 it('truncates a long value in the outline rather than carrying a whole page of it', function (): void {

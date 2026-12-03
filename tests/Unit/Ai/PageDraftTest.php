@@ -14,7 +14,7 @@ use App\Ai\PageDraft;
 function draftBlocks(): array
 {
     return [
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ['key' => 'k2', 'type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
     ];
 }
@@ -49,7 +49,7 @@ it('answers with what it did, then the page as it now stands', function (): void
     // tracking it; the blank line between the two halves is prompt surface.
     expect(new PageDraft(draftBlocks())->reply('Shortened the heading.'))
         ->toStartWith("Shortened the heading.\n\n")
-        ->toContain('0. hero (centered-minimal) [key: k1]');
+        ->toContain('0. hero (arch) [key: k1]');
 });
 
 it('hands the replaced blocks straight back to the next tool in the turn', function (): void {
@@ -68,7 +68,7 @@ it('hands the replaced blocks straight back to the next tool in the turn', funct
 it('outlines each block with its position, key, type and variant', function (): void {
     $outline = new PageDraft(draftBlocks())->outline();
 
-    expect($outline)->toContain('0. hero (centered-minimal) [key: k1]')
+    expect($outline)->toContain('0. hero (arch) [key: k1]')
         ->toContain('1. heading [key: k2]')
         ->toContain('"heading":"Welcome"');
 });

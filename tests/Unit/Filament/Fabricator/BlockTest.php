@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use App\Filament\Fabricator\PageBlocks\Contact;
-use App\Filament\Fabricator\PageBlocks\Features;
 use App\Filament\Fabricator\PageBlocks\Header;
 use App\Filament\Fabricator\PageBlocks\Heading;
 use App\Filament\Fabricator\PageBlocks\Hero;
+use App\Filament\Fabricator\PageBlocks\Offerings;
 use App\Models\Location;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockShape;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
 use Filament\Forms\Components\Builder\Block;
@@ -93,10 +93,8 @@ it("auto-injects an optional variant selector ahead of a variant block's content
         // Literals rather than reading Hero's own $variants back, which would
         // restate the wiring under test and so pass however it is wired.
         ->and($variantSelect->getOptions())->toBe([
-            'centered-minimal' => 'Centered, minimal',
-            'left-text-right-image' => 'Left text, right image',
-            'full-bleed-overlay' => 'Full-bleed image with overlay',
-            'full-viewport-quiet' => 'Full viewport, type only — a quiet, unhurried opening',
+            'arch' => 'Headline left, one tall arched photo right',
+            'editorial' => 'Centered type-only headline with an ornament',
         ])
         // Optional with no default: an unset layout is the site scheme's to
         // decide at render, so opening a block must not pin one.
@@ -145,10 +143,10 @@ it("offers the current theme's variants in the selector, and none when the theme
         label: 'Reduced',
         blocks: [
             'hero' => new ThemeBlock(variants: ['poster' => 'Poster', 'quiet' => 'Quiet']),
-            'features' => new ThemeBlock,
+            'offerings' => new ThemeBlock,
         ],
-        stylesheet: 'resources/themes/default/theme.css',
-        schemes: [DefaultTheme::WARM_CRAFT => defaultScheme(DefaultTheme::WARM_CRAFT)],
+        stylesheet: 'resources/themes/nail-luxe/theme.css',
+        schemes: [NailLuxe::BLUSH_PLUM => themeScheme(NailLuxe::BLUSH_PLUM)],
     )));
 
     /** @var Select $variantSelect */
@@ -156,9 +154,9 @@ it("offers the current theme's variants in the selector, and none when the theme
 
     expect($variantSelect->getName())->toBe(BlockShape::VARIANT_KEY)
         ->and($variantSelect->getOptions())->toBe(['poster' => 'Poster', 'quiet' => 'Quiet'])
-        // Features has three layouts in the default theme; this theme draws it
+        // Offerings has two layouts in nail-luxe; this theme draws it
         // one way, so the selector is not composed at all.
-        ->and(array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents(Features::getBlockSchema())))
+        ->and(array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents(Offerings::getBlockSchema())))
         ->not->toContain(BlockShape::VARIANT_KEY);
 });
 
@@ -171,7 +169,7 @@ it('composes a no-variant block from its content fields only, without a variant 
 });
 
 it('injects a background and a vertical-space select only, options straight off the axis enum', function (): void {
-    $components = containerizedBlockComponents(Features::getBlockSchema());
+    $components = containerizedBlockComponents(Offerings::getBlockSchema());
 
     $selects = [];
 
@@ -181,7 +179,7 @@ it('injects a background and a vertical-space select only, options straight off 
         }
     }
 
-    // features declares the full roster of axes, but only tone and spacing are
+    // offerings declares the full roster of axes, but only tone and spacing are
     // the block's to choose: structure belongs to the theme's layout variant.
     expect(array_keys($selects))->toBe(['tone', 'spacing']);
 

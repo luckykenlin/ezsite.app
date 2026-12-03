@@ -11,7 +11,6 @@ use App\Filament\Fabricator\BlockRegistry;
 use App\Site\BindResolver;
 use App\Site\Blocks\BlockVocabularies;
 use App\Site\Blocks\BlockVocabulary;
-use App\Site\LeadFormIds;
 use App\Site\MediaResolver;
 use App\Site\OnboardingProgress;
 use App\Site\SiteCapture;
@@ -36,7 +35,6 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(ActiveScheme::class);
         $this->app->scoped(BindResolver::class);
-        $this->app->scoped(LeadFormIds::class);
         $this->app->scoped(MediaResolver::class);
         $this->app->scoped(SiteCapture::class);
         $this->app->scoped(SiteChrome::class);

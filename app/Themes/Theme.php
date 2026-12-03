@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Themes;
 
-use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Definitions\NailLuxe;
 
 /**
@@ -23,18 +22,20 @@ use App\Themes\Definitions\NailLuxe;
  * case's full definition lives in its own class under {@see Definitions},
  * mirroring `SiteTemplate` → `Templates\Definitions`.
  *
- * `Default` is the transitional case: it wraps the views, variants and CSS the
- * product shipped with before themes existed, byte for byte, so the engine can
- * be proven with zero visual change. It is deleted once every vertical has a
- * theme of its own.
- *
- * `NailLuxe` is the first vertical theme: a boutique nail studio, designed
- * from its own layouts rather than ported from the default ones.
+ * `NailLuxe` is the first vertical theme: a boutique nail studio. Templates are
+ * designed per theme, so a new vertical brings its own theme and its own
+ * template together, one at a time.
  */
 enum Theme: string
 {
-    case Default = 'default';
     case NailLuxe = 'nail-luxe';
+
+    /**
+     * The theme anything with no theme of its own resolves to: a request
+     * outside a tenant, a tenant created without one, a template that names
+     * none. The one place that answer is written — everything else reads this.
+     */
+    public const self FALLBACK = self::NailLuxe;
 
     /**
      * The case's definition, built once per process and then reused.
@@ -53,7 +54,6 @@ enum Theme: string
         static $definitions = [];
 
         return $definitions[$this->value] ??= match ($this) {
-            self::Default => DefaultTheme::definition(),
             self::NailLuxe => NailLuxe::definition(),
         };
     }

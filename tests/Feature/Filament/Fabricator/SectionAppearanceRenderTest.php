@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Tenant;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -84,37 +84,24 @@ it('keeps every block view on the background and spacing it declared before the 
     // The plain white majority, kept honest by naming each one: these are the
     // views whose defaults are the least interesting and the easiest to break
     // wholesale with a bad find-and-replace.
-    'hero centered-minimal' => [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hello']],
-        'bg-base-100 text-base-content', 'py-24 md:py-32', 0,
-    ],
-    'hero left-text-right-image' => [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Hello']],
+    'hero arch' => [
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hello']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
-    // The loudest default in the library, and the only user of the backdrop slot.
-    'hero full-bleed-overlay' => [
-        ['type' => 'hero', 'data' => ['variant' => 'full-bleed-overlay', 'heading' => 'Hello']],
-        'bg-neutral text-neutral-content', 'py-32 md:py-48', 0,
-    ],
-    'features grid' => [
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'heading' => 'Why us']],
+    'offerings price list' => [
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'heading' => 'Menu']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
-    'features rows' => [
-        ['type' => 'features', 'data' => ['variant' => 'rows', 'heading' => 'Why us']],
+    'offerings category cards' => [
+        ['type' => 'offerings', 'data' => ['variant' => 'category-cards', 'heading' => 'Menu']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
-    'offerings' => [
-        ['type' => 'offerings', 'data' => ['heading' => 'Menu']],
+    'gallery arch grid' => [
+        ['type' => 'gallery', 'data' => ['variant' => 'arch-grid', 'heading' => 'Our work']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
-    'gallery grid' => [
-        ['type' => 'gallery', 'data' => ['variant' => 'grid', 'heading' => 'Our work']],
-        'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
-    ],
-    'gallery masonry' => [
-        ['type' => 'gallery', 'data' => ['variant' => 'masonry', 'heading' => 'Our work']],
+    'gallery mosaic' => [
+        ['type' => 'gallery', 'data' => ['variant' => 'mosaic', 'heading' => 'Our work']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
     'faq' => [
@@ -125,17 +112,29 @@ it('keeps every block view on the background and spacing it declared before the 
         ['type' => 'prose', 'data' => ['heading' => 'About us']],
         'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
     ],
-    // The three deliberate exceptions, which is why they are worth pinning most.
-    'testimonials grid is shaded' => [
-        ['type' => 'testimonials', 'data' => ['variant' => 'grid', 'heading' => 'Reviews']],
+    'team' => [
+        ['type' => 'team', 'data' => ['heading' => 'Meet the team']],
+        'bg-base-100 text-base-content', 'py-20 md:py-28', 0,
+    ],
+    // The deliberate exceptions, which is why they are worth pinning most.
+    'testimonials cards are shaded' => [
+        ['type' => 'testimonials', 'data' => ['variant' => 'cards', 'heading' => 'Reviews']],
         'bg-base-200 text-base-content', 'py-20 md:py-28', 0,
     ],
-    'testimonials carousel is shaded' => [
-        ['type' => 'testimonials', 'data' => ['variant' => 'carousel', 'heading' => 'Reviews']],
+    'testimonials spotlight is shaded' => [
+        ['type' => 'testimonials', 'data' => ['variant' => 'spotlight', 'heading' => 'Reviews']],
         'bg-base-200 text-base-content', 'py-20 md:py-28', 0,
     ],
-    'cta banner is the brand colour, and tighter' => [
-        ['type' => 'cta', 'data' => ['variant' => 'banner', 'heading' => 'Book now', 'cta_label' => 'Call', 'cta_url' => '/contact']],
+    'credentials is shaded, and roomier' => [
+        ['type' => 'credentials', 'data' => ['heading' => 'Why us']],
+        'bg-base-200 text-base-content', 'py-24 md:py-32', 0,
+    ],
+    'visit is shaded, and tighter' => [
+        ['type' => 'visit', 'data' => ['heading' => 'Find us']],
+        'bg-base-200 text-base-content', 'py-16 md:py-20', 1,
+    ],
+    'cta offer is the brand colour, and tighter' => [
+        ['type' => 'cta', 'data' => ['variant' => 'offer', 'heading' => 'Book now', 'cta_label' => 'Call', 'cta_url' => '/contact']],
         'site-tone-accent', 'py-16 md:py-20', 0,
     ],
     // A heading paints nothing at all: it is a divider inside the page's flow,
@@ -157,15 +156,15 @@ it('keeps every block view on the background and spacing it declared before the 
  */
 it('ignores stored structural axes and renders what the type and variant declare', function (): void {
     renderBlock([
-        'type' => 'features',
+        'type' => 'offerings',
         'data' => [
-            'variant' => 'grid',
+            'variant' => 'category-cards',
             'appearance' => ['columns' => 'two', 'item_style' => 'plain', 'align' => 'start', 'width' => 'narrow'],
             'heading' => 'Why us',
-            'features' => [['title' => 'Fresh', 'description' => 'Daily']],
+            'items' => [['name' => 'Fresh', 'group' => 'One'], ['name' => 'Daily', 'group' => 'Two'], ['name' => 'Cheap', 'group' => 'Three']],
         ],
     ])
-        ->assertSeeHtml('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
+        ->assertSeeHtml('lg:grid-cols-3')
         ->assertSeeHtml('max-w-7xl')
         ->assertSeeHtml('site-h2 text-center')
         ->assertSeeHtml('site-card bg-base-200')
@@ -174,10 +173,9 @@ it('ignores stored structural axes and renders what the type and variant declare
 
 it('renders the contract axis defaults when nothing is stored', function (): void {
     renderBlock([
-        'type' => 'features',
-        'data' => ['variant' => 'grid', 'heading' => 'Why us', 'features' => [['title' => 'Fresh']]],
+        'type' => 'offerings',
+        'data' => ['variant' => 'category-cards', 'heading' => 'Why us', 'items' => [['name' => 'Fresh']]],
     ])
-        ->assertSeeHtml('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
         ->assertSeeHtml('max-w-7xl')
         ->assertSeeHtml('site-h2 text-center')
         ->assertSeeHtml('site-card bg-base-200');
@@ -187,62 +185,23 @@ it('lifts cards onto a lighter surface when the tone axis darkens the band', fun
     // The latent bug the tone-aware item surface fixes: bg-base-200 cards on
     // a muted bg-base-200 band used to vanish.
     renderBlock([
-        'type' => 'features',
+        'type' => 'offerings',
         'data' => [
-            'variant' => 'grid',
+            'variant' => 'category-cards',
             'appearance' => ['tone' => 'muted'],
             'heading' => 'Why us',
-            'features' => [['title' => 'Fresh']],
+            'items' => [['name' => 'Fresh']],
         ],
     ])
         ->assertSeeHtml('site-card bg-base-100')
         ->assertDontSeeHtml('site-card bg-base-200');
 });
 
-/*
- * The edge-to-edge width, which is three coordinated decisions rather than one
- * class: the photographs lose the measure AND the side padding, the heading
- * keeps both (a title pinned to the left edge of a 1440px window is a missing
- * margin, not a design), and the frames lose their radius, because a corner
- * only reads as a corner against a margin.
- */
-it('bleeds the photographs and keeps the words inside the page margin', function (): void {
-    $bled = renderUnderScheme([
-        'type' => 'gallery',
-        'data' => [
-            'variant' => 'grid',
-            'heading' => 'The corner shop',
-            'images' => [['url' => '/images/placeholder.svg', 'alt' => 'A photo']],
-        ],
-    ], DefaultTheme::BOLD_EDITORIAL);
-
-    $bled->assertSeeHtml('max-w-none')
-        // The heading's own container still carries the measure and padding.
-        ->assertSeeHtml('mx-auto px-6 max-w-7xl')
-        ->assertSeeHtml('<div class="overflow-hidden">')
-        ->assertDontSeeHtml('rounded-box overflow-hidden');
-});
-
-it('keeps the radius and the padding on a contained layout', function (): void {
-    // The other half of the pair: without it the assertion above passes for a
-    // view that simply stopped rounding its photographs.
-    renderBlock([
-        'type' => 'gallery',
-        'data' => [
-            'variant' => 'grid',
-            'heading' => 'The corner shop',
-            'images' => [['url' => '/images/placeholder.svg', 'alt' => 'A photo']],
-        ],
-    ])
-        ->assertSeeHtml('rounded-box overflow-hidden')
-        ->assertDontSeeHtml('max-w-none');
-});
-
 it('lets a stored appearance override the view defaults', function (): void {
     renderBlock([
-        'type' => 'features',
+        'type' => 'offerings',
         'data' => [
-            'variant' => 'grid',
+            'variant' => 'price-list',
             'appearance' => ['tone' => 'inverted', 'spacing' => 'tall'],
             'heading' => 'Why us',
         ],
@@ -257,7 +216,7 @@ it('lets a stored appearance override the view defaults', function (): void {
 it('overrides one dimension without disturbing the other', function (): void {
     renderBlock([
         'type' => 'testimonials',
-        'data' => ['variant' => 'grid', 'appearance' => ['spacing' => 'flush'], 'heading' => 'Reviews'],
+        'data' => ['variant' => 'cards', 'appearance' => ['spacing' => 'flush'], 'heading' => 'Reviews'],
     ])
         // The view's own shaded default survives an appearance that says nothing
         // about the background.
@@ -267,9 +226,9 @@ it('overrides one dimension without disturbing the other', function (): void {
 
 it('degrades to the view defaults on a malformed stored appearance rather than failing the page', function (): void {
     renderBlock([
-        'type' => 'features',
+        'type' => 'offerings',
         'data' => [
-            'variant' => 'grid',
+            'variant' => 'price-list',
             // Every shape the render path must survive: an unknown case, a
             // non-string, and a value that is not even a map.
             'appearance' => ['tone' => 'neon', 'spacing' => ['tall']],
@@ -308,30 +267,11 @@ it('never leaks the appearance value into the markup as an attribute', function 
 it('lets a view stage its own children instead of revealing as one block', function (): void {
     renderBlock([
         'type' => 'hero',
-        'data' => ['variant' => 'full-viewport-quiet', 'heading' => 'Hello', 'subheading' => 'A quiet line'],
+        'data' => ['variant' => 'editorial', 'heading' => 'Hello', 'subheading' => 'A quiet line'],
     ])
-        ->assertDontSeeHtml('<div data-animate class="py-32 md:py-48">')
+        ->assertDontSeeHtml('<div data-animate class="py-24 md:py-32">')
         ->assertSeeHtml('site-stage');
 });
-
-/*
- * The height concession this variant makes for a photograph. A full-height
- * opening with an image parked below the fold reads as an accident, so the
- * viewport-filling height is what gives way — and the scroll cue goes with it,
- * since there is now something visibly below to scroll to.
- */
-it('drops the viewport-filling height from the quiet hero when it carries a photograph', function (array $data, bool $fillsViewport): void {
-    // Each case needs its own tenant, so they are a dataset rather than two
-    // renders in one test — a domain can only be occupied once per test.
-    $response = renderBlocks([['type' => 'hero', 'data' => $data]], 'acme');
-
-    $fillsViewport
-        ? $response->assertSeeHtml('min-h-[85svh]')->assertSeeHtml('site-scroll-cue')
-        : $response->assertDontSeeHtml('min-h-[85svh]')->assertDontSeeHtml('site-scroll-cue')->assertSeeHtml('room.jpg');
-})->with([
-    'type only' => [['variant' => 'full-viewport-quiet', 'heading' => 'Hello'], true],
-    'with a photograph' => [['variant' => 'full-viewport-quiet', 'heading' => 'Hello', 'image_url' => 'https://example.test/room.jpg'], false],
-]);
 
 /*
  * End to end, and the actual point of preset appearances: everything upstream is
@@ -343,22 +283,21 @@ it('drops the viewport-filling height from the quiet hero when it carries a phot
  */
 it('renders a scheme section rhythm end to end', function (string $scheme, string $see, string $dontSee): void {
     renderBlocks([
-        ['type' => 'features', 'data' => ['heading' => 'Why us']],
+        ['type' => 'offerings', 'data' => ['heading' => 'Our services']],
         ['type' => 'gallery', 'data' => ['heading' => 'Our work']],
     ], 'acme', $scheme)
         ->assertSeeHtml($see)
         ->assertDontSeeHtml($dontSee);
 })->with([
-    // Editorial is the one scheme that puts photographs on black, and it runs
-    // compact throughout.
-    'bold-editorial goes dark and tight' => [
-        DefaultTheme::BOLD_EDITORIAL,
-        '<div data-animate class="py-16 md:py-20">',
-        '<div data-animate class="py-24 md:py-32">',
+    // Blush & plum shades the gallery band after a plain offerings band.
+    'blush-plum shades the gallery' => [
+        NailLuxe::BLUSH_PLUM,
+        '<section class="bg-base-200 text-base-content">',
+        'bg-neutral text-neutral-content',
     ],
-    // Coastal never goes dark and gives everything room.
-    'calm-coastal stays light and airy' => [
-        DefaultTheme::CALM_COASTAL,
+    // Ivory & noir gives both their room and never goes dark.
+    'ivory-noir gives both room' => [
+        NailLuxe::IVORY_NOIR,
         '<div data-animate class="py-24 md:py-32">',
         'bg-neutral text-neutral-content',
     ],
@@ -366,19 +305,16 @@ it('renders a scheme section rhythm end to end', function (string $scheme, strin
 
 /*
  * Structure is the scheme's, read at render: the block stores nothing about
- * its columns, yet the same faq lays out in two columns under one scheme and
- * one under another, and a block that does carry a stored `columns` is ignored.
+ * its layout, yet the same testimonials draw as cards under one scheme and as a
+ * single spotlight under another, and a block that does carry a stored
+ * `columns` is ignored.
  */
-it('lays a section out from the saved scheme at render, never from the block', function (string $scheme, bool $twoColumns): void {
-    $response = renderUnderScheme(
-        ['type' => 'faq', 'data' => ['appearance' => ['columns' => 'one'], 'questions' => [['question' => 'Parking?', 'answer' => 'Yes.']]]],
+it('lays a section out from the saved scheme at render, never from the block', function (string $scheme, string $marker): void {
+    renderUnderScheme(
+        ['type' => 'testimonials', 'data' => ['appearance' => ['columns' => 'one'], 'testimonials' => [['quote' => 'Lovely.', 'author' => 'Amy']]]],
         $scheme,
-    );
-
-    $twoColumns
-        ? $response->assertSeeHtml('sm:grid-cols-2')
-        : $response->assertDontSeeHtml('sm:grid-cols-2');
+    )->assertSeeHtml($marker);
 })->with([
-    'fresh-modern asks for two columns' => [DefaultTheme::FRESH_MODERN, true],
-    'calm-coastal has no opinion' => [DefaultTheme::CALM_COASTAL, false],
+    'blush-plum draws cards' => [NailLuxe::BLUSH_PLUM, 'site-quote-card'],
+    'ivory-noir draws a spotlight' => [NailLuxe::IVORY_NOIR, 'site-spotlight-quote'],
 ]);

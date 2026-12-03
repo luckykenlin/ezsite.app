@@ -362,8 +362,8 @@ while the contract lives under the primitive's own name.
 `expect(AddBlock::types())->toBe(array_values(array_diff(array_keys(
 BlockRegistry::vocabulary()), ['header', 'footer'])))` restates the method body,
 so it passes by construction and can never fail. Write what the answer *is*
-(`->toContain('hero', 'features')->not->toContain('header')`) or an invariant
-that survives a rewrite (`->toHaveSameSize(Theme::Default->definition()->schemes)`). The
+(`->toContain('hero', 'offerings')->not->toContain('header')`) or an invariant
+that survives a rewrite (`->toHaveSameSize(Theme::NailLuxe->definition()->schemes)`). The
 same rule kills `->and($tool->description())->not->toBeEmpty()`: a description
 exists to carry ONE load-bearing instruction to the model — pin that clause
 (`->toContain('Send only the fields you want to change')`), not its length.

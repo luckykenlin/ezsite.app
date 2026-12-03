@@ -116,7 +116,7 @@ final class PageEditor extends Page
      *
      * @var list<string>
      */
-    private const array QUICK_START_TYPES = ['hero', 'features', 'cta'];
+    private const array QUICK_START_TYPES = ['hero', 'offerings', 'cta'];
 
     /**
      * The whole page draft.
@@ -277,7 +277,7 @@ final class PageEditor extends Page
      * The library grouped the way an operator shops for a section — by what it
      * is FOR ({@see BlockIntent}), in the enum's top-of-page-first order. Each
      * entry carries the AI description too: it was written to separate
-     * look-alike types ("features" vs "offerings"), which is exactly the
+     * look-alike types ("testimonials" vs "credentials"), which is exactly the
      * question a human browser has.
      *
      * A type with no intent would be dropped here, which is why

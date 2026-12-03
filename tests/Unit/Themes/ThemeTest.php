@@ -6,7 +6,7 @@ use App\Filament\Fabricator\BlockRegistry;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
@@ -58,7 +58,7 @@ test('a theme block defaults to its first variant, and to none when it has a sin
 });
 
 test('a theme definition answers which block types it supports', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
     expect($definition->types())->toContain('hero', 'offerings', 'header', 'footer')
         ->and($definition->supports('hero'))->toBeTrue()
@@ -68,11 +68,11 @@ test('a theme definition answers which block types it supports', function (): vo
 });
 
 test('a theme definition answers its schemes by slug, and the first is the default', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
-    expect($definition->scheme(DefaultTheme::NIGHT_LOUNGE)?->label)->toBe('Night lounge')
+    expect($definition->scheme(NailLuxe::IVORY_NOIR)?->label)->toBe('Ivory & noir')
         ->and($definition->scheme('no-such-scheme'))->toBeNull()
-        ->and($definition->defaultScheme()->slug)->toBe(DefaultTheme::WARM_CRAFT);
+        ->and($definition->defaultScheme()->slug)->toBe(NailLuxe::BLUSH_PLUM);
 });
 
 /*
@@ -212,10 +212,10 @@ test('every scheme only shapes page block types of its theme, never chrome, a he
  * selection keeps the saved look; a retired or unset slug lands on the default.
  */
 test('a theme definition resolves the current scheme, staged draft first, then saved, then the default', function (): void {
-    $definition = Theme::Default->definition();
-    $saved = DefaultTheme::CALM_COASTAL;
+    $definition = Theme::NailLuxe->definition();
+    $saved = NailLuxe::CREAM_SAGE;
 
-    expect($definition->schemeFor(['scheme' => DefaultTheme::BOLD_EDITORIAL], $saved))->toBe($definition->scheme(DefaultTheme::BOLD_EDITORIAL))
+    expect($definition->schemeFor(['scheme' => NailLuxe::IVORY_NOIR], $saved))->toBe($definition->scheme(NailLuxe::IVORY_NOIR))
         ->and($definition->schemeFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($definition->scheme($saved))
         ->and($definition->schemeFor(['scheme' => 'retired-look'], $saved))->toBe($definition->scheme($saved))
         ->and($definition->schemeFor([], $saved))->toBe($definition->scheme($saved))
@@ -224,7 +224,7 @@ test('a theme definition resolves the current scheme, staged draft first, then s
 });
 
 test('a scheme describes itself in one line for the assistant', function (): void {
-    expect(defaultScheme(DefaultTheme::CALM_COASTAL)->describe())->toBe('calm-coastal ('.defaultScheme(DefaultTheme::CALM_COASTAL)->label.')');
+    expect(themeScheme(NailLuxe::CREAM_SAGE)->describe())->toBe('cream-sage ('.themeScheme(NailLuxe::CREAM_SAGE)->label.')');
 });
 
 /*
@@ -257,15 +257,15 @@ test('every theme keys its pages by their own key and offers a well-formed draft
 });
 
 test('a theme definition answers its pages by key, and lists the draft slugs in page order', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
-    expect(array_keys($definition->pages))->toBe(['home', 'about', 'services', 'contact', 'team', 'faqs', 'gallery', 'portfolio'])
-        ->and($definition->page('about')?->title)->toBe('About')
+    expect(array_keys($definition->pages))->toBe(['home', 'services', 'artists', 'work', 'contact'])
+        ->and($definition->page('services')?->title)->toBe('Services')
         ->and($definition->page('blank'))->toBeNull()
-        ->and($definition->draftSlugs())->toBe(['/about', '/services', '/contact'])
+        ->and($definition->draftSlugs())->toBe(['/services', '/artists', '/work', '/contact'])
         // The pages behind that menu, in the same order — the one filter the
         // slug enum and the draft prompt's described menu both read.
-        ->and(array_map(fn (ThemePage $page): string => $page->key, $definition->draftPages()))->toBe(['about', 'services', 'contact']);
+        ->and(array_map(fn (ThemePage $page): string => $page->key, $definition->draftPages()))->toBe(['services', 'artists', 'work', 'contact']);
 });
 
 /*

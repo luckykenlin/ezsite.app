@@ -44,11 +44,6 @@ final class LeadFormIds
     public const string SUBMITTED_SESSION_KEY = 'lead_submitted';
 
     /**
-     * @var array<string, int>
-     */
-    private array $counts = [];
-
-    /**
      * A posted form id, reduced to the character set the anchor and the bag
      * name are built from — both end up in markup, and a bag name is not
      * escaped by Blade.
@@ -68,17 +63,5 @@ final class LeadFormIds
     public static function anchor(string $formId): string
     {
         return 'lead-'.$formId;
-    }
-
-    /**
-     * The next id for a surface, e.g. `signup-1`, `signup-2`.
-     *
-     * The site-wide surfaces pass their own fixed id instead — `contact` is an anchor with links pointing at it.
-     */
-    public function next(string $prefix): string
-    {
-        $this->counts[$prefix] = ($this->counts[$prefix] ?? 0) + 1;
-
-        return $prefix.'-'.$this->counts[$prefix];
     }
 }

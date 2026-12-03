@@ -178,8 +178,8 @@ final readonly class PageEditPrompt implements Stringable
             ."\"variant\", \"bind\", \"appearance\" or a layout name as if it were a content field.\n"
             .($lines === [] ? '(nothing on the page yet)' : implode("\n", $lines))
             .$this->addableSection($present)
-            ."\nList fields (features, testimonials, images, nav_links) take an array of flat "
-            .'objects, e.g. features: [{icon, title, description}]. For links use relative paths '
+            ."\nList fields (testimonials, images, nav_links) take an array of flat "
+            .'objects, e.g. testimonials: [{quote, author, role}]. For links use relative paths '
             .'like "/contact" or anchors like "#contact".'
             // Every type supports appearance, so it is stated once here rather
             // than repeated on each vocabulary line. The outline names it only

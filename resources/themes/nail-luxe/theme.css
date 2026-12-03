@@ -1907,7 +1907,7 @@
     }
 }
 
-/* The editor canvas: no reveal motion (the default theme's rule), and every
+/* The editor canvas: no reveal motion, and every
    FAQ answer shown — the canvas swallows clicks, so a closed <details> would
    hide AI-written answers from review. Standalone, because a browser
    without ::details-content drops the whole selector list. */

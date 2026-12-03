@@ -6,14 +6,14 @@ use App\Ai\PageDraft;
 use App\Ai\SiteStyleDraft;
 use App\Ai\Tools\SetSiteStyle;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Laravel\Ai\Tools\Request;
 
 function styleDraft(): SiteStyleDraft
 {
-    return new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL));
+    return new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE));
 }
 
 function styleTool(SiteStyleDraft $style, PageDraft $draft): SetSiteStyle
@@ -24,18 +24,18 @@ function styleTool(SiteStyleDraft $style, PageDraft $draft): SetSiteStyle
 function styleableDraft(): PageDraft
 {
     return new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hi']],
-        ['key' => 'k2', 'type' => 'features', 'data' => ['variant' => 'grid']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hi']],
+        ['key' => 'k2', 'type' => 'testimonials', 'data' => ['variant' => 'cards']],
     ]);
 }
 
 it('stages a scheme chosen by name', function (): void {
     $style = styleDraft();
 
-    $result = styleTool($style, styleableDraft())->handle(new Request(['scheme' => 'warm-craft']));
+    $result = styleTool($style, styleableDraft())->handle(new Request(['scheme' => 'blush-plum']));
 
-    expect($style->current()->slug)->toBe(DefaultTheme::WARM_CRAFT)
-        ->and($style->toArray())->toBe(['scheme' => DefaultTheme::WARM_CRAFT])
+    expect($style->current()->slug)->toBe(NailLuxe::BLUSH_PLUM)
+        ->and($style->toArray())->toBe(['scheme' => NailLuxe::BLUSH_PLUM])
         // The model has to relay both facts, so the tool result states them.
         ->and($result)->toContain('affects every page')
         ->and($result)->toContain('staged on the canvas only');
@@ -50,12 +50,12 @@ it('stages a scheme chosen by name', function (): void {
  */
 it('hands the page back to the scheme when asked to align layouts', function (): void {
     $draft = new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hi']],
-        ['key' => 'k2', 'type' => 'features', 'data' => ['variant' => 'grid', 'appearance' => ['tone' => 'accent']]],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hi']],
+        ['key' => 'k2', 'type' => 'testimonials', 'data' => ['variant' => 'cards', 'appearance' => ['tone' => 'accent']]],
     ]);
 
     $result = styleTool(styleDraft(), $draft)->handle(new Request([
-        'scheme' => 'bold-editorial',
+        'scheme' => 'ivory-noir',
         'align_layouts' => true,
     ]));
 
@@ -68,7 +68,7 @@ it('hands the page back to the scheme when asked to align layouts', function ():
 it('leaves layouts alone unless alignment was asked for', function (): void {
     $draft = styleableDraft();
 
-    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'bold-editorial']));
+    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'ivory-noir']));
 
     expect($draft->blocks())->toBe(styleableDraft()->blocks());
 });
@@ -85,7 +85,7 @@ it('rejects an unknown scheme and lists the real ones, changing nothing', functi
 
     expect($style->touched())->toBeFalse()
         ->and($result)->toContain("There is no 'apple' style")
-        ->and($result)->toContain('professional-minimal');
+        ->and($result)->toContain('cream-sage');
 });
 
 it('reports doing nothing when given nothing', function (): void {
@@ -147,7 +147,7 @@ it('judges brand hexes against the scheme picked in the same call', function ():
 
     $refused = styleDraft();
     $result = styleTool($refused, styleableDraft())->handle(new Request([
-        'scheme' => DefaultTheme::WARM_CRAFT,
+        'scheme' => NailLuxe::BLUSH_PLUM,
         'brand_primary' => '#1a2b3c',
     ]));
 
@@ -159,7 +159,7 @@ it('rejects the whole call when a hex is not a colour', function (): void {
     $style = styleDraft();
 
     $result = styleTool($style, styleableDraft())->handle(new Request([
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'brand_primary' => 'deep blue',
     ]));
 
@@ -178,10 +178,10 @@ it('publishes the scheme vocabulary and the blast radius in its schema', functio
         $tool->schema(new JsonSchemaTypeFactory),
     )), associative: true);
 
-    expect($serialized['scheme']['enum'])->toHaveSameSize(Theme::Default->definition()->schemes)
+    expect($serialized['scheme']['enum'])->toHaveSameSize(Theme::NailLuxe->definition()->schemes)
         // The adjectives are the grounding — without them in the schema the
         // model is choosing among six opaque slugs.
-        ->and($serialized['scheme']['description'])->toContain('premium')
+        ->and($serialized['scheme']['description'])->toContain('couture')
         ->and($serialized['align_layouts']['type'])->toBe('boolean')
         // A scheme and the brand hexes are the whole surface: no per-axis field
         // for the model to reach for.

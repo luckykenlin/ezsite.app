@@ -22,8 +22,8 @@
 @props(['business' => null, 'title', 'heading', 'body' => null, 'noindex' => false])
 @php
     // A tenant with no Business profile still gets a themed page, and the
-    // fallback is the current theme's default scheme (WarmCraft in the
-    // default theme), which a null slug resolves to: a business-less 404 should
+    // fallback is the current theme's default scheme, which a null slug
+    // resolves to: a business-less 404 should
     // look like a designed site on this theme. ThemeVariables takes the null
     // business.
     $tokens = app(CurrentTheme::class)->definition()->schemeFor([], $business?->scheme)->tokens;

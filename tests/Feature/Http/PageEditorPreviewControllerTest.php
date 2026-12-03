@@ -10,7 +10,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\RunInTenant;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /**
  * The page editor's canvas preview route: token-gated draft rendering through
@@ -39,11 +39,11 @@ function cachePreviewFor(Tenant $tenant, Page $page, array $blocks, string $toke
 it('renders the cached draft state with block wrappers and insert affordances', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $page = $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Stored heading']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Stored heading']],
     ]);
 
     cachePreviewFor($tenant, $page, [
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Draft heading']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Draft heading']],
     ], 'valid-token');
 
     $response = $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token', $this->centralDomain()))
@@ -77,7 +77,7 @@ it('renders the chrome draft selectable under its pseudo keys', function (): voi
     $page = $this->createTenantPage($tenant, []);
 
     cachePreviewFor($tenant, $page, [], 'valid-token', [
-        'header' => ['type' => 'header', 'data' => ['variant' => 'simple']],
+        'header' => ['type' => 'header', 'data' => ['variant' => 'studio']],
         'footer' => null,
     ]);
 
@@ -155,11 +155,11 @@ it('serves a theme page as an inert themed thumbnail document', function (): voi
 
     cachePreviewFor($tenant, $page, [], 'valid-token');
 
-    $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token&page=about', $this->centralDomain()))
+    $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token&page=artists', $this->centralDomain()))
         ->assertOk()
         ->assertSee('filament-fabricator-body', false)
         // The page's copy, personalized through the tenant's own business row.
-        ->assertSee('The story behind Corner Cafe')
+        ->assertSee('the people behind Corner Cafe')
         // No editor affordances: a thumbnail is a picture, not a canvas.
         ->assertDontSee('data-editor-insert', false)
         ->assertDontSee('data-block-key', false);
@@ -183,7 +183,7 @@ it('404s a page the theme does not offer', function (string $key): void {
 it('404s a theme page thumbnail without a valid token', function (): void {
     Tenant::factory()->withDomain('acme')->create();
 
-    $this->get(sprintf('http://acme.%s/_editor/preview?token=bogus&page=about', $this->centralDomain()))
+    $this->get(sprintf('http://acme.%s/_editor/preview?token=bogus&page=artists', $this->centralDomain()))
         ->assertNotFound();
 });
 
@@ -228,13 +228,13 @@ it('layers a design-token draft style over the saved theme, resolving the scheme
     // theme rather than reading axes off it.
     resolve(RunInTenant::class)->handle(
         $tenant,
-        fn () => resolve(CachePageEditorPreview::class)->handle($page, [], 'valid-token', null, ['scheme' => 'calm-coastal']),
+        fn () => resolve(CachePageEditorPreview::class)->handle($page, [], 'valid-token', null, ['scheme' => 'cream-sage']),
     );
 
     $html = $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token', $this->centralDomain()))
         ->assertOk()
         ->assertSee('data-editor-theme-draft', false)
-        ->assertSee('--color-primary: '.defaultScheme(DefaultTheme::CALM_COASTAL)->tokens->palette->colors()['--color-primary'].';', false)
+        ->assertSee('--color-primary: '.themeScheme(NailLuxe::CREAM_SAGE)->tokens->palette->colors()['--color-primary'].';', false)
         ->getContent();
 
     // "Layers over" is the part that used to be untrue. The draft is written by
@@ -289,7 +289,7 @@ it('skips the design draft when no business exists to theme', function (): void 
 
     resolve(RunInTenant::class)->handle(
         $tenant,
-        fn () => resolve(CachePageEditorPreview::class)->handle($page, [], 'valid-token', null, ['scheme' => 'calm-coastal']),
+        fn () => resolve(CachePageEditorPreview::class)->handle($page, [], 'valid-token', null, ['scheme' => 'cream-sage']),
     );
 
     $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token', $this->centralDomain()))
@@ -313,7 +313,7 @@ it('resolves item media in the draft Filament keys by uuid', function (): void {
 
     cachePreviewFor($tenant, $page, [
         ['key' => 'k1', 'type' => 'gallery', 'data' => [
-            'variant' => 'grid',
+            'variant' => 'arch-grid',
             'heading' => 'Fresh from the oven',
             'images' => [
                 '0f9a1b2c-3d4e-4f50-8617-2b0c1d3e4f56' => [
@@ -336,7 +336,7 @@ it('serves a single wrapped block as a patch fragment', function (): void {
     $page = $this->createTenantPage($tenant, []);
 
     cachePreviewFor($tenant, $page, [
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Patch me']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Patch me']],
         ['key' => 'k2', 'type' => 'heading', 'data' => ['content' => 'Other block', 'level' => 'h2']],
     ], 'valid-token');
 
@@ -351,20 +351,21 @@ it('serves a single wrapped block as a patch fragment', function (): void {
 
 it('patches a block with the background the full page gives it, not one resolved in isolation', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $this->createTenantBusiness($tenant, ['scheme' => DefaultTheme::PROFESSIONAL_MINIMAL]);
+    $this->createTenantBusiness($tenant, ['scheme' => NailLuxe::CREAM_SAGE]);
     $page = $this->createTenantPage($tenant, []);
 
     cachePreviewFor($tenant, $page, [
-        ['key' => 'k1', 'type' => 'features', 'data' => ['heading' => 'First band']],
+        ['key' => 'k1', 'type' => 'testimonials', 'data' => ['heading' => 'First band']],
         ['key' => 'k2', 'type' => 'offerings', 'data' => ['heading' => 'Second band']],
     ], 'valid-token');
 
-    // professional-minimal says base for both; alone, k2 would patch in as base
-    // and flicker against the canvas, where it sits muted under the first.
+    // cream-sage says muted for both; alone, k2 would patch in as muted and
+    // flicker against the canvas, where it flips to base under the first.
     $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token&block=k2', $this->centralDomain()))
         ->assertOk()
         ->assertSee('Second band')
-        ->assertSee('bg-base-200', false);
+        ->assertSee('bg-base-100', false)
+        ->assertDontSee('bg-base-200', false);
 });
 
 it('serves a chrome slot as a patch fragment', function (): void {
@@ -373,7 +374,7 @@ it('serves a chrome slot as a patch fragment', function (): void {
     $page = $this->createTenantPage($tenant, []);
 
     cachePreviewFor($tenant, $page, [], 'valid-token', [
-        'header' => ['type' => 'header', 'data' => ['variant' => 'simple']],
+        'header' => ['type' => 'header', 'data' => ['variant' => 'studio']],
         'footer' => null,
     ]);
 
@@ -414,7 +415,7 @@ it('does not resolve tokens across tenants', function (): void {
 it('leaks no editor markup into live-site renders', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome friends']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome friends']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -439,16 +440,16 @@ it('serves nobody who is not signed in', function (): void {
         ->assertNotFound();
 });
 
-it('lays a block out from the staged draft scheme, the same source its colours come from', function (?array $draft, bool $twoColumns, string $query): void {
+it('lays a block out from the staged draft scheme, the same source its colours come from', function (?array $draft, bool $spotlight, string $query): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'scheme' => DefaultTheme::CALM_COASTAL], 0);
+    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'scheme' => NailLuxe::CREAM_SAGE], 0);
     $page = $this->createTenantPage($tenant, []);
 
     resolve(RunInTenant::class)->handle(
         $tenant,
         fn () => resolve(CachePageEditorPreview::class)->handle(
             $page,
-            [['key' => 'k1', 'type' => 'faq', 'data' => ['questions' => [['question' => 'Parking?', 'answer' => 'Yes.']]]]],
+            [['key' => 'k1', 'type' => 'testimonials', 'data' => ['testimonials' => [['quote' => 'Lovely.', 'author' => 'Amy']]]]],
             'valid-token',
             null,
             $draft,
@@ -457,12 +458,12 @@ it('lays a block out from the staged draft scheme, the same source its colours c
 
     $response = $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token%s', $this->centralDomain(), $query))->assertOk();
 
-    $twoColumns
-        ? $response->assertSee('sm:grid-cols-2', false)
-        : $response->assertDontSee('sm:grid-cols-2', false);
+    $spotlight
+        ? $response->assertSee('site-spotlight-quote', false)->assertDontSee('site-quote-card', false)
+        : $response->assertSee('site-quote-card', false)->assertDontSee('site-spotlight-quote', false);
 })->with([
     'no draft keeps the saved scheme' => [null, false, ''],
-    'a draft scheme re-shapes the canvas' => [['scheme' => DefaultTheme::FRESH_MODERN], true, ''],
-    'and the block fragment' => [['scheme' => DefaultTheme::FRESH_MODERN], true, '&block=k1'],
+    'a draft scheme re-shapes the canvas' => [['scheme' => NailLuxe::IVORY_NOIR], true, ''],
+    'and the block fragment' => [['scheme' => NailLuxe::IVORY_NOIR], true, '&block=k1'],
     'a brand-only draft keeps the saved scheme' => [['scheme' => null, 'brand_primary' => '#1a2b3c'], false, ''],
 ]);

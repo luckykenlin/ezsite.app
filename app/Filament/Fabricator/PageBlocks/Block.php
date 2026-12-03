@@ -48,7 +48,7 @@ abstract class Block extends PageBlock
      * When to reach for this block, in one line, addressed to the AI.
      *
      * Not decoration: it is what stops the model choosing between look-alike
-     * types by vibe. `features`, `testimonials` and (later) `offerings` all
+     * types by vibe. `testimonials`, `offerings` and `team` all
      * present as "a heading plus a repeater of titled items", so field names
      * cannot separate them — only purpose can. Say what the section is FOR and,
      * where a neighbour is easily confused with it, name the neighbour.

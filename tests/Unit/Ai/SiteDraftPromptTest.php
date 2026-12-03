@@ -30,7 +30,7 @@ it('assembles the profile, locations, vocabulary, schemes and language sections'
         Business::query()->findOrFail($business->getKey()),
         Location::query()->get(),
         resolve(BlockVocabulary::class)->all(),
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
     );
 
     expect($prompt)->toContain('Name: Corner Cafe')
@@ -50,9 +50,8 @@ it('assembles the profile, locations, vocabulary, schemes and language sections'
         // authors chrome" (schema enum in SiteDraftAgentTest, server-side drop in
         // SiteDraftValidatorTest). Rewording the instruction should be deliberate.
         ->toContain('do NOT include them')
-        // Two fidelity rules earned by real DeepSeek output: icon fields came
-        // back as words ("scissors") and prose came back heading-only.
-        ->toContain('ONE emoji character')
+        // A fidelity rule earned by real DeepSeek output: prose came back
+        // heading-only.
         ->toContain('always include paragraphs')
         // The design guidance teaches rhythm from the enums' own descriptions.
         ->toContain('## Design guidance')
@@ -63,9 +62,9 @@ it('assembles the profile, locations, vocabulary, schemes and language sections'
         ->not->toContain('features, gallery, testimonials, contact, cta')
         ->not->toContain('STILL compose the full page')
         // The supporting-page menu is the theme's draft pages, slug first.
-        ->toContain('"/about" (')
+        ->toContain('"/services" (')
         ->toContain('"/contact" (')
-        ->toContain('warm-craft') // scheme menu
+        ->toContain('blush-plum') // scheme menu
         ->toContain('vibes:')
         ->toContain('Write all user-visible copy in: zh_TW');
 });
@@ -78,7 +77,7 @@ it('teaches the image-query rule only when the stock-photo pipeline can act on i
         Business::query()->findOrFail($business->getKey()),
         Location::query()->get(),
         resolve(BlockVocabulary::class)->all(),
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
     );
 
     // Disabled (the default): asking for a query that would be silently
@@ -99,7 +98,7 @@ it('degrades gracefully when the business has no locations and no locale', funct
         Business::query()->findOrFail($business->getKey()),
         Location::query()->get(),
         resolve(BlockVocabulary::class)->all(),
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
     );
 
     expect($prompt)->toContain('None recorded yet.')
@@ -109,7 +108,7 @@ it('degrades gracefully when the business has no locations and no locale', funct
 it('offers no supporting pages when the theme designs none the draft may write', function (): void {
     $tenant = Tenant::factory()->create();
     $business = $this->createTenantBusiness($tenant, [], 0);
-    $default = Theme::Default->definition();
+    $default = Theme::NailLuxe->definition();
 
     $prompt = (string) new SiteDraftPrompt(
         Business::query()->findOrFail($business->getKey()),

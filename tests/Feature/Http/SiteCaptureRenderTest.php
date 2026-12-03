@@ -34,7 +34,7 @@ function tenantWithCapture(array $capture, array $locationAttributes = []): Tena
     ]));
 
     test()->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     return $tenant;
@@ -51,7 +51,7 @@ it('never puts the call bar on the editor canvas', function (): void {
     resolve(RunInTenant::class)->handle(
         $tenant,
         fn () => resolve(CachePageEditorPreview::class)->handle($page, [
-            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Draft']],
+            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Draft']],
         ], 'valid-token'),
     );
 
@@ -101,7 +101,7 @@ it('renders no call bar for a business with no phone number', function (): void 
         'capture' => ['call_bar' => ['enabled' => true]],
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))

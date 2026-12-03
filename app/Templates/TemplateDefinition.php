@@ -38,9 +38,7 @@ final readonly class TemplateDefinition
      * @param  non-empty-list<array<string, mixed>>  $pages  SiteDraftValidator INPUT shape
      * @param  list<PhotoQuery>  $photoQueries
      * @param  list<TemplateField>  $extraFields
-     * @param  Theme  $theme  the theme the provisioned tenant renders through;
-     *                        every template is on the transitional default
-     *                        until a vertical gets a theme of its own
+     * @param  Theme  $theme  the theme the provisioned tenant renders through
      */
     public function __construct(
         public string $scheme,
@@ -53,7 +51,7 @@ final readonly class TemplateDefinition
         public array $photoQueries,
         public DemoProfile $demoProfile,
         public array $extraFields = [],
-        public Theme $theme = Theme::Default,
+        public Theme $theme = Theme::FALLBACK,
     ) {
         //
     }

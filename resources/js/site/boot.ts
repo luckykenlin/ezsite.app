@@ -6,7 +6,6 @@
  */
 
 import { initLeadForms } from './lead-form';
-import { initMenuFilter } from './menu-filter';
 import { initNav } from './nav';
 import { initReveal } from './reveal';
 
@@ -30,7 +29,6 @@ export function initSite(root: ParentNode = document): void {
     // is Escape, outside-click and close-on-follow.
     initNav(root);
     initLeadForms(root);
-    initMenuFilter(root);
     // Last of the three, and the only one that changes how the page LOOKS: the
     // canvas bail-out above is also what keeps the editor's preview from
     // fading its own sections in under the operator every time they save.

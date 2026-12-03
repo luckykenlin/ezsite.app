@@ -6,7 +6,7 @@ use App\Site\Blocks\SectionLayout;
 use App\Site\Blocks\SectionSpacing;
 
 it('resolves a section to its contract defaults when nothing is stored', function (mixed $stored): void {
-    $layout = SectionLayout::for('features', 'grid')->resolve($stored);
+    $layout = SectionLayout::for('offerings', 'category-cards')->resolve($stored);
 
     expect($layout->container())->toBe('mx-auto px-6 max-w-7xl')
         ->and($layout->heading())->toBe('site-h2 text-center')
@@ -24,7 +24,7 @@ it('resolves a section to its contract defaults when nothing is stored', functio
 ]);
 
 it('resolves tone and spacing from storage but never lets storage restructure a section', function (): void {
-    $layout = SectionLayout::for('features', 'grid')->resolve([
+    $layout = SectionLayout::for('offerings', 'category-cards')->resolve([
         'tone' => 'muted',
         'spacing' => 'tall',
         'columns' => 'two',
@@ -45,22 +45,22 @@ it('resolves tone and spacing from storage but never lets storage restructure a 
 });
 
 it('applies variant overrides over the type defaults', function (): void {
-    $heroDefault = SectionLayout::for('hero', 'centered-minimal')->resolve(null);
-    $heroBleed = SectionLayout::for('hero', 'full-bleed-overlay')->resolve(null);
+    $arch = SectionLayout::for('hero', 'arch')->resolve(null);
+    $editorial = SectionLayout::for('hero', 'editorial')->resolve(null);
 
-    expect($heroDefault->toneDefault())->toBe('base')
-        ->and($heroDefault->spacingDefault())->toBe('airy')
-        ->and($heroDefault->container())->toContain('max-w-3xl')
-        ->and($heroBleed->toneDefault())->toBe('inverted')
-        ->and($heroBleed->spacingDefault())->toBe('tall')
-        ->and($heroBleed->container())->toContain('max-w-5xl');
+    expect($arch->toneDefault())->toBe('base')
+        ->and($arch->spacingDefault())->toBe('normal')
+        ->and($arch->container())->toContain('max-w-7xl')
+        ->and($editorial->toneDefault())->toBe('base')
+        ->and($editorial->spacingDefault())->toBe('airy')
+        ->and($editorial->container())->toContain('max-w-5xl');
 });
 
 it('chooses card surfaces against the resolved tone, not in a vacuum', function (): void {
     // The latent bug the axes fix: cards on a muted band must not paint the
     // band's own bg-base-200.
-    $onMuted = SectionLayout::for('features', 'grid')->resolve(['tone' => 'muted']);
-    $onDark = SectionLayout::for('features', 'grid')->resolve(['tone' => 'inverted']);
+    $onMuted = SectionLayout::for('offerings', 'category-cards')->resolve(['tone' => 'muted']);
+    $onDark = SectionLayout::for('offerings', 'category-cards')->resolve(['tone' => 'inverted']);
 
     expect($onMuted->item())->toBe('site-card bg-base-100')
         ->and($onDark->item())->toBe('site-card bg-base-100 text-base-content');
@@ -69,13 +69,13 @@ it('chooses card surfaces against the resolved tone, not in a vacuum', function 
 it('chooses a call-to-action against the resolved tone too', function (): void {
     // Same argument as the card surfaces above, one step further in: a button
     // filled with the brand colour disappears on a band that IS the brand
-    // colour, which is `signup`'s own tone default.
-    $onSignup = SectionLayout::for('signup', 'stacked')->resolve(null);
-    $offAccent = SectionLayout::for('signup', 'stacked')->resolve(['tone' => 'muted']);
+    // colour, which is `cta`'s own tone default.
+    $onCta = SectionLayout::for('cta', 'offer')->resolve(null);
+    $offAccent = SectionLayout::for('cta', 'offer')->resolve(['tone' => 'muted']);
 
-    expect($onSignup->toneDefault())->toBe('accent')
-        ->and($onSignup->button())->toContain('site-btn-on-accent')
-        ->and($onSignup->button())->not->toContain('btn-primary')
+    expect($onCta->toneDefault())->toBe('accent')
+        ->and($onCta->button())->toContain('site-btn-on-accent')
+        ->and($onCta->button())->not->toContain('btn-primary')
         // …and the same block moved onto a pale band gets the loud one back.
         ->and($offAccent->button())->toBe('site-btn site-btn-primary');
 });
@@ -89,7 +89,7 @@ it('throws on a type or variant a view could only name by typo', function (): vo
 
 it('throws when a view asks for an axis its type never declared', function (): void {
     // gallery declares no align axis — its heading treatment is its own.
-    expect(fn (): string => SectionLayout::for('gallery', 'grid')->resolve(null)->heading())
+    expect(fn (): string => SectionLayout::for('gallery', 'arch-grid')->resolve(null)->heading())
         ->toThrow(InvalidArgumentException::class, "A 'gallery' block declares no align axis.");
 });
 

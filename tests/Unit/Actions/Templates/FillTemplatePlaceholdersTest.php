@@ -45,26 +45,26 @@ it('replaces every placeholder in every template, leaving no literal braces behi
 ));
 
 it('falls back to the demo profile and each field example when nothing was answered', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $definition = $template->definition();
 
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition);
     $strings = [...flattenStrings($filled['pages']), ...flattenStrings($filled['header']), ...flattenStrings($filled['footer'])];
 
-    expect($strings)->toContain($definition->demoProfile->tagline)
+    expect(implode(' ', $strings))->toContain($definition->demoProfile->tagline)
         // The skip path is only safe because an unanswered industry field
         // resolves to its own example rather than to nothing.
-        ->and(implode(' ', $strings))->toContain($definition->extraFields[0]->example);
+        ->toContain($definition->extraFields[0]->example);
 });
 
 it('prefers the answers over the fallbacks, and treats a blank answer as unanswered', function (): void {
-    $definition = SiteTemplate::ChineseRestaurant->definition();
+    $definition = SiteTemplate::NailSalon->definition();
 
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition, [
         'business_name' => '  Jade Pearl  ',
         'city' => 'Portland',
         'tagline' => '   ',
-        'dish_one' => 'Twice-Cooked Pork',
+        'service_one' => 'Twice-Cooked Pork',
     ]);
 
     $copy = implode(' ', [...flattenStrings($filled['pages']), ...flattenStrings($filled['header']), ...flattenStrings($filled['footer'])]);
@@ -81,7 +81,7 @@ it('prefers the answers over the fallbacks, and treats a blank answer as unanswe
 });
 
 it('substitutes in a single pass, so an answer that looks like a placeholder is left alone', function (): void {
-    $definition = SiteTemplate::ChineseRestaurant->definition();
+    $definition = SiteTemplate::NailSalon->definition();
 
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition, [
         'business_name' => '{city} Kitchen',

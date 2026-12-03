@@ -27,7 +27,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Site\Blocks\BlockVocabulary;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
@@ -64,7 +64,7 @@ function cachedPreview(Testable $component): ?array
 describe('mounting, selection and the inspector', function (): void {
     it('mounts with keyed blocks, the first block selected, and the draft cached for the canvas', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -85,14 +85,14 @@ describe('mounting, selection and the inspector', function (): void {
         // fields hydrate to null); unselected blocks pass through verbatim.
         expect($preview['blocks'][0]['type'])->toBe('hero')
             ->and($preview['blocks'][0]['data']['heading'])->toBe('Welcome')
-            ->and($preview['blocks'][0]['data']['variant'])->toBe('centered-minimal')
+            ->and($preview['blocks'][0]['data']['variant'])->toBe('arch')
             ->and($preview['blocks'][1])->toBe(['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']])
             ->and($preview['keys'])->toBe(array_column($blocks, 'key'));
     });
 
     it('refreshes the canvas draft as a field is edited, without touching the database', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -108,7 +108,7 @@ describe('mounting, selection and the inspector', function (): void {
 
     it('selects another block and fills the right pane from it', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -124,7 +124,7 @@ describe('mounting, selection and the inspector', function (): void {
 
     it('keeps the selection and notifies when switching away from an invalid draft', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -141,7 +141,7 @@ describe('mounting, selection and the inspector', function (): void {
 
     it('does not reload the canvas when selecting without pending edits', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -159,7 +159,7 @@ describe('mounting, selection and the inspector', function (): void {
 
     it('skips re-rendering the editor on subsequent keystrokes', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -191,7 +191,7 @@ describe('structural verbs', function (): void {
 
     it('moves and removes blocks from the structure list', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -213,7 +213,7 @@ describe('structural verbs', function (): void {
 
     it('applies an externally mutated draft in one call', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -232,7 +232,7 @@ describe('structural verbs', function (): void {
 describe('committing and saving the draft', function (): void {
     it('saves the committed draft in persisted shape, keys stripped', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -272,25 +272,25 @@ describe('committing and saving the draft', function (): void {
 
     it('round-trips a repeater block: uuid-keyed while editing, a plain list once saved', function (): void {
         $page = editorPage([
-            ['type' => 'features', 'data' => ['variant' => 'grid', 'heading' => 'Why us', 'features' => [
-                ['icon' => '⭐', 'title' => 'Fast', 'description' => 'Quick turnaround'],
-                ['icon' => '✨', 'title' => 'Clean', 'description' => 'Spotless work'],
+            ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'heading' => 'Why us', 'items' => [
+                ['name' => 'Fast', 'description' => 'Quick turnaround'],
+                ['name' => 'Clean', 'description' => 'Spotless work'],
             ]]],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
         // Hydrated form state keys repeater items by uuid...
-        $editing = $component->get('data')['block']['features'];
+        $editing = $component->get('data')['block']['items'];
         expect($editing)->toHaveCount(2)
             ->and($editing)->not->toBeList();
 
         $component->call('save')->assertNotified();
 
         // ...but the committed, persisted shape is a plain list again.
-        $saved = Page::query()->findOrFail($page->id)->blocks[0]['data']['features'];
+        $saved = Page::query()->findOrFail($page->id)->blocks[0]['data']['items'];
         expect($saved)->toBeList()
-            ->and(array_column($saved, 'title'))->toBe(['Fast', 'Clean']);
+            ->and(array_column($saved, 'name'))->toBe(['Fast', 'Clean']);
     });
 
     it('edits a bound block through the dotted bind path', function (): void {
@@ -427,7 +427,7 @@ describe('page settings', function (): void {
 describe('selection guards, duplication and reordering', function (): void {
     it('ignores re-selecting the already selected block', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -439,7 +439,7 @@ describe('selection guards, duplication and reordering', function (): void {
 
     it('blocks every structural mutation and save while the selected draft is invalid', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -462,7 +462,7 @@ describe('selection guards, duplication and reordering', function (): void {
 
     it('ignores updates outside the block draft state', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -472,7 +472,7 @@ describe('selection guards, duplication and reordering', function (): void {
 
     it('duplicates a block and selects the fresh copy', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -493,7 +493,7 @@ describe('selection guards, duplication and reordering', function (): void {
 
     it('applies a drag-and-drop reorder in one call', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
             ['type' => 'cta', 'data' => ['variant' => 'banner', 'heading' => 'Book now']],
         ]);
@@ -509,7 +509,7 @@ describe('selection guards, duplication and reordering', function (): void {
 
     it('opens the block library with the clicked insertion point armed', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -530,7 +530,7 @@ describe('selection guards, duplication and reordering', function (): void {
         // The composer's "+" passes no position. Without the clear, a block picked
         // there would land wherever the operator armed the canvas minutes earlier.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -549,7 +549,7 @@ describe('selection guards, duplication and reordering', function (): void {
 describe('undo and redo', function (): void {
     it('undoes and redoes structural mutations', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -570,7 +570,7 @@ describe('undo and redo', function (): void {
             ->and($component->get('selectedBlockKey'))->toBe($added);
 
         // A new mutation forks history: the redo stack is invalidated.
-        $component->call('undo')->call('addBlock', 'features');
+        $component->call('undo')->call('addBlock', 'offerings');
         expect($component->get('redoDepth'))->toBe(0);
     });
 
@@ -581,7 +581,7 @@ describe('undo and redo', function (): void {
         // good. Undo still reverts it — the popped snapshot legitimately predates
         // the typing — but redo must now be able to bring it back.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -609,14 +609,14 @@ describe('undo and redo', function (): void {
         // stops them the same way it stops add/remove/move — the operator fixes the
         // field rather than losing the structural step to a silent bail.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $component->call('addBlock', 'cta');
 
         // Put something on the redo stack so `redo` has work it could do.
-        $component->call('undo')->call('addBlock', 'features')->call('undo');
+        $component->call('undo')->call('addBlock', 'offerings')->call('undo');
 
         $hero = $component->get('blocks')[0]['key'];
         $component->call('selectBlock', $hero)->set('data.block.heading', '');
@@ -685,7 +685,7 @@ describe('undo and redo', function (): void {
 describe('surviving a reload', function (): void {
     it('brings unsaved blocks back after a reload, without having touched the page', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])->call('addBlock', 'cta');
@@ -705,7 +705,7 @@ describe('surviving a reload', function (): void {
         // The columns are written together, so this only arises from a hand-edited or
         // older-version row — the same "do not trust the store" case the read action
         // normalises everything else for. It must restore, just without the age.
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Page::query()->whereKey($page->id)->toBase()->update([
             'draft' => json_encode([
@@ -726,7 +726,7 @@ describe('surviving a reload', function (): void {
         // The most commonly lost thing: bindings are debounced, so this text lives
         // only in $data['block'] until some verb commits it.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -742,7 +742,7 @@ describe('surviving a reload', function (): void {
         // turns "this tenant relies on the default header" into "this tenant has an
         // explicit header draft", which Save would then write to site settings.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])->call('addBlock', 'cta');
 
@@ -753,7 +753,7 @@ describe('surviving a reload', function (): void {
     });
 
     it('stores no draft for an editor nobody changed', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -767,7 +767,7 @@ describe('surviving a reload', function (): void {
     });
 
     it('clears the draft on save, so the next visit is clean', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('addBlock', 'cta')
@@ -788,7 +788,7 @@ describe('surviving a reload', function (): void {
         // it against form-ordered state with !==, so merely selecting the header after
         // a save flagged chrome dirty and reloaded the canvas.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // Save some chrome, so there is a stored row to read back. Two fields, not
         // one: with a single field the stored and form orders coincide by luck and
@@ -819,7 +819,7 @@ describe('surviving a reload', function (): void {
         // every `!==` against form-ordered state reported a false difference — same
         // content, different order.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('selectBlock', ChromeSlot::Header->editorKey())
@@ -837,16 +837,16 @@ describe('surviving a reload', function (): void {
         // so it outlives the reload the draft outlives. Without this a restored draft
         // arrives with undoDepth 0 — unsaved work on screen and no way behind it.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('addBlock', 'cta')
-            ->call('addBlock', 'features');
+            ->call('addBlock', 'offerings');
 
         $reloaded = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        expect(array_column($reloaded->get('blocks'), 'type'))->toBe(['hero', 'cta', 'features'])
+        expect(array_column($reloaded->get('blocks'), 'type'))->toBe(['hero', 'cta', 'offerings'])
             ->and($reloaded->get('undoDepth'))->toBe(2);
 
         $reloaded->call('undo');
@@ -863,7 +863,7 @@ describe('surviving a reload', function (): void {
     });
 
     it('discards the draft back to the saved page', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])->call('addBlock', 'cta');
 
@@ -888,11 +888,11 @@ describe('surviving a reload', function (): void {
         // a chat-staged draft survives, because that one is an unanswered
         // question (see the test below).
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('addBlock', 'cta')
-            ->call('stageScheme', 'calm-coastal');
+            ->call('stageScheme', 'cream-sage');
 
         expect(Livewire::test(PageEditor::class, ['record' => $page->id])->get('designDraft'))->toBeNull();
     });
@@ -906,19 +906,19 @@ describe('surviving a reload', function (): void {
 describe('a chat-staged style across a reload', function (): void {
     it('brings a chat-staged style back after a reload, with its gate', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // Design ONLY, on an otherwise clean page: such a turn changes no blocks, so
         // `isDirty` stays false and nothing else in hasUnsavedWork() would have said
         // there was anything worth keeping.
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM]);
 
         $reloaded = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        expect($reloaded->get('designDraft')['scheme'])->toBe('warm-craft')
+        expect($reloaded->get('designDraft')['scheme'])->toBe('blush-plum')
             // Back on the canvas...
-            ->and(cachedPreview($reloaded)['design_tokens']['scheme'])->toBe('warm-craft')
+            ->and(cachedPreview($reloaded)['design_tokens']['scheme'])->toBe('blush-plum')
             // ...with the way to accept or reject it back too.
             ->and($reloaded->get('chatDesignAwaitingApply'))->toBeTrue()
             // And still nowhere near the businesses row.
@@ -927,10 +927,10 @@ describe('a chat-staged style across a reload', function (): void {
 
     it('discards a restored style along with the rest of the draft', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM]);
 
         $reloaded = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $reloaded->call('discardDraft');
@@ -950,7 +950,7 @@ describe('a chat-staged style across a reload', function (): void {
 describe('version history', function (): void {
     it('records a version on save, including the state it replaced', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Original']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Original']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -970,7 +970,7 @@ describe('version history', function (): void {
 
     it('does not record a version when a save changed no blocks', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // A chrome-only edit still saves, but the page's blocks are untouched.
         Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -991,7 +991,7 @@ describe('version history', function (): void {
         // the canvas, and still needs an explicit Save. Picking the wrong version is
         // therefore one Undo away.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Original']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Original']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1023,7 +1023,7 @@ describe('version history', function (): void {
     });
 
     it('says so when the chosen version has been pruned away', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $component->call('addBlock', 'cta')->call('save');
@@ -1038,8 +1038,8 @@ describe('version history', function (): void {
     });
 
     it("refuses to restore another page's version", function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
-        $other = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Other page']]], 'about');
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
+        $other = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Other page']]], 'about');
 
         Livewire::test(PageEditor::class, ['record' => $other->id])->call('addBlock', 'heading')->call('save');
 
@@ -1054,7 +1054,7 @@ describe('version history', function (): void {
 
     it('publishes and unpublishes from inside the editor, saving the draft first', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
         $page->update(['status' => PageStatus::Draft]);
 
@@ -1078,7 +1078,7 @@ describe('version history', function (): void {
 
     it('does not publish while the draft is invalid', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
         $page->update(['status' => PageStatus::Draft]);
 
@@ -1123,7 +1123,7 @@ describe('the block library', function (): void {
             ->and($groups['introduce']['label'])->toBe('Tell your story')
             // Each card carries the purpose line, not just a name — it is what
             // separates the look-alike repeater blocks for a human browser too.
-            ->and($groups['showcase']['types']['features']['description'])->not->toBeEmpty();
+            ->and($groups['showcase']['types']['offerings']['description'])->not->toBeEmpty();
 
         // Nothing falls between the groups: every addable type is exactly once in
         // exactly one group. (BlockRegistryTest pins that every type HAS an intent;
@@ -1161,7 +1161,7 @@ describe('the block library', function (): void {
 
         // Top-of-page order, not registry order — a hero shortcut listed after a
         // call-to-action would read as the wrong place to start.
-        expect(array_keys($quickStart))->toBe(['hero', 'features', 'cta'])
+        expect(array_keys($quickStart))->toBe(['hero', 'offerings', 'cta'])
             // Derived from the registry, so it can never offer a type addBlock rejects.
             ->and(array_keys($quickStart))
             ->each->toBeIn(array_keys(resolve(BlockVocabulary::class)->pageTypes()));
@@ -1169,7 +1169,7 @@ describe('the block library', function (): void {
 
     it('hints that bound blocks read from the business profile', function (): void {
         $page = editorPage([
-            ['type' => 'header', 'data' => ['variant' => 'simple']],
+            ['type' => 'header', 'data' => ['variant' => 'studio']],
         ]);
 
         // The hint lives in the settings drawer, beside the fields it
@@ -1261,7 +1261,7 @@ describe('site chrome in the inspector', function (): void {
     it('edits the site header from the canvas and persists it only when changed', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1274,7 +1274,7 @@ describe('site chrome in the inspector', function (): void {
         $component->call('selectBlock', 'chrome:header');
 
         expect($component->get('selectedBlockKey'))->toBe('chrome:header')
-            ->and($component->get('data')['block']['variant'])->toBe('simple');
+            ->and($component->get('data')['block']['variant'])->toBe('studio');
 
         $component->set('data.block.cta_label', 'Call now');
 
@@ -1309,8 +1309,8 @@ describe('site chrome in the inspector', function (): void {
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('selectBlock', 'chrome:footer');
 
-        expect($component->get('chrome')['footer'])->toBe(['type' => 'footer', 'data' => ['variant' => 'columns']])
-            ->and($component->get('data')['block']['variant'])->toBe('columns');
+        expect($component->get('chrome')['footer'])->toBe(['type' => 'footer', 'data' => ['variant' => 'card']])
+            ->and($component->get('data')['block']['variant'])->toBe('card');
 
         // Inspecting without editing never flags the chrome dirty.
         $component->call('selectBlock', 'chrome:header');
@@ -1319,7 +1319,7 @@ describe('site chrome in the inspector', function (): void {
 
     it('ignores structural verbs on the chrome pseudo blocks', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1344,15 +1344,15 @@ describe('the site styles rail', function (): void {
         // up as one; which scheme is on is activeScheme()'s answer.
         expect($component->instance()->styleSelection())->toBe([])
             // No saved slug lands on the theme's default scheme.
-            ->and($component->instance()->activeScheme())->toBe(DefaultTheme::WARM_CRAFT)
+            ->and($component->instance()->activeScheme())->toBe(NailLuxe::BLUSH_PLUM)
             ->and($component->instance()->hasStagedStyles())->toBeFalse();
 
-        $component->call('stageScheme', 'calm-coastal');
+        $component->call('stageScheme', 'cream-sage');
 
         // The staged selection is the slug alone; the specimen backdrop and the
         // canvas get the scheme's tokens by resolving it through the theme.
-        expect($component->instance()->styleSelection())->toBe(['scheme' => 'calm-coastal'])
-            ->and($component->instance()->styleTokens()->palette)->toBe(ColorPalette::Ocean)
+        expect($component->instance()->styleSelection())->toBe(['scheme' => 'cream-sage'])
+            ->and($component->instance()->styleTokens()->palette)->toBe(ColorPalette::Sage)
             ->and($component->instance()->hasStagedStyles())->toBeTrue();
     });
 
@@ -1361,15 +1361,15 @@ describe('the site styles rail', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('stageScheme', 'bold-editorial');
+            ->call('stageScheme', 'ivory-noir');
 
-        expect($component->get('designDraft'))->toBe(['scheme' => 'bold-editorial'])
-            ->and(cachedPreview($component)['design_tokens'])->toBe(['scheme' => 'bold-editorial'])
-            ->and(Business::query()->sole()->scheme)->not->toBe(DefaultTheme::BOLD_EDITORIAL);
+        expect($component->get('designDraft'))->toBe(['scheme' => 'ivory-noir'])
+            ->and(cachedPreview($component)['design_tokens'])->toBe(['scheme' => 'ivory-noir'])
+            ->and(Business::query()->sole()->scheme)->not->toBe(NailLuxe::IVORY_NOIR);
 
         $component->call('applySiteStyles')->assertNotified();
 
-        expect(Business::query()->sole()->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL)
+        expect(Business::query()->sole()->scheme)->toBe(NailLuxe::IVORY_NOIR)
             // Applied means no longer staged: the footer bar goes away with it.
             ->and($component->get('designDraft'))->toBeNull();
     });
@@ -1421,9 +1421,9 @@ describe('the site styles rail', function (): void {
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('stageBrandColor', 'brand_primary', '#ff6b35')
-            ->call('stageScheme', DefaultTheme::WARM_CRAFT);
+            ->call('stageScheme', NailLuxe::BLUSH_PLUM);
 
-        expect($component->get('designDraft'))->toBe(['scheme' => DefaultTheme::WARM_CRAFT, 'brand_primary' => '#ff6b35']);
+        expect($component->get('designDraft'))->toBe(['scheme' => NailLuxe::BLUSH_PLUM, 'brand_primary' => '#ff6b35']);
     });
 
     it('ignores a brand colour key the browser invented', function (): void {
@@ -1441,7 +1441,7 @@ describe('the site styles rail', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('stageScheme', 'calm-coastal')
+            ->call('stageScheme', 'cream-sage')
             ->call('resetSiteStyles');
 
         expect($component->get('designDraft'))->toBeNull()
@@ -1466,11 +1466,11 @@ describe('the site styles rail', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('stageScheme', 'calm-coastal')
+            ->call('stageScheme', 'cream-sage')
             ->mountAction('pageSettings')
             ->unmountAction();
 
-        expect($component->get('designDraft')['scheme'])->toBe('calm-coastal');
+        expect($component->get('designDraft')['scheme'])->toBe('cream-sage');
     });
 
     it('stays open across selection changes, closing only on demand', function (): void {
@@ -1479,7 +1479,7 @@ describe('the site styles rail', function (): void {
         // the X (closeSiteStyles) takes it down.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -1509,36 +1509,36 @@ describe('the site styles rail', function (): void {
         // One level: no group card to open, no way back. Every scheme is
         // drawn with its OWN tokens — the palettes that only Bold Editorial and
         // Calm Coastal have prove the tile is not the current look repeated.
-        foreach (Theme::Default->definition()->schemes as $slug => $scheme) {
+        foreach (Theme::NailLuxe->definition()->schemes as $slug => $scheme) {
             $component->assertSee($scheme->label)
                 ->assertSeeHtml("stageScheme('{$slug}')");
         }
 
-        $component->assertSeeHtml(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->tokens->palette->colors()['--color-primary'])
-            ->assertSeeHtml(defaultScheme(DefaultTheme::CALM_COASTAL)->tokens->palette->colors()['--color-primary'])
+        $component->assertSeeHtml(themeScheme(NailLuxe::IVORY_NOIR)->tokens->palette->colors()['--color-primary'])
+            ->assertSeeHtml(themeScheme(NailLuxe::CREAM_SAGE)->tokens->palette->colors()['--color-primary'])
             ->assertDontSee('All styles');
     });
 
     it('marks the scheme in force as active, staged over saved', function (): void {
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
-            'scheme' => DefaultTheme::WARM_CRAFT,
+            'scheme' => NailLuxe::BLUSH_PLUM,
         ]);
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('showSiteStyles');
 
-        expect($component->html())->toMatch('/wire:key="scheme-warm-craft"\s+data-active/');
+        expect($component->html())->toMatch('/wire:key="scheme-blush-plum"\s+data-active/');
 
-        $component->call('stageScheme', 'calm-coastal');
+        $component->call('stageScheme', 'cream-sage');
 
-        expect($component->html())->toMatch('/wire:key="scheme-calm-coastal"\s+data-active/')
-            ->not->toMatch('/wire:key="scheme-warm-craft"\s+data-active/');
+        expect($component->html())->toMatch('/wire:key="scheme-cream-sage"\s+data-active/')
+            ->not->toMatch('/wire:key="scheme-blush-plum"\s+data-active/');
     });
 
     it('offers the brand hexes only while the look in force is built on the brand palette', function (): void {
-        // The default theme has no brand-palette scheme, so the test theme adds
+        // Nail-luxe has no brand-palette scheme, so the test theme adds
         // one — and staging another scheme moves off it.
         app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
         $this->createTenantBusiness($this->tenant, [
@@ -1551,7 +1551,7 @@ describe('the site styles rail', function (): void {
             ->call('showSiteStyles')
             ->assertSee('Your brand colours');
 
-        $component->call('stageScheme', DefaultTheme::WARM_CRAFT)
+        $component->call('stageScheme', NailLuxe::BLUSH_PLUM)
             ->assertDontSee('Your brand colours');
     });
 
@@ -1612,7 +1612,7 @@ describe('following chrome nav links', function (): void {
 describe('deselecting, and inserting at a position', function (): void {
     it('deselects on demand, keeping the selection when the draft is invalid', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1637,7 +1637,7 @@ describe('deselecting, and inserting at a position', function (): void {
 
     it('deselecting commits pending edits and reloads the canvas once', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -1651,7 +1651,7 @@ describe('deselecting, and inserting at a position', function (): void {
 
     it('inserts a library block at an explicit position', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -1673,7 +1673,7 @@ describe('deselecting, and inserting at a position', function (): void {
 describe('the block settings drawer', function (): void {
     it('shows the selected block in the drawer, refilling as the selection moves', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'About us', 'level' => 'h2']],
         ]);
 
@@ -1694,7 +1694,7 @@ describe('the block settings drawer', function (): void {
         // A blank-canvas click (or Escape) deselects; a drawer left up would
         // be editing nothing.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -1723,7 +1723,7 @@ describe('the block settings drawer', function (): void {
         // owning it, so the per-keystroke preview path must keep working
         // with the action mounted.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -1774,7 +1774,7 @@ describe('the block settings drawer', function (): void {
     it('round-trips a media reference: picker array while editing, plain id once saved', function (): void {
         $media = Media::factory()->create(['tenant_id' => tenant('id')]);
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome', 'image_id' => $media->id]],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome', 'image_id' => $media->id]],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1799,7 +1799,7 @@ describe('the block settings drawer', function (): void {
         // block WITHOUT the image, which read as "the canvas didn't refresh".
         $media = Media::factory()->create(['tenant_id' => tenant('id'), 'path' => 'media/storefront.jpg']);
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1853,7 +1853,7 @@ describe('the block settings drawer', function (): void {
 describe('the AI chat: landing a turn', function (): void {
     it('applies an assistant edit to the draft, undoably, without saving it', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1886,7 +1886,7 @@ describe('the AI chat: landing a turn', function (): void {
 
     it('keeps an edit made while a turn was in flight recoverable by undo', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
             ['type' => 'heading', 'data' => ['content' => 'Section', 'level' => 'h2']],
         ]);
 
@@ -1924,7 +1924,7 @@ describe('the AI chat: landing a turn', function (): void {
         // by changed_blocks alone it kept nagging after the operator had saved, and on
         // every later visit to the page.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -1956,7 +1956,7 @@ describe('the AI chat: landing a turn', function (): void {
     it('does not ask for a review when the assistant only explained something', function (): void {
         PageEditorAgent::fake(['The hero block is the banner at the top.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', 'What does the hero do?')
@@ -1974,7 +1974,7 @@ describe('the AI chat: landing a turn', function (): void {
         // token exists. Losing the token stranded the result, and the operator came
         // back to the old canvas beside a reply describing edits it had made.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -2002,7 +2002,7 @@ describe('the AI chat: landing a turn', function (): void {
     it('forgets the turn pointer once the turn is over', function (): void {
         PageEditorAgent::fake(['The hero block is the banner at the top.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', 'What does the hero do?')
@@ -2016,7 +2016,7 @@ describe('the AI chat: landing a turn', function (): void {
     });
 
     it('stops waiting for a resumed turn whose result did not survive', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         PageEditorAgent::fake(['Done.']);
 
@@ -2052,7 +2052,7 @@ describe('retrying a failed turn', function (): void {
         Log::spy();
 
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         PageEditorAgent::fake(fn (): never => throw new RuntimeException('provider exploded'));
@@ -2089,7 +2089,7 @@ describe('retrying a failed turn', function (): void {
     it('refuses to stack a retry onto a running turn', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline');
@@ -2104,7 +2104,7 @@ describe('retrying a failed turn', function (): void {
     it('retries nothing on a page that was never asked anything', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])->call('retryChatTurn');
 
@@ -2124,7 +2124,7 @@ describe("the AI chat: the tenant's turn quota", function (): void {
 
         PageEditorAgent::fake(['Done.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // The first turn spends the whole quota. Sync queue: polling settles it.
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
@@ -2155,7 +2155,7 @@ describe("the AI chat: the tenant's turn quota", function (): void {
 
         PageEditorAgent::fake(['Done.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline')
@@ -2183,7 +2183,7 @@ describe("the AI chat: the tenant's turn quota", function (): void {
 
         PageEditorAgent::fake(['Done.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline')
@@ -2210,7 +2210,7 @@ describe('keyboard reordering', function (): void {
         // canvas forwards Cmd+arrow as this verb) — the outline panel that
         // used to expose it as buttons is gone, the verb is not.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'Section', 'level' => 'h2']],
         ]);
 
@@ -2236,7 +2236,7 @@ describe('keyboard reordering', function (): void {
  */
 describe('naming and publishing a version', function (): void {
     it('names and un-names a version through the history modal', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $component->call('save');
@@ -2266,7 +2266,7 @@ describe('naming and publishing a version', function (): void {
     });
 
     it('publishes a past version without touching the canvas draft', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Version one']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Version one']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -2296,7 +2296,7 @@ describe('naming and publishing a version', function (): void {
     });
 
     it('warns when publishing a version that was pruned meanwhile', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('publishRevision', 999999)
@@ -2314,7 +2314,7 @@ describe('actions the canvas mounts', function (): void {
         // Filament action instead of a native confirm() — the key rides in the
         // action arguments, per mount.
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
             ['type' => 'heading', 'data' => ['content' => 'Section', 'level' => 'h2']],
         ]);
 
@@ -2333,7 +2333,7 @@ describe('actions the canvas mounts', function (): void {
     });
 
     it('mints a signed stakeholder preview link and hands it to the clipboard', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->callAction('sharePreview')
@@ -2358,7 +2358,7 @@ describe('actions the canvas mounts', function (): void {
 describe('reverting one assistant turn', function (): void {
     it('reverts one assistant edit from the transcript, undoably, even after later edits', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -2381,7 +2381,7 @@ describe('reverting one assistant turn', function (): void {
         $reply = PageChatMessage::query()->where('role', ChatRole::Assistant)->sole();
 
         expect($reply->blocks_before)->toBe([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component->call('revertChatTurn', $reply->id)->assertNotified('Edit reverted');
@@ -2400,7 +2400,7 @@ describe('reverting one assistant turn', function (): void {
     it('pins no revert point on an answer that changed nothing', function (): void {
         PageEditorAgent::fake(['The hero block is the banner at the top.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'What does the hero do?')
@@ -2413,7 +2413,7 @@ describe('reverting one assistant turn', function (): void {
     it('refuses to revert over an invalid open draft, keeping the errors visible', function (): void {
         // Same contract as every structural verb: the revert must not silently
         // discard (or sneak past) an inspector draft that cannot commit.
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $message = PageChatMessage::factory()->assistant()->create([
             'tenant_id' => tenant('id'),
@@ -2430,7 +2430,7 @@ describe('reverting one assistant turn', function (): void {
     });
 
     it('reverts nothing for a foreign or unrevertible message, or while a turn runs', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // A revertible message on a DIFFERENT page of the same tenant — a stale
         // DOM or crafted call must not restore another page's blocks here.
@@ -2477,7 +2477,7 @@ describe('repainting a canvas the turn painted', function (): void {
         Log::spy();
 
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -2502,7 +2502,7 @@ describe('repainting a canvas the turn painted', function (): void {
     it('repaints the canvas when a painted turn is stopped', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Rewrite everything');
@@ -2518,7 +2518,7 @@ describe('repainting a canvas the turn painted', function (): void {
     it('leaves the canvas alone when a stopped turn never painted it', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Rewrite everything');
@@ -2537,7 +2537,7 @@ describe('the selection that rides with a turn', function (): void {
         Queue::fake();
 
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         // Mounting selects the first block, so the chip is already up.
@@ -2562,11 +2562,11 @@ describe('the selection that rides with a turn', function (): void {
         Queue::fake();
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        $component->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT], [
+        $component->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM], [
             'header' => ['type' => 'header', 'data' => ['nav_links' => [['label' => 'Services', 'url' => '/services']]]],
         ]);
 
@@ -2575,7 +2575,7 @@ describe('the selection that rides with a turn', function (): void {
         // The draft travels normalised — the slug, not the scheme's axes.
         Queue::assertPushed(
             ChatEditPageJob::class,
-            fn (ChatEditPageJob $job): bool => $job->designDraft === ['scheme' => DefaultTheme::WARM_CRAFT]
+            fn (ChatEditPageJob $job): bool => $job->designDraft === ['scheme' => NailLuxe::BLUSH_PLUM]
                 && ($job->chromeDraft['header']['data']['nav_links'] ?? null) === [['label' => 'Services', 'url' => '/services']],
         );
     });
@@ -2586,11 +2586,11 @@ describe('the selection that rides with a turn', function (): void {
         Queue::fake();
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        $component->call('stageScheme', DefaultTheme::WARM_CRAFT);
+        $component->call('stageScheme', NailLuxe::BLUSH_PLUM);
 
         $component->call('sendChatMessage', 'shorten the headline');
 
@@ -2603,7 +2603,7 @@ describe('the selection that rides with a turn', function (): void {
     it('sends no selection when nothing is selected', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('deselectBlock');
@@ -2626,7 +2626,7 @@ describe('the selection that rides with a turn', function (): void {
 describe('cycling a block through its layouts', function (): void {
     it('cycles the selected block through its layouts, wrapping, one undo per step', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
         ]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
@@ -2637,18 +2637,18 @@ describe('cycling a block through its layouts', function (): void {
 
         $component->call('cycleBlockVariant', $key);
 
-        expect($component->get('blocks')[0]['data']['variant'])->toBe('left-text-right-image')
+        expect($component->get('blocks')[0]['data']['variant'])->toBe('editorial')
             ->and($component->get('isDirty'))->toBeTrue();
 
         // …wraps past the last declared variant…
         $component->call('cycleBlockVariant', $key)->call('cycleBlockVariant', $key)->call('cycleBlockVariant', $key);
 
-        expect($component->get('blocks')[0]['data']['variant'])->toBe('centered-minimal');
+        expect($component->get('blocks')[0]['data']['variant'])->toBe('arch');
 
         // …and each step is its own Undo.
         $component->call('undo');
 
-        expect($component->get('blocks')[0]['data']['variant'])->toBe('full-viewport-quiet');
+        expect($component->get('blocks')[0]['data']['variant'])->toBe('editorial');
     });
 
     it('repairs an unrecognised stored variant by cycling to the first declared one', function (): void {
@@ -2665,7 +2665,7 @@ describe('cycling a block through its layouts', function (): void {
 
         $component->call('cycleBlockVariant', $component->get('blocks')[1]['key']);
 
-        expect($component->get('blocks')[1]['data']['variant'])->toBe('centered-minimal');
+        expect($component->get('blocks')[1]['data']['variant'])->toBe('arch');
     });
 
     it('refuses to cycle a block with nothing to cycle, and offers no chip for it', function (): void {
@@ -2701,7 +2701,7 @@ describe('the composer mode, and the transcript', function (): void {
         // rather than throw out of a Livewire call.
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatMode', $set)
@@ -2720,7 +2720,7 @@ describe('the composer mode, and the transcript', function (): void {
     it('sends no selection for a chrome pseudo-block', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // The prompt already carries the whole chrome section, and a chrome key
         // matches nothing in the draft the model addresses.
@@ -2737,7 +2737,7 @@ describe('the composer mode, and the transcript', function (): void {
     it('shows both sides of the turn in the panel and marks the one that edited', function (): void {
         PageEditorAgent::fake(['The hero block is the banner at the top.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', 'What does the hero do?')
@@ -2766,7 +2766,7 @@ describe('the composer mode, and the transcript', function (): void {
         // deep indentation between the opening <div> and the content were
         // preserved too, opening every message with a blank line and pushing
         // the first words halfway across the bubble.
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Rewrite this section in a friendlier tone.')
@@ -2783,7 +2783,7 @@ describe('the composer mode, and the transcript', function (): void {
 describe('pointing at what the answer changed', function (): void {
     it('names the blocks the answer changed so the canvas can point at them', function (): void {
         $page = editorPage([
-            ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+            ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
             ['type' => 'heading', 'data' => ['content' => 'Untouched', 'level' => 'h2']],
         ]);
 
@@ -2805,7 +2805,7 @@ describe('pointing at what the answer changed', function (): void {
     it('has nothing to highlight for an answer that changed no blocks', function (): void {
         PageEditorAgent::fake(['The hero block is the banner at the top.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'What does the hero do?')
@@ -2816,7 +2816,7 @@ describe('pointing at what the answer changed', function (): void {
     it('resumes the page conversation on the next visit', function (): void {
         PageEditorAgent::fake(['Done.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', 'Shorten it')
@@ -2830,7 +2830,7 @@ describe('pointing at what the answer changed', function (): void {
     it('ignores an empty message without prompting the model', function (string $input): void {
         PageEditorAgent::fake()->preventStrayPrompts();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatInput', $input)
@@ -2853,7 +2853,7 @@ describe('pointing at what the answer changed', function (): void {
  */
 describe('committing before the assistant reads the page', function (): void {
     it('commits the open field edits before the assistant reads the page', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -2874,7 +2874,7 @@ describe('committing before the assistant reads the page', function (): void {
     it('aborts the turn when the open block has validation errors', function (): void {
         PageEditorAgent::fake()->preventStrayPrompts();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         // Sent the way the composer sends it: the message travels as an argument
         // because the box is emptied client-side the instant you hit send.
@@ -2896,7 +2896,7 @@ describe('committing before the assistant reads the page', function (): void {
         // by then — it arrives as an argument instead.
         PageEditorAgent::fake(['Shortened it.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline')
@@ -2924,7 +2924,7 @@ describe('the asynchronous contract of a turn', function (): void {
     it('opens the turn before dispatching, so the stream can connect at once', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline');
@@ -2957,7 +2957,7 @@ describe('the asynchronous contract of a turn', function (): void {
     it('records the question as it dispatches, so the panel renders it once', function (): void {
         Queue::fake();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline');
@@ -2968,7 +2968,7 @@ describe('the asynchronous contract of a turn', function (): void {
     });
 
     it('keeps waiting while the turn is still running', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline');
@@ -2987,7 +2987,7 @@ describe('the asynchronous contract of a turn', function (): void {
     it('refuses a second turn while one is already running', function (): void {
         PageEditorAgent::fake(['First.'])->preventStrayPrompts();
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'First question');
@@ -3007,7 +3007,7 @@ describe('the asynchronous contract of a turn', function (): void {
             'Added a call to action.',
         ]);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Add a CTA')
@@ -3024,7 +3024,7 @@ describe('the asynchronous contract of a turn', function (): void {
     });
 
     it('gives up on a turn whose worker never reported back', function (): void {
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('sendChatMessage', 'Shorten the headline');
@@ -3057,12 +3057,12 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM]);
 
-        expect($component->get('designDraft')['scheme'])->toBe('warm-craft')
+        expect($component->get('designDraft')['scheme'])->toBe('blush-plum')
             ->and($component->get('chatDesignAwaitingApply'))->toBeTrue()
             // Previewed on the canvas...
-            ->and(cachedPreview($component)['design_tokens']['scheme'])->toBe('warm-craft')
+            ->and(cachedPreview($component)['design_tokens']['scheme'])->toBe('blush-plum')
             // ...and nowhere else. Save must not be a route to the businesses row.
             ->and(Business::query()->sole()->scheme)->toBeNull();
     });
@@ -3072,12 +3072,12 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM])
             ->call('applyChatDesign');
 
         // Through SaveDesignSelection, so an AI-chosen preset is stored AS a preset
         // and stays re-selectable rather than landing as an equivalent custom set.
-        expect(Business::query()->sole()->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+        expect(Business::query()->sole()->scheme)->toBe(NailLuxe::BLUSH_PLUM)
             ->and($component->get('chatDesignAwaitingApply'))->toBeFalse()
             ->and($component->get('designDraft'))->toBeNull();
     });
@@ -3089,7 +3089,7 @@ describe('design authority from the chat', function (): void {
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('applyTurn', [
                 ['key' => 'k1', 'type' => 'heading', 'data' => ['content' => 'Kept', 'level' => 'h2']],
-            ], ['scheme' => DefaultTheme::WARM_CRAFT])
+            ], ['scheme' => NailLuxe::BLUSH_PLUM])
             ->call('discardChatDesign');
 
         expect($component->get('designDraft'))->toBeNull()
@@ -3108,7 +3108,7 @@ describe('design authority from the chat', function (): void {
             'brand_primary' => null,
             'scheme' => 'house-colours',
         ]);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -3133,13 +3133,13 @@ describe('design authority from the chat', function (): void {
 
     it('takes a single undo entry for a turn that changed blocks and style together', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Before']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Before']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
         $component->call('applyTurn', [
-            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'full-bleed-overlay', 'heading' => 'After']],
-        ], ['scheme' => DefaultTheme::WARM_CRAFT]);
+            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'editorial', 'heading' => 'After']],
+        ], ['scheme' => NailLuxe::BLUSH_PLUM]);
 
         expect($component->get('undoDepth'))->toBe(1);
     });
@@ -3151,13 +3151,13 @@ describe('design authority from the chat', function (): void {
 
     it('reverts the blocks and the staged style together on undo', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Before']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Before']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
         $component->call('applyTurn', [
-            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'After']],
-        ], ['scheme' => DefaultTheme::WARM_CRAFT]);
+            ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'After']],
+        ], ['scheme' => NailLuxe::BLUSH_PLUM]);
 
         $component->call('undo');
 
@@ -3183,11 +3183,11 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM])
             ->mountAction('pageSettings')
             ->unmountAction();
 
-        expect($component->get('designDraft')['scheme'])->toBe('warm-craft')
+        expect($component->get('designDraft')['scheme'])->toBe('blush-plum')
             ->and($component->get('chatDesignAwaitingApply'))->toBeTrue();
     });
 
@@ -3204,7 +3204,7 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
+            ->call('applyTurn', null, ['scheme' => NailLuxe::BLUSH_PLUM])
             ->call('applyChatDesign')
             ->assertOk();
     });
@@ -3218,7 +3218,7 @@ describe('design authority from the chat', function (): void {
 describe('the assistant reaching site chrome', function (): void {
     it('lands an assistant chrome edit on the draft, unsaved', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -3265,7 +3265,7 @@ describe('the assistant reaching site chrome', function (): void {
         // Identical means untouched: a re-staged copy of the saved menu must
         // not enable Save or raise a review badge over a change nobody made.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $entry = ['footer' => ['type' => 'footer', 'data' => ['variant' => 'minimal', 'note' => 'Same.']]];
@@ -3283,7 +3283,7 @@ describe('the assistant reaching site chrome', function (): void {
 
     it('takes an assistant chrome edit back with one undo, and forward with redo', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -3307,7 +3307,7 @@ describe('the assistant reaching site chrome', function (): void {
         // on the next verb, they ride INSIDE that verb's snapshot and step back
         // with it.
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -3335,7 +3335,7 @@ describe('the assistant reaching site chrome', function (): void {
 
     it('merges a staged slot without disturbing one the operator is editing', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -3371,7 +3371,7 @@ describe('composer attachments', function (): void {
         Storage::fake('public');
         PageEditorAgent::fake(['Placed the photo.']);
 
-        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
+        $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']]]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->set('chatUploads', [UploadedFile::fake()->image('kitchen.jpg', 1600, 900)])
@@ -3572,7 +3572,7 @@ describe('the canvas toolbar', function (): void {
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('showSiteStyles')
-            ->call('stageScheme', 'calm-coastal')
+            ->call('stageScheme', 'cream-sage')
             ->call('closeSiteStyles')
             ->assertSeeHtml('pe-rail-dot');
     });
