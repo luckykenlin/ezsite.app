@@ -15,14 +15,3 @@ it('widens monotonically from narrow to wide', function (): void {
         ->and(SectionWidth::Normal->classes())->toBe('max-w-5xl')
         ->and(SectionWidth::Wide->classes())->toBe('max-w-7xl');
 });
-
-it('offers the labelled options in scale order', function (): void {
-    // The whole map as a literal. `array_keys(options())->toBe(values())` was a
-    // tautology — options() is built by iterating cases() in that very order.
-    expect(SectionWidth::options())->toBe([
-        'narrow' => 'Narrow',
-        'normal' => 'Normal',
-        'wide' => 'Wide',
-        'full' => 'Edge to edge',
-    ]);
-});

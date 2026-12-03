@@ -35,7 +35,10 @@ final readonly class Scheme
      *                                                       block the theme
      *                                                       offers
      * @param  array<string, array<string, string>>  $blockAppearanceDefaults  `type => [axis => value]`,
-     *                                                                         deliberately partial
+     *                                                                         deliberately partial; tone and
+     *                                                                         spacing are stamped onto blocks,
+     *                                                                         structural axes are read at render
+     *                                                                         ({@see ActiveScheme})
      * @param  list<string>  $synonyms  the adjectives an operator reaches for
      *                                  ("premium", "warm") — disjoint across a
      *                                  theme's schemes

@@ -147,7 +147,7 @@ it("hands the page verb the site's saved scheme, resolved through the current th
     $blocks = $this->runInTenant($tenant, fn (): array => Page::query()->where('slug', 'work')->sole()->blocks);
 
     expect($blocks[0]['data']['appearance'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockAppearanceDefaults['gallery']);
+        ->toBe(['tone' => 'inverted', 'spacing' => 'tight']);
 });
 
 it('remembers this page conversation oldest first, and ignores other pages', function (): void {

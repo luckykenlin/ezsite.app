@@ -130,9 +130,21 @@ final readonly class ThemeDefinition
      */
     public function tokensFor(array $selection, DesignTokens $saved): DesignTokens
     {
-        $slug = $selection['scheme'] ?? null;
+        return $this->selectedScheme($selection)->tokens ?? $saved;
+    }
 
-        return (is_string($slug) ? $this->scheme($slug)?->tokens : null) ?? $saved;
+    /**
+     * The scheme a page renders its STRUCTURE from: the staged selection's, or
+     * the saved look's own. The same slug resolution as {@see tokensFor()}, so a
+     * section's layout and its colours can never come from two different
+     * schemes while a draft is being previewed.
+     *
+     * @param  array<array-key, mixed>  $selection
+     */
+    public function schemeFor(array $selection, DesignTokens $saved): ?Scheme
+    {
+        return $this->selectedScheme($selection)
+            ?? ($saved->scheme === null ? null : $this->scheme($saved->scheme));
     }
 
     /**
@@ -142,5 +154,15 @@ final readonly class ThemeDefinition
     public function defaultScheme(): Scheme
     {
         return array_first($this->schemes);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $selection
+     */
+    private function selectedScheme(array $selection): ?Scheme
+    {
+        $slug = $selection['scheme'] ?? null;
+
+        return is_string($slug) ? $this->scheme($slug) : null;
     }
 }

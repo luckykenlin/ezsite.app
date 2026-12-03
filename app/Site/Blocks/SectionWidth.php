@@ -36,30 +36,6 @@ enum SectionWidth: string
     case Full = 'full';
 
     /**
-     * `value => label` for a Filament Select.
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
-    {
-        $options = [];
-
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->label();
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
-
-    /**
      * The max-width class for the section's inner container. Composed by
      * {@see SectionLayout::container()} with the shared `mx-auto`, and with
      * `px-6` only when {@see padded()} says so.
@@ -82,28 +58,5 @@ enum SectionWidth: string
     public function padded(): bool
     {
         return $this !== self::Full;
-    }
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Narrow => 'Narrow',
-            self::Normal => 'Normal',
-            self::Wide => 'Wide',
-            self::Full => 'Edge to edge',
-        };
-    }
-
-    /**
-     * When to reach for this width, addressed to the AI.
-     */
-    public function description(): string
-    {
-        return match ($this) {
-            self::Narrow => 'a reading column — right for prose, FAQs, and anything meant to be read line by line',
-            self::Normal => 'a comfortable middle width for most sections',
-            self::Wide => 'the full content width — right for card grids and galleries that need the room',
-            self::Full => 'runs to both edges of the screen with no margin — for photography, and at most once or twice on a page',
-        };
     }
 }

@@ -92,7 +92,7 @@ it("lays the new page out in the site's own style when it is on a scheme", funct
 
     expect($blocks[0]['data']['variant'])->toBe('full-bleed-overlay')
         ->and($blocks[1]['data']['appearance'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockAppearanceDefaults['gallery']);
+        ->toBe(['tone' => 'inverted', 'spacing' => 'tight']);
 });
 
 it("falls back to each block's own default layout when the site has no preset", function (): void {

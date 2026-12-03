@@ -25,30 +25,6 @@ enum SectionColumns: string
     case Four = 'four';
 
     /**
-     * `value => label` for a Filament Select.
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
-    {
-        $options = [];
-
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->label();
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
-
-    /**
      * The case for a column count, clamped into the scale — what lets a view
      * cap its grid at the number of items it actually has
      * ({@see SectionLayout::gridFor()}).
@@ -86,29 +62,6 @@ enum SectionColumns: string
             self::Two => 'grid-cols-1 sm:grid-cols-2',
             self::Three => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
             self::Four => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
-        };
-    }
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::One => '1 column',
-            self::Two => '2 columns',
-            self::Three => '3 columns',
-            self::Four => '4 columns',
-        };
-    }
-
-    /**
-     * When to reach for this count, addressed to the AI.
-     */
-    public function description(): string
-    {
-        return match ($this) {
-            self::One => 'a single column — items read as a list, one after another',
-            self::Two => 'two columns — roomy items with space for description',
-            self::Three => 'three columns — the default card-grid rhythm',
-            self::Four => 'four columns — dense, for compact items',
         };
     }
 }

@@ -8,6 +8,7 @@ use App\Site\Blocks\BlockVocabulary;
 use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Scheme;
 use App\Themes\Theme;
+use Illuminate\Support\Arr;
 
 function stampSchemeDefaults(): StampSchemeDefaults
 {
@@ -77,7 +78,8 @@ it('restamps a whole list, leaving content and unknown types alone', function ()
 
 it('gives every declared type the appearance the scheme was designed with', function (Scheme $scheme): void {
     foreach ($scheme->blockAppearanceDefaults as $type => $expected) {
-        expect(stampSchemeDefaults()->appearanceFor($type, $scheme))->toBe($expected);
+        // Only tone and spacing are stamped; structural entries are read at render.
+        expect(stampSchemeDefaults()->appearanceFor($type, $scheme))->toBe(Arr::only($expected, ['tone', 'spacing']) ?: null);
     }
 })->with(Theme::Default->definition()->schemes);
 
@@ -110,7 +112,7 @@ it('overwrites an appearance the scheme does have an opinion about', function ()
     // Wholesale, not merged: the preset's entry is the complete intent for that
     // section, so a leftover `flush` from the previous look must not survive
     // into a rhythm that was designed with `tight`.
-    expect($stamped['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight', 'width' => 'full']);
+    expect($stamped['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight']);
 });
 
 it('stamps both halves of a scheme over a whole list', function (): void {
@@ -161,9 +163,7 @@ it('fill: alternates a repeating base band instead of stacking it', function ():
     ], defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL));
 
     expect($blocks[0]['data']['appearance'])->toBe(['tone' => 'base'])
-        // The preset's axis opinions ride along with the flipped tone: this is
-        // where professional-minimal keeps its old priced-list offerings look.
-        ->and($blocks[1]['data']['appearance'])->toBe(['tone' => 'muted', 'width' => 'narrow', 'align' => 'start', 'columns' => 'one', 'item_style' => 'plain'])
+        ->and($blocks[1]['data']['appearance'])->toBe(['tone' => 'muted'])
         ->and($blocks[2]['data']['appearance'])->toBe(['tone' => 'base']);
 });
 
@@ -175,8 +175,16 @@ it('fill: demotes a dark band that would sit directly under another dark band', 
         ['type' => 'testimonials', 'data' => []],
     ], defaultScheme(DefaultTheme::BOLD_EDITORIAL));
 
-    expect($blocks[0]['data']['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight', 'width' => 'full'])
+    expect($blocks[0]['data']['appearance'])->toBe(['tone' => 'inverted', 'spacing' => 'tight'])
         ->and($blocks[1]['data']['appearance'])->toBe(['tone' => 'muted']);
+});
+
+it('fill: never carries a structural axis a model put in its appearance', function (): void {
+    $blocks = stampSchemeDefaults()->fill([
+        ['type' => 'features', 'data' => ['appearance' => ['tone' => 'accent', 'columns' => 'two', 'width' => 'narrow']]],
+    ], defaultScheme(DefaultTheme::WARM_CRAFT));
+
+    expect($blocks[0]['data']['appearance'])->toBe(['tone' => 'accent', 'spacing' => 'airy']);
 });
 
 it('fill: a model tone resets the alternation state', function (): void {
@@ -224,20 +232,4 @@ it('fill: skips hero and heading appearance, and leaves unknown types alone', fu
         ->and($blocks[1]['data'])->not->toHaveKey('appearance')
         ->and($blocks[2]['data'])->toBe(['keep' => 'me'])
         ->and($blocks[3]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy']);
-});
-
-it('fill: a valid model axis choice survives the scheme opinion', function (): void {
-    // professional-minimal's offerings entry says columns=one/plain; the model
-    // chose two-column cards, and the model wins on every axis it spoke to.
-    $blocks = stampSchemeDefaults()->fill([
-        ['type' => 'offerings', 'data' => ['appearance' => ['columns' => 'two', 'item_style' => 'card']]],
-    ], defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL));
-
-    $appearance = $blocks[0]['data']['appearance'];
-
-    expect($appearance['columns'])->toBe('two')
-        ->and($appearance['item_style'])->toBe('card')
-        // The axes the model was silent on still take the preset's opinion.
-        ->and($appearance['width'])->toBe('narrow')
-        ->and($appearance['align'])->toBe('start');
 });

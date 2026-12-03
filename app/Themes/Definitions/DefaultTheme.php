@@ -267,13 +267,13 @@ final readonly class DefaultTheme
      * alternation state from.
      *
      * Appearance values may name any layout axis the type declares
-     * ({@see \App\Site\Blocks\LayoutAxis}), not only tone and spacing — the
-     * entries that carry `columns`/`item_style`/`width`/`align`/`image_shape`
-     * opinions are how each scheme keeps the looks the retired variants used to
-     * provide. Write each entry's axes in `LayoutAxis` declaration order:
-     * `SectionLayout::store()` re-emits stored axes in that order, so an entry
-     * written out of order round-trips into a different array than the one
-     * declared here, and `StampSchemeDefaultsTest` compares with `toBe()`.
+     * ({@see \App\Site\Blocks\LayoutAxis}). Tone and spacing are stamped onto
+     * blocks; the structural entries (`columns`/`item_style`/`width`/`align`/
+     * `image_shape`) are the scheme's structure, read at render by
+     * {@see \App\Themes\ActiveScheme} and never stored — they are how each scheme
+     * keeps the looks the retired variants used to provide. Write each entry's
+     * axes in `LayoutAxis` declaration order: `StampSchemeDefaultsTest` compares
+     * the stamped tone and spacing with `toBe()`.
      *
      * `synonyms` are the adjectives an operator actually reaches for when they
      * want this look — the words "make it more premium" has to land on.

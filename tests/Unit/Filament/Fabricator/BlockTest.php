@@ -59,7 +59,7 @@ it('auto-injects a location picker ahead of the content fields on Location-bound
         // Appearance goes after the content, not before it: an operator opens a
         // block to write words, and empty selects should not stand between
         // them and the headline.
-        ->toBe(['heading', 'intro', 'show_hours', 'show_form', 'success_message', 'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align', 'appearance.columns']);
+        ->toBe(['heading', 'intro', 'show_hours', 'show_form', 'success_message', 'appearance.tone', 'appearance.spacing']);
 
     // The auto-injected select is explicitly live WITHOUT a debounce, so
     // switching location refreshes the canvas immediately.
@@ -103,7 +103,7 @@ it("auto-injects a required variant selector ahead of a variant block's content 
         ->and(array_map(fn (Field $field): string => $field->getName(), array_slice($components, 1)))
         ->toBe([
             'eyebrow', 'heading', 'subheading', 'cta_label', 'cta_url', 'image_id', 'image_url',
-            'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align', 'appearance.image_shape',
+            'appearance.tone', 'appearance.spacing',
         ]);
 });
 
@@ -166,10 +166,10 @@ it('composes a no-variant block from its content fields only, without a variant 
     $fieldNames = array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents($schema));
 
     expect($schema->getName())->toBe('heading')
-        ->and($fieldNames)->toBe(['content', 'level', 'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align']);
+        ->and($fieldNames)->toBe(['content', 'level', 'appearance.tone', 'appearance.spacing']);
 });
 
-it('injects one select per contract axis, options straight off the axis enum', function (): void {
+it('injects a background and a vertical-space select only, options straight off the axis enum', function (): void {
     $components = containerizedBlockComponents(Features::getBlockSchema());
 
     $selects = [];
@@ -180,8 +180,9 @@ it('injects one select per contract axis, options straight off the axis enum', f
         }
     }
 
-    // features declares the full roster, in LayoutAxis order.
-    expect(array_keys($selects))->toBe(['tone', 'spacing', 'width', 'align', 'columns', 'item_style', 'image_shape']);
+    // features declares the full roster of axes, but only tone and spacing are
+    // the block's to choose: structure belongs to the theme's layout variant.
+    expect(array_keys($selects))->toBe(['tone', 'spacing']);
 
     foreach ($selects as $select) {
         expect($select->isRequired())->toBeFalse()
@@ -197,10 +198,7 @@ it('injects one select per contract axis, options straight off the axis enum', f
     // One axis pinned to literals. `toBe($axis->enumClass()::options())` is
     // what appearanceFields() itself calls, so it would hold however the
     // options were wired — including wired wrong.
-    expect($selects['width']->getOptions())->toBe([
-        'narrow' => 'Narrow',
-        'normal' => 'Normal',
-        'wide' => 'Wide',
-        'full' => 'Edge to edge',
-    ]);
+    expect($selects['spacing']->getLabel())->toBe('Vertical space')
+        ->and($selects['tone']->getLabel())->toBe('Background')
+        ->and(array_keys($selects['spacing']->getOptions()))->toBe(['flush', 'tight', 'normal', 'airy', 'tall']);
 });

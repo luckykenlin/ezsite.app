@@ -210,7 +210,7 @@ final readonly class SiteDraftValidator
             $stored = is_array($raw[BlockShape::APPEARANCE_KEY] ?? null) ? $raw[BlockShape::APPEARANCE_KEY] : [];
             $axes = [];
 
-            foreach (LayoutAxis::cases() as $axis) {
+            foreach (LayoutAxis::stored() as $axis) {
                 $axes[$axis->value] = $this->axis(
                     $pageTypes[$type],
                     $axis,
@@ -300,9 +300,9 @@ final readonly class SiteDraftValidator
 
     /**
      * A validated axis value, or null. Present-but-invalid logs with the
-     * offered value, and so does an axis the type never declared — both are
-     * the model-fidelity telemetry to watch, and neither may reach a class
-     * attribute.
+     * offered value — the model-fidelity telemetry to watch — and may never
+     * reach a class attribute. Only tone and spacing are asked for: structure
+     * is the theme's, so a model-supplied `columns` is simply not read.
      */
     private function axis(BlockType $type, LayoutAxis $axis, mixed $raw, int $index): ?string
     {
@@ -312,12 +312,6 @@ final readonly class SiteDraftValidator
 
         if ($axis->resolve($raw) === null) {
             Log::info('site_draft.layout_dropped', ['dimension' => $axis->value, 'type' => $type->type, 'value' => $raw, 'index' => $index]);
-
-            return null;
-        }
-
-        if (! $type->supportsAxis($axis)) {
-            Log::info('site_draft.layout_dropped', ['dimension' => $axis->value, 'type' => $type->type, 'value' => $raw, 'index' => $index, 'reason' => 'axis_not_applicable']);
 
             return null;
         }

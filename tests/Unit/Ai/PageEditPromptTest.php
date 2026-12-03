@@ -319,12 +319,11 @@ it('offers nothing to add when the page already uses every section type', functi
     expect(editPrompt(new PageDraft($blocks)))->not->toContain('Sections you can add');
 });
 
-it('lists the layout axes of the types on the page, names only', function (): void {
+it('offers the model only background and spacing, and sends structure to the layout variant', function (): void {
     $prompt = editPrompt(heroPageDraft());
 
-    // Names only — the values and their guidance live once, in the restyle
-    // tool's schema, not in every prompt.
-    expect($prompt)->toContain('axes: tone, spacing, width, align, image_shape')
-        ->toContain('"Two columns", "left-align the heading", "drop the cards" are axis changes')
+    expect($prompt)->not->toContain('axes: ')
+        ->toContain('Columns, width, header alignment, card or plain items and image shape are not settable')
+        ->toContain('switching its layout with SetBlockVariant')
         ->not->toContain('narrow is');
 });

@@ -38,7 +38,9 @@ it("constrains the structured output to the theme's schemes and non-chrome vocab
         // Literals, not `toBe(SectionTone::values())` — the schema builder calls
         // exactly that, so restating it would hold however the enum were wired.
         ->and($blockItems['tone']['enum'])->toBe(['base', 'muted', 'accent', 'inverted', 'plain'])
-        ->and($blockItems['spacing']['enum'])->toBe(['flush', 'tight', 'normal', 'airy', 'tall']);
+        ->and($blockItems['spacing']['enum'])->toBe(['flush', 'tight', 'normal', 'airy', 'tall'])
+        // Structure is the theme's: the model is not offered it.
+        ->and(array_keys($blockItems))->toBe(['type', 'variant', 'tone', 'spacing', 'data']);
 
     // The copy is free to evolve, but two clauses are load-bearing: the block
     // views escape everything (so markup would render as text), and the draft is

@@ -7,7 +7,6 @@ namespace App\Ai\Tools;
 use App\Actions\Pages\UpdatePageBlock;
 use App\Ai\PageDraft;
 use App\Site\Blocks\BlockShape;
-use App\Site\Blocks\BlockType;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,17 +14,11 @@ use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 
 /**
- * Sets how one section PRESENTS itself — every layout axis short of the
- * variant: the background it paints, its vertical room, content width, header
- * alignment, column count, item chrome and image crop. "Make that two
- * columns", "left-align the heading", "put the testimonials on a dark band",
- * "drop the cards".
- *
- * ONE restyle verb, deliberately: the model choosing between two overlapping
- * presentation tools costs more than one wider schema. Which axes a given
- * block accepts is the CONTRACT's decision ({@see BlockType::$axes}) — an
- * axis the type never declared comes back as a correction naming the real
- * ones, exactly like an invalid value.
+ * Sets how one section PRESENTS itself: the background it paints and its
+ * vertical room — "put the testimonials on a dark band", "give the hero more
+ * air". Those two are the only per-block appearance; width, alignment,
+ * columns, item chrome and image crop belong to the theme's layout variant
+ * ({@see SetBlockVariant}), so there is no axis here to ask for them with.
  *
  * The third door onto a server-owned reserved key, alongside
  * {@see SetBlockVariant} (`variant`) and the panel's own bind picker (`bind`).
@@ -63,10 +56,10 @@ final readonly class SetBlockAppearance implements Tool
     public function description(): string
     {
         return 'Change how one section on the page looks without touching its words or its layout '
-            .'variant: background, vertical space, content width, header alignment, column count, '
-            .'item style (cards or plain), and image shape. Send only the axes you want to change. '
-            .'Not every section has every axis — the correction will name the real ones. Use it to '
-            .'give a page rhythm, not on every section at once.';
+            .'variant: background and vertical space. Send only the axes you want to change. '
+            .'Columns, width, alignment and card or plain items are not settable here — they come '
+            .'with the layout variant of the section. Use it to give a page rhythm, not on every '
+            .'section at once.';
     }
 
     /**
@@ -83,7 +76,7 @@ final readonly class SetBlockAppearance implements Tool
         // One optional enum per axis, its guidance published straight off the
         // value enum — the same argument as BlockType::$description: names
         // alone leave the model choosing by vibe.
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $extra = match ($axis) {
                 LayoutAxis::Tone => ' Most sections should stay on the page background; a page where '
                     .'every section has its own colour looks worse than one where none do.',
@@ -119,29 +112,13 @@ final readonly class SetBlockAppearance implements Tool
             ));
         }
 
-        $contract = $this->vocabulary->get($block['type']);
         $requested = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $value = $arguments[$axis->value] ?? null;
 
             if (! is_string($value)) {
                 continue;
-            }
-
-            // An axis the type never declared: name the ones it has, so the
-            // model's next call is a real one instead of a retry by vibe.
-            if ($contract instanceof BlockType && ! $contract->supportsAxis($axis)) {
-                return $this->draft->reply(sprintf(
-                    "%s is not a layout axis of a %s block, so nothing changed. A %s block's axes are: %s.",
-                    $axis->value,
-                    $block['type'],
-                    $block['type'],
-                    implode(', ', array_map(
-                        static fn (LayoutAxis $supported): string => $supported->value,
-                        $contract->supportedAxes(),
-                    )),
-                ));
             }
 
             if ($value !== self::RESET && $axis->resolve($value) === null) {
@@ -157,7 +134,7 @@ final readonly class SetBlockAppearance implements Tool
         }
 
         if ($requested === []) {
-            return $this->draft->reply('Nothing changed: send at least one layout axis to set or reset.');
+            return $this->draft->reply('Nothing changed: send tone or spacing to set or reset.');
         }
 
         $data = $block['data'];
@@ -195,7 +172,7 @@ final readonly class SetBlockAppearance implements Tool
 
         $narrowed = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $value = $stored[$axis->value] ?? null;
 
             if (is_string($value)) {
@@ -230,7 +207,7 @@ final readonly class SetBlockAppearance implements Tool
 
         $ordered = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             if (array_key_exists($axis->value, $appearance)) {
                 $ordered[$axis->value] = $appearance[$axis->value];
             }
@@ -248,7 +225,7 @@ final readonly class SetBlockAppearance implements Tool
     {
         return implode('; ', array_map(
             static fn (object $case): string => $case->value.' is '.$case->description(),
-            $axis->enumClass()::cases(),
+            $axis->storedEnum()::cases(),
         ));
     }
 
@@ -267,12 +244,6 @@ final readonly class SetBlockAppearance implements Tool
 
         if (array_key_exists(BlockShape::SPACING_KEY, $appearance)) {
             $parts[] = $appearance[BlockShape::SPACING_KEY].' vertical spacing';
-        }
-
-        foreach (LayoutAxis::extended() as $axis) {
-            if (array_key_exists($axis->value, $appearance)) {
-                $parts[] = str_replace('_', ' ', $axis->value).' '.$appearance[$axis->value];
-            }
         }
 
         return implode(', ', $parts);

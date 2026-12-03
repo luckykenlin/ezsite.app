@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Site\Blocks;
 
+use App\Themes\ActiveScheme;
 use InvalidArgumentException;
 
 /**
@@ -50,7 +51,8 @@ final readonly class SectionLayout
     }
 
     /**
-     * Store a set of chosen axis values: unknown keys dropped, keys emitted
+     * Store a set of chosen axis values: only {@see LayoutAxis::stored()}
+     * survives (structure is the theme's, never a block's), keys emitted
      * in {@see LayoutAxis} declaration order (repeated edits must never
      * reorder the JSON — `pages.blocks` is `json` and RecordPageRevision
      * compares with `===`), and null when nothing was chosen (an empty array
@@ -63,7 +65,7 @@ final readonly class SectionLayout
     {
         $stored = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $value = $axes[$axis->value] ?? null;
 
             if (is_string($value) && $value !== '') {
@@ -89,32 +91,36 @@ final readonly class SectionLayout
 
         $parts = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $case = $axis->resolve($stored[$axis->value] ?? null);
 
-            if ($case === null) {
-                continue;
+            if ($case !== null) {
+                $parts[] = $case->value;
             }
-
-            $parts[] = in_array($axis, [LayoutAxis::Tone, LayoutAxis::Spacing], true)
-                ? $case->value
-                : $axis->value.'='.$case->value;
         }
 
         return $parts === [] ? null : implode(', ', $parts);
     }
 
     /**
-     * Merge the stored `data.appearance` over the contract defaults, axis by
-     * axis, independently — a stored tone keeps the contract's columns.
+     * Resolve every axis the type declares. Tone and spacing: the block's own
+     * stored choice, else the type's default. Structure: never the block's —
+     * the active scheme's entry for the type, else the theme's variant
+     * override, else the type's default, read now so a scheme switch (or a
+     * previewed draft) re-shapes every page without rewriting one.
      */
     public function resolve(mixed $stored): self
     {
         $values = is_array($stored) ? $stored : [];
+        $scheme = resolve(ActiveScheme::class);
         $resolved = [];
 
         foreach ($this->type->supportedAxes() as $axis) {
-            $resolved[$axis->value] = $axis->resolve($values[$axis->value] ?? null)
+            $chosen = in_array($axis, LayoutAxis::stored(), true)
+                ? $axis->resolve($values[$axis->value] ?? null)
+                : $axis->enumClass()::tryFrom((string) $scheme->axis($this->type->type, $axis->value));
+
+            $resolved[$axis->value] = $chosen
                 ?? $axis->enumClass()::from($this->type->axisDefault($axis, $this->variant));
         }
 

@@ -106,7 +106,7 @@ it('requires at least one dimension', function (): void {
     $result = appearanceTool($draft)->handle(new Request(['key' => 'k1']));
 
     expect($draft->blocks())->toBe(appearanceDraft()->blocks())
-        ->and($result)->toContain('send at least one layout axis');
+        ->and($result)->toContain('send tone or spacing');
 });
 
 it('rejects a value outside the scale, and names the real ones', function (array $arguments, string $expected, string $listed): void {
@@ -120,7 +120,6 @@ it('rejects a value outside the scale, and names the real ones', function (array
 })->with([
     'unknown tone' => [['tone' => 'neon'], "'neon' is not a background", 'base, muted, accent, inverted, plain'],
     'unknown spacing' => [['spacing' => 'enormous'], "'enormous' is not a vertical space", 'flush, tight, normal, airy, tall'],
-    'unknown width' => [['width' => 'gigantic'], "'gigantic' is not a content width", 'narrow, normal, wide'],
 ]);
 
 it('refuses to restyle site chrome', function (): void {
@@ -153,7 +152,7 @@ it('rejects a key that is not on the page', function (mixed $key): void {
     'missing' => [null],
 ]);
 
-it('publishes every axis with the reset sentinel, with guidance on when to use each', function (): void {
+it('publishes tone and spacing only, with the reset sentinel, with guidance on when to use each', function (): void {
     $tool = appearanceTool(appearanceDraft());
 
     $serialized = json_decode(json_encode(array_map(
@@ -161,61 +160,43 @@ it('publishes every axis with the reset sentinel, with guidance on when to use e
         $tool->schema(new JsonSchemaTypeFactory),
     )), associative: true);
 
-    expect(array_keys($serialized))->toBe(['key', 'tone', 'spacing', 'width', 'align', 'columns', 'item_style', 'image_shape'])
+    expect(array_keys($serialized))->toBe(['key', 'tone', 'spacing'])
         ->and($serialized['key']['type'])->toBe('string')
         ->and($serialized['tone']['enum'])
         ->toBe(['base', 'muted', 'accent', 'inverted', 'plain', 'layout-default'])
         ->and($serialized['spacing']['enum'])
         ->toBe(['flush', 'tight', 'normal', 'airy', 'tall', 'layout-default'])
-        ->and($serialized['columns']['enum'])->toBe(['one', 'two', 'three', 'four', 'layout-default'])
-        ->and($serialized['item_style']['enum'])->toBe(['plain', 'card', 'outline', 'layout-default'])
         // Descriptions carry the enums' own guidance: five colour names alone
         // leave the model choosing by vibe, and over-use is the real failure.
         ->and($serialized['tone']['description'])->toContain('dramatic')
         ->and($serialized['spacing']['description'])->toContain('the default, and right for most sections')
         ->and($tool->description())->toContain('rhythm')
         // The load-bearing clause: only the mentioned axes change.
-        ->and($tool->description())->toContain('Send only the axes you want to change');
+        ->and($tool->description())->toContain('Send only the axes you want to change')
+        // Structure is not on offer: the description sends the model to the layout variant instead.
+        ->and($tool->description())->toContain('come with the layout variant of the section');
 });
 
-it('rejects an invalid value for an axis the type does declare', function (): void {
-    $draft = appearanceDraft();
-
-    $result = appearanceTool($draft)->handle(new Request(['key' => 'k2', 'columns' => 'five']));
-
-    expect($draft->blocks())->toBe(appearanceDraft()->blocks())
-        ->and($result)->toContain("'five' is not a columns")
-        ->and($result)->toContain('one, two, three, four');
-});
-
-it('sets, keeps and resets the parametric axes independently', function (): void {
+it('ignores structural axes entirely: the theme owns structure', function (): void {
     $draft = appearanceDraft();
     $tool = appearanceTool($draft);
 
-    $result = $tool->handle(new Request(['key' => 'k2', 'columns' => 'two', 'item_style' => 'plain']));
-
-    // Stored keys land in LayoutAxis order, whatever order the call used —
-    // repeated edits must never reorder the JSON.
-    expect($draft->blocks()[1]['data']['appearance'])
-        ->toBe(['tone' => 'muted', 'spacing' => 'tight', 'columns' => 'two', 'item_style' => 'plain'])
-        ->and($result)->toContain('columns two');
-
-    $tool->handle(new Request(['key' => 'k2', 'columns' => 'layout-default', 'align' => 'start']));
-
-    expect($draft->blocks()[1]['data']['appearance'])
-        ->toBe(['tone' => 'muted', 'spacing' => 'tight', 'align' => 'start', 'item_style' => 'plain']);
-});
-
-/*
- * Which axes a type takes is the CONTRACT's fact, and the correction must name
- * the real ones — a model told only "no" retries by vibe.
- */
-it('refuses an axis the block type never declared, naming the ones it has', function (): void {
-    $draft = appearanceDraft();
-
-    $result = appearanceTool($draft)->handle(new Request(['key' => 'k1', 'columns' => 'two']));
+    $result = $tool->handle(new Request(['key' => 'k2', 'columns' => 'two', 'item_style' => 'plain', 'width' => 'narrow']));
 
     expect($draft->blocks())->toBe(appearanceDraft()->blocks())
-        ->and($result)->toContain('columns is not a layout axis of a hero block')
-        ->and($result)->toContain("hero block's axes are: tone, spacing, width, align, image_shape");
+        ->and($result)->toContain('send tone or spacing');
+
+    $tool->handle(new Request(['key' => 'k2', 'columns' => 'two', 'tone' => 'accent']));
+
+    expect($draft->blocks()[1]['data']['appearance'])->toBe(['tone' => 'accent', 'spacing' => 'tight']);
+});
+
+it('drops a structural axis already sitting in a stored appearance instead of carrying it forward', function (): void {
+    $draft = new PageDraft([
+        ['key' => 'k1', 'type' => 'features', 'data' => ['appearance' => ['tone' => 'muted', 'columns' => 'two']]],
+    ]);
+
+    appearanceTool($draft)->handle(new Request(['key' => 'k1', 'spacing' => 'airy']));
+
+    expect($draft->blocks()[0]['data']['appearance'])->toBe(['tone' => 'muted', 'spacing' => 'airy']);
 });

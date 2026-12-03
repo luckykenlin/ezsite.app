@@ -14,6 +14,7 @@ use App\Enums\ChromeSlot;
 use App\Models\Page;
 use App\Site\BindResolver;
 use App\Site\Blocks\BlockVocabulary;
+use App\Themes\ActiveScheme;
 use App\Themes\CurrentTheme;
 use App\Themes\ThemePage;
 use Illuminate\Contracts\View\View;
@@ -57,6 +58,14 @@ final class PageEditorPreviewController extends Controller
         $payload = Cache::get(CachePageEditorPreview::key((string) $request->query('token')));
 
         abort_unless(is_array($payload), 404);
+
+        // Layout follows the same staged draft the colours do (themeDraftStyle
+        // below), whichever document this request turns out to render.
+        $draft = $payload['design_tokens'] ?? null;
+
+        if (is_array($draft)) {
+            resolve(ActiveScheme::class)->stage($draft);
+        }
 
         $attributes = $payload['page'] ?? null;
         $blocks = $payload['blocks'] ?? null;

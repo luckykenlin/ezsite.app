@@ -114,9 +114,7 @@ final class PageDraft
             // Appearance joins the variant in the parenthesised header rather
             // than the content JSON: both are presentation the model sets
             // through their own tools, and leaving them inline invited it to
-            // write them back as though they were content fields. The layout
-            // axes read name=value ("columns=two"); tone and spacing keep
-            // their bare-value form.
+            // write them back as though they were content fields.
             $appearance = SectionLayout::describeStored($data[BlockShape::APPEARANCE_KEY] ?? null);
 
             unset(

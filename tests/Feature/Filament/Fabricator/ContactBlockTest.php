@@ -6,7 +6,7 @@ use App\Models\Location;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
 
-it('renders each contact arrangement with the bound location NAP, hours and directions link', function (array $appearance, string $marker): void {
+it('renders the contact arrangement with the bound location NAP, hours and directions link', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $business = $this->createTenantBusiness($tenant, [
         'contact_phone' => '+1 555 000 1111',
@@ -27,7 +27,7 @@ it('renders each contact arrangement with the bound location NAP, hours and dire
         'longitude' => -122.0,
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'contact', 'data' => ['appearance' => $appearance, 'heading' => 'Visit us', 'intro' => 'Drop by any time.']],
+        ['type' => 'contact', 'data' => ['heading' => 'Visit us', 'intro' => 'Drop by any time.']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -40,13 +40,8 @@ it('renders each contact arrangement with the bound location NAP, hours and dire
         ->assertSee('09:00-17:00')
         ->assertSee('Closed')
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=37.5', false)
-        ->assertSee($marker, false);
-})->with([
-    // The two old variants, re-expressed as axis combinations: the form beside
-    // the details, and everything stacked down a narrow centred spine.
-    'split' => [[], 'sm:grid-cols-2'],
-    'stacked' => [['columns' => 'one', 'width' => 'narrow', 'align' => 'center'], 'max-w-3xl'],
-]);
+        ->assertSee('sm:grid-cols-2', false);
+});
 
 it('renders the explicitly bound location instead of the primary', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();

@@ -155,7 +155,7 @@ final readonly class BurgerJoint
                         ['group' => 'Shakes', 'name' => 'Malted vanilla', 'price' => '$7', 'description' => 'Thick enough that the straw is mostly decorative. Chocolate and seasonal too.'],
                     ],
                 ]],
-                ['type' => 'features', 'variant' => 'grid', 'tone' => 'muted', 'columns' => 'three', 'data' => [
+                ['type' => 'features', 'variant' => 'grid', 'tone' => 'muted', 'data' => [
                     'heading' => 'Three things we are annoying about',
                     'intro' => 'None of it is complicated. All of it is the difference.',
                     'features' => [

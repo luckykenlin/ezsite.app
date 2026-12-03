@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Site\Blocks\SectionLayout;
+use App\Site\Blocks\SectionSpacing;
 
 it('resolves a section to its contract defaults when nothing is stored', function (mixed $stored): void {
     $layout = SectionLayout::for('features', 'grid')->resolve($stored);
@@ -22,15 +23,25 @@ it('resolves a section to its contract defaults when nothing is stored', functio
     'malformed values' => [['columns' => ['three'], 'width' => 'gigantic', 'item_style' => 99]],
 ]);
 
-it('resolves each axis independently, so one stored choice keeps the other defaults', function (): void {
-    $layout = SectionLayout::for('features', 'grid')->resolve(['columns' => 'two', 'item_style' => 'plain']);
+it('resolves tone and spacing from storage but never lets storage restructure a section', function (): void {
+    $layout = SectionLayout::for('features', 'grid')->resolve([
+        'tone' => 'muted',
+        'spacing' => 'tall',
+        'columns' => 'two',
+        'item_style' => 'plain',
+        'width' => 'narrow',
+        'align' => 'start',
+        'image_shape' => 'circle',
+    ]);
 
-    expect($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2')
-        ->and($layout->item())->toBeEmpty()
-        ->and($layout->isCard())->toBeFalse()
-        // Untouched axes stay on the contract defaults.
-        ->and($layout->container())->toContain('max-w-7xl')
-        ->and($layout->heading())->toContain('text-center');
+    expect($layout->item())->toBe('site-card bg-base-100')
+        // Structure is the type's and the variant's: every stored value above is ignored.
+        ->and($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
+        ->and($layout->isCard())->toBeTrue()
+        ->and($layout->container())->toBe('mx-auto px-6 max-w-7xl')
+        ->and($layout->heading())->toBe('site-h2 text-center')
+        ->and($layout->image())->toBe('aspect-video')
+        ->and($layout->headerGap())->toBe(SectionSpacing::Tall->headerGap());
 });
 
 it('applies variant overrides over the type defaults', function (): void {
@@ -82,29 +93,20 @@ it('throws when a view asks for an axis its type never declared', function (): v
         ->toThrow(InvalidArgumentException::class, "A 'gallery' block declares no align axis.");
 });
 
-it('stores only chosen axes, in declaration order, and null when none were', function (): void {
-    expect(SectionLayout::store(['columns' => 'two', 'tone' => 'muted', 'bogus' => 'x', 'align' => null]))
-        // tone before columns — LayoutAxis order, regardless of input order.
-        ->toBe(['tone' => 'muted', 'columns' => 'two'])
+it('stores only tone and spacing, in declaration order, and null when neither was chosen', function (): void {
+    expect(SectionLayout::store(['spacing' => 'tall', 'tone' => 'muted', 'columns' => 'two', 'width' => 'wide', 'bogus' => 'x']))
+        // tone before spacing — LayoutAxis order, regardless of input order; structure never stored.
+        ->toBe(['tone' => 'muted', 'spacing' => 'tall'])
         ->and(SectionLayout::store([]))->toBeNull()
-        ->and(SectionLayout::store(['width' => '', 'align' => null]))->toBeNull();
+        ->and(SectionLayout::store(['columns' => 'two', 'tone' => '', 'spacing' => null]))->toBeNull();
 });
 
-it('describes only what is stored, axes as name=value and tone/spacing bare', function (): void {
+it('describes only the stored tone and spacing, bare', function (): void {
     expect(SectionLayout::describeStored(['tone' => 'inverted', 'spacing' => 'tall', 'columns' => 'two', 'align' => 'start']))
-        ->toBe('inverted, tall, align=start, columns=two')
+        ->toBe('inverted, tall')
         // Invalid values vanish rather than describing garbage.
-        ->and(SectionLayout::describeStored(['tone' => 'neon', 'columns' => 'two']))->toBe('columns=two')
+        ->and(SectionLayout::describeStored(['tone' => 'neon', 'spacing' => 'tall']))->toBe('tall')
+        ->and(SectionLayout::describeStored(['columns' => 'two']))->toBeNull()
         ->and(SectionLayout::describeStored([]))->toBeNull()
         ->and(SectionLayout::describeStored('tall'))->toBeNull();
 });
-
-/*
- * The consolidation receipt, kept as documentation: every layout knob the old
- * hard-coded views had maps to an axis value (columns=one/two/three for the
- * grid shapes, width=narrow/wide for the reading/full columns, align for the
- * header, item_style=card/plain for the wrappers, image_shape for the
- * wide/circle/portrait media). The mapping itself is exercised above and in
- * the per-axis Section*Test files; a test asserting this table would pass by
- * construction, so it lives here as prose instead.
- */

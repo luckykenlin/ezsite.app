@@ -32,6 +32,22 @@ function renderBlock(array $block, int $locations = 0): TestResponse
 }
 
 /**
+ * One block on a site saved with the given scheme — structure is the scheme's,
+ * so a layout test needs a business that has one.
+ *
+ * @param  array<string, mixed>  $block
+ */
+function renderUnderScheme(array $block, string $scheme): TestResponse
+{
+    $tenant = Tenant::factory()->withDomain('acme')->create();
+
+    test()->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'design_tokens' => defaultScheme($scheme)->tokens], 0);
+    test()->createTenantPage($tenant, [$block]);
+
+    return test()->get(sprintf('http://acme.%s/', test()->centralDomain()))->assertOk();
+}
+
+/**
  * A whole page of blocks at once, for the preset rhythm test below.
  */
 function renderBlocks(array $blocks, string $subdomain): TestResponse
@@ -128,11 +144,10 @@ it('keeps every block view on the background and spacing it declared before the 
 ]);
 
 /*
- * The parametric axes, end to end: a stored axis value must change the classes
- * the view emits, and an untouched one must render the contract default. One
- * spot check per axis — the enum→class maps themselves are unit-pinned.
+ * Structure is the theme's: a stored width/columns/item_style/align must not
+ * reach the markup, whatever an old row, an import or a model put in it.
  */
-it('renders stored layout axes and falls back to the contract defaults', function (): void {
+it('ignores stored structural axes and renders what the type and variant declare', function (): void {
     renderBlock([
         'type' => 'features',
         'data' => [
@@ -142,11 +157,11 @@ it('renders stored layout axes and falls back to the contract defaults', functio
             'features' => [['title' => 'Fresh', 'description' => 'Daily']],
         ],
     ])
-        ->assertSeeHtml('grid-cols-1 sm:grid-cols-2')
-        ->assertSeeHtml('max-w-3xl')
-        // align=start drops the centring; plain items drop the card chrome.
-        ->assertDontSeeHtml('site-h2 text-center')
-        ->assertDontSeeHtml('site-card bg-base-200');
+        ->assertSeeHtml('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
+        ->assertSeeHtml('max-w-7xl')
+        ->assertSeeHtml('site-h2 text-center')
+        ->assertSeeHtml('site-card bg-base-200')
+        ->assertDontSeeHtml('max-w-3xl');
 });
 
 it('renders the contract axis defaults when nothing is stored', function (): void {
@@ -176,21 +191,6 @@ it('lifts cards onto a lighter surface when the tone axis darkens the band', fun
         ->assertDontSeeHtml('site-card bg-base-200');
 });
 
-it('re-expresses the retired list variants as axis combinations', function (): void {
-    // The old offerings/list look: one column, no cards, ruled menu rows.
-    renderBlock([
-        'type' => 'offerings',
-        'data' => [
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain', 'width' => 'narrow', 'align' => 'start'],
-            'heading' => 'Menu',
-            'items' => [['name' => 'Espresso', 'price' => '$4']],
-        ],
-    ])
-        ->assertSeeHtml('site-menu-row')
-        ->assertSeeHtml('max-w-3xl')
-        ->assertSee('Espresso');
-});
-
 /*
  * The edge-to-edge width, which is three coordinated decisions rather than one
  * class: the photographs lose the measure AND the side padding, the heading
@@ -199,15 +199,14 @@ it('re-expresses the retired list variants as axis combinations', function (): v
  * only reads as a corner against a margin.
  */
 it('bleeds the photographs and keeps the words inside the page margin', function (): void {
-    $bled = renderBlock([
+    $bled = renderUnderScheme([
         'type' => 'gallery',
         'data' => [
             'variant' => 'grid',
-            'appearance' => ['width' => 'full'],
             'heading' => 'The corner shop',
             'images' => [['url' => '/images/placeholder.svg', 'alt' => 'A photo']],
         ],
-    ]);
+    ], DefaultTheme::BOLD_EDITORIAL);
 
     $bled->assertSeeHtml('max-w-none')
         // The heading's own container still carries the measure and padding.
@@ -216,14 +215,13 @@ it('bleeds the photographs and keeps the words inside the page margin', function
         ->assertDontSeeHtml('rounded-box overflow-hidden');
 });
 
-it('keeps the radius and the padding on every contained width', function (): void {
+it('keeps the radius and the padding on a contained layout', function (): void {
     // The other half of the pair: without it the assertion above passes for a
     // view that simply stopped rounding its photographs.
     renderBlock([
         'type' => 'gallery',
         'data' => [
             'variant' => 'grid',
-            'appearance' => ['width' => 'wide'],
             'heading' => 'The corner shop',
             'images' => [['url' => '/images/placeholder.svg', 'alt' => 'A photo']],
         ],
@@ -358,4 +356,23 @@ it('renders a scheme section rhythm end to end', function (string $scheme, strin
         '<div data-animate class="py-24 md:py-32">',
         'bg-neutral text-neutral-content',
     ],
+]);
+
+/*
+ * Structure is the scheme's, read at render: the block stores nothing about
+ * its columns, yet the same faq lays out in two columns under one scheme and
+ * one under another, and a block that does carry a stored `columns` is ignored.
+ */
+it('lays a section out from the saved scheme at render, never from the block', function (string $scheme, bool $twoColumns): void {
+    $response = renderUnderScheme(
+        ['type' => 'faq', 'data' => ['appearance' => ['columns' => 'one'], 'questions' => [['question' => 'Parking?', 'answer' => 'Yes.']]]],
+        $scheme,
+    );
+
+    $twoColumns
+        ? $response->assertSeeHtml('sm:grid-cols-2')
+        : $response->assertDontSeeHtml('sm:grid-cols-2');
+})->with([
+    'fresh-modern asks for two columns' => [DefaultTheme::FRESH_MODERN, true],
+    'calm-coastal has no opinion' => [DefaultTheme::CALM_COASTAL, false],
 ]);

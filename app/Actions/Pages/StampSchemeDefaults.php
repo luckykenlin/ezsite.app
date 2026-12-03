@@ -150,11 +150,10 @@ final readonly class StampSchemeDefaults
      *
      * Values are validated against the enums rather than trusted: a scheme is
      * hand-authored PHP, so a typo here would otherwise reach a `class`
-     * attribute. Axis APPLICABILITY is enforced at authoring time instead —
-     * ThemeTest asserts every scheme entry names only axes its type
-     * declares — so an inapplicable entry cannot ship. An entry that survives
-     * validation empty answers null, so it cannot blank an operator's choice
-     * either.
+     * attribute. Only tone and spacing are read — structure is the theme's
+     * (`ThemeBlock::$variantAxes`), and ThemeTest asserts no scheme entry
+     * names anything else. An entry that survives validation empty answers
+     * null, so it cannot blank an operator's choice either.
      *
      * @return array<string, string>|null
      */
@@ -168,7 +167,7 @@ final readonly class StampSchemeDefaults
 
         $axes = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $value = $declared[$axis->value] ?? null;
 
             if (is_string($value) && $axis->resolve($value) !== null) {
@@ -289,21 +288,9 @@ final readonly class StampSchemeDefaults
             $tone = $candidate;
         }
 
-        // The parametric axes fill the same way: a valid model choice
-        // survives, the scheme speaks where the model was silent.
-        $axes = [];
-
-        foreach (LayoutAxis::extended() as $axis) {
-            $model = $stored[$axis->value] ?? null;
-            $axes[$axis->value] = is_string($model) && $axis->resolve($model) !== null
-                ? $model
-                : ($declared[$axis->value] ?? null);
-        }
-
         $appearance = SectionLayout::store([
             BlockShape::TONE_KEY => ($modelTone ?? $fallbackTone)?->value,
             BlockShape::SPACING_KEY => ($modelSpacing ?? $schemeSpacing)?->value,
-            ...$axes,
         ]);
 
         if ($appearance !== null) {

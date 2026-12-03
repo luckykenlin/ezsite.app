@@ -165,7 +165,8 @@ test('every scheme gives every variant-bearing block of its theme a default that
  * a considered default rather than a degradation. Totality here would force
  * eight opinions about every future block type, most of which should have
  * none. What IS required: every entry names a page type the theme draws, only
- * axes that type's contract declares, with values the axis enum resolves —
+ * axes that type's contract declares (tone and spacing are stamped onto blocks,
+ * the structural axes are read at render), with values the axis enum resolves —
  * a typo here would reach a class attribute.
  *
  * Two exemptions are pinned, because both are decisions rather than
@@ -198,7 +199,7 @@ test('every scheme only shapes page block types of its theme, never chrome, a he
                 foreach ($appearance as $key => $value) {
                     $axis = LayoutAxis::from($key);
 
-                    expect($axis->resolve($value))->not->toBeNull(sprintf('%s/%s %s.%s = %s is not a value of that axis', $theme->value, $slug, $type, $key, $value))
+                    expect($axis->enumClass()::tryFrom($value))->not->toBeNull(sprintf('%s/%s %s.%s = %s is not a value of that axis', $theme->value, $slug, $type, $key, $value))
                         ->and($contract?->supportsAxis($axis))->toBeTrue(sprintf('%s/%s sets %s on %s, which does not declare that axis', $theme->value, $slug, $key, $type));
                 }
             }
@@ -221,6 +222,20 @@ test('a theme definition resolves a staged selection to tokens, falling back to 
         ->and($definition->tokensFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($saved)
         ->and($definition->tokensFor(['scheme' => 'retired-look'], $saved))->toBe($saved)
         ->and($definition->tokensFor([], $saved))->toBe($saved);
+});
+
+/*
+ * The scheme a page lays out from follows the same slug resolution as the
+ * tokens it paints with: the staged draft's, else the saved look's own.
+ */
+test('a theme definition resolves the scheme a page lays out from, staged draft first', function (): void {
+    $definition = Theme::Default->definition();
+    $saved = $definition->scheme(DefaultTheme::CALM_COASTAL)?->tokens ?? DesignTokens::default();
+
+    expect($definition->schemeFor(['scheme' => DefaultTheme::BOLD_EDITORIAL], $saved))->toBe($definition->scheme(DefaultTheme::BOLD_EDITORIAL))
+        ->and($definition->schemeFor(['scheme' => 'retired-look'], $saved))->toBe($definition->scheme(DefaultTheme::CALM_COASTAL))
+        ->and($definition->schemeFor([], $saved))->toBe($definition->scheme(DefaultTheme::CALM_COASTAL))
+        ->and($definition->schemeFor([], DesignTokens::default()))->toBeNull();
 });
 
 /*

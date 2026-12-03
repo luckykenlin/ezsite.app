@@ -276,9 +276,9 @@ it('lands every generated page as a draft and stamps the navigation', function (
         ->and($about->title)->toBe('Our Story')
         ->and($about->seo_description)->toBe('How Corner Cafe came to be.')
         // Extra pages get the same preset stamping as the home page —
-        // WarmCraft's cta look is now banner + the card item axis.
+        // WarmCraft's cta look is banner on a muted band.
         ->and($about->blocks[2]['data']['variant'])->toBe('banner')
-        ->and($about->blocks[2]['data']['appearance']['item_style'] ?? null)->toBe('card');
+        ->and($about->blocks[2]['data']['appearance']['tone'] ?? null)->toBe('muted');
 
     // The header nav names every landed page, home first.
     $header = SiteSetting::query()->sole()->header;

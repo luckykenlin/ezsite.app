@@ -66,18 +66,6 @@ it('renders each block variant with its own layout', function (array $block, arr
         ]],
         ['Ready to book?', 'Book now', 'Call us'], 'site-tone-accent', 'none',
     ],
-    'cta banner on a card (the old boxed)' => [
-        ['type' => 'cta', 'data' => [
-            'variant' => 'banner',
-            'appearance' => ['item_style' => 'card'],
-            'heading' => 'Ready to book?',
-            'cta_label' => 'Book now',
-            'cta_url' => '/contact',
-            'secondary_label' => 'Call us',
-            'secondary_url' => 'tel:+15551234567',
-        ]],
-        ['Ready to book?', 'Book now', 'Call us'], 'site-card-body', 'none',
-    ],
     'features grid' => [
         ['type' => 'features', 'data' => [
             'variant' => 'grid',
@@ -93,7 +81,6 @@ it('renders each block variant with its own layout', function (array $block, arr
     'features as a single-column list (the old list variant)' => [
         ['type' => 'features', 'data' => [
             'variant' => 'grid',
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain', 'width' => 'narrow', 'align' => 'start'],
             'heading' => 'Why choose us',
             'features' => [['title' => 'Fast turnaround', 'description' => 'Same-day service']],
         ]],
@@ -153,7 +140,6 @@ it('renders each block variant with its own layout', function (array $block, arr
     'features list with an item image and link' => [
         ['type' => 'features', 'data' => [
             'variant' => 'grid',
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain'],
             'features' => [[
                 'title' => 'Deep clean',
                 'image_url' => 'https://example.com/clean.jpg',
@@ -189,28 +175,12 @@ it('renders each block variant with its own layout', function (array $block, arr
         ]],
         ['Questions', 'Do you deliver?', 'Within five miles.'], 'divide-y', 'none',
     ],
-    'faq in two columns (the old grid variant)' => [
-        ['type' => 'faq', 'data' => [
-            'appearance' => ['columns' => 'two', 'width' => 'wide', 'align' => 'center'],
-            'heading' => 'Questions',
-            'questions' => [['question' => 'Do you deliver?', 'answer' => 'Within five miles.']],
-        ]],
-        ['Questions', 'Do you deliver?', 'Within five miles.'], 'sm:grid-cols-2', 'none',
-    ],
     'team renders a person with a role' => [
         ['type' => 'team', 'data' => [
             'heading' => 'Meet the team',
             'members' => [['name' => 'Dana Reed', 'role' => 'Head baker', 'bio' => 'Twelve years at the oven.']],
         ]],
         ['Meet the team', 'Dana Reed', 'Head baker', 'Twelve years at the oven.'], 'rounded-full', 'none',
-    ],
-    'team tiles (the old variant, via card + portrait axes)' => [
-        ['type' => 'team', 'data' => [
-            'appearance' => ['item_style' => 'card', 'image_shape' => 'portrait'],
-            'heading' => 'Meet the team',
-            'members' => [['name' => 'Dana Reed', 'role' => 'Head baker', 'bio' => 'Twelve years at the oven.']],
-        ]],
-        ['Meet the team', 'Dana Reed', 'Head baker', 'Twelve years at the oven.'], 'aspect-[4/5]', 'none',
     ],
     // The practical strip. Its open-or-closed line is derived, not authored,
     // so the marker is the lit dot rather than a phrase from the block data —
@@ -225,17 +195,6 @@ it('renders each block variant with its own layout', function (array $block, arr
     ],
     // One block for menus, service lists and packages alike — what differs
     // between those is the content, not the layout.
-    'offerings as a priced list (the old list variant)' => [
-        ['type' => 'offerings', 'data' => [
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain', 'width' => 'narrow', 'align' => 'start'],
-            'heading' => 'Our menu',
-            'items' => [
-                ['group' => 'Starters', 'name' => 'Bruschetta', 'price' => '$9', 'description' => 'Tomato, basil, garlic.'],
-                ['group' => 'Mains', 'name' => 'Margherita', 'price' => '$18'],
-            ],
-        ]],
-        ['Our menu', 'Starters', 'Bruschetta', '$9', 'Mains', 'Margherita'], 'site-menu-price', 'none',
-    ],
     'offerings cards' => [
         ['type' => 'offerings', 'data' => [
             'heading' => 'Packages',
@@ -432,7 +391,6 @@ it('renders optional fields and skips malformed repeater items per block view', 
     // items never grows a stray empty section title.
     'offerings renders ungrouped items without a group heading' => [
         ['type' => 'offerings', 'data' => [
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain'],
             'heading' => 'Services',
             'items' => [
                 ['name' => 'Consultation', 'price' => 'Free'],
@@ -492,8 +450,8 @@ it('escapes authored block content to prevent stored XSS', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
         ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => $payload]],
-        ['type' => 'cta', 'data' => ['variant' => 'banner', 'appearance' => ['item_style' => 'card'], 'heading' => $payload, 'cta_label' => 'Go', 'cta_url' => '/x']],
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'appearance' => ['columns' => 'one', 'item_style' => 'plain'], 'features' => [['title' => $payload]]]],
+        ['type' => 'cta', 'data' => ['variant' => 'banner', 'heading' => $payload, 'cta_label' => 'Go', 'cta_url' => '/x']],
+        ['type' => 'features', 'data' => ['variant' => 'grid', 'features' => [['title' => $payload]]]],
         ['type' => 'gallery', 'data' => ['variant' => 'grid', 'images' => [['url' => 'https://example.com/x.jpg', 'caption' => $payload]]]],
         ['type' => 'testimonials', 'data' => ['variant' => 'grid', 'testimonials' => [['quote' => $payload, 'author' => 'Eve']]]],
     ]);
@@ -538,7 +496,6 @@ it('strips executable url schemes out of every rendered href and src', function 
     $this->createTenantPage($tenant, [
         ['type' => 'cta', 'data' => [
             'variant' => 'banner',
-            'appearance' => ['item_style' => 'card'],
             'heading' => 'Book now',
             'cta_label' => 'Go',
             'cta_url' => 'javascript:alert(1)',
@@ -641,7 +598,7 @@ it('renders the craft details through the shared site-* classes', function (): v
             'features' => [['title' => 'Fast turnaround']],
         ]],
         ['type' => 'offerings', 'data' => [
-            'appearance' => ['columns' => 'one', 'item_style' => 'plain'],
+            'variant' => 'menu-card',
             'items' => [['name' => 'Espresso', 'price' => '$4']],
         ]],
         ['type' => 'testimonials', 'data' => [

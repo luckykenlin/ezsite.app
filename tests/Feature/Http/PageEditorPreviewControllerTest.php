@@ -419,3 +419,31 @@ it('serves nobody who is not signed in', function (): void {
     $this->get(sprintf('http://acme.%s/_editor/preview?token=tok', $this->centralDomain()))
         ->assertNotFound();
 });
+
+it('lays a block out from the staged draft scheme, the same source its colours come from', function (?array $draft, bool $twoColumns, string $query): void {
+    $tenant = Tenant::factory()->withDomain('acme')->create();
+    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'design_tokens' => defaultScheme(DefaultTheme::CALM_COASTAL)->tokens], 0);
+    $page = $this->createTenantPage($tenant, []);
+
+    resolve(RunInTenant::class)->handle(
+        $tenant,
+        fn () => resolve(CachePageEditorPreview::class)->handle(
+            $page,
+            [['key' => 'k1', 'type' => 'faq', 'data' => ['questions' => [['question' => 'Parking?', 'answer' => 'Yes.']]]]],
+            'valid-token',
+            null,
+            $draft,
+        ),
+    );
+
+    $response = $this->get(sprintf('http://acme.%s/_editor/preview?token=valid-token%s', $this->centralDomain(), $query))->assertOk();
+
+    $twoColumns
+        ? $response->assertSee('sm:grid-cols-2', false)
+        : $response->assertDontSee('sm:grid-cols-2', false);
+})->with([
+    'no draft keeps the saved scheme' => [null, false, ''],
+    'a draft scheme re-shapes the canvas' => [['scheme' => DefaultTheme::FRESH_MODERN], true, ''],
+    'and the block fragment' => [['scheme' => DefaultTheme::FRESH_MODERN], true, '&block=k1'],
+    'a brand-only draft keeps the saved scheme' => [['scheme' => null, 'brand_primary' => '#1a2b3c'], false, ''],
+]);

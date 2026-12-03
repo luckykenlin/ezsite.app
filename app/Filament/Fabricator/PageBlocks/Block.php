@@ -69,6 +69,8 @@ abstract class Block extends PageBlock
      * The layout axes this type supports, as `LayoutAxis value => default
      * value` — the defaults that used to be literals in the blade views,
      * moved here so they are a queryable contract ({@see BlockType::$axes}).
+     * Tone and spacing are per-block choices; the structural axes are the
+     * theme's constants, overridden per variant by `ThemeBlock::$variantAxes`.
      * Every page block declares at least tone + spacing; chrome declares
      * nothing (its views bypass the section shell).
      *
@@ -246,17 +248,16 @@ abstract class Block extends PageBlock
             return [];
         }
 
-        // One select per axis the type's contract declares, in LayoutAxis
-        // order — tone and spacing first, then the parametric axes. The
-        // labels and options both come off the axis registry, so a new axis
-        // reaches the inspector by being declared, not by being wired.
+        // Background and vertical space only: structure (width, columns,
+        // card or plain, …) is the theme's, chosen by the layout variant.
+        // Labels and options come off the axis registry.
         return array_map(
             static fn (LayoutAxis $axis): Select => static::appearanceField(
                 $axis->value,
                 $axis->label(),
-                $axis->enumClass()::options(),
+                $axis->options(),
             ),
-            self::contract()->supportedAxes(),
+            LayoutAxis::stored(),
         );
     }
 

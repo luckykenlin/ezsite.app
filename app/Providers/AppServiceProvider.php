@@ -21,6 +21,7 @@ use App\Site\SiteSettingsLoader;
 use App\StockPhotos\NullProvider;
 use App\StockPhotos\PexelsProvider;
 use App\StockPhotos\StockPhotoProvider;
+use App\Themes\ActiveScheme;
 use App\Themes\CurrentTheme;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Filament\Forms\Components\BaseFileUpload;
@@ -33,6 +34,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(ActiveScheme::class);
         $this->app->scoped(BindResolver::class);
         $this->app->scoped(LeadFormIds::class);
         $this->app->scoped(MediaResolver::class);

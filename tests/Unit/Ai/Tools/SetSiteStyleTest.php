@@ -80,7 +80,7 @@ it('aligns section backgrounds in the same call, and leaves the hero to its vari
     ]));
 
     expect($draft->blocks()[1]['data']['appearance'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockAppearanceDefaults['features'])
+        ->toBe(['tone' => 'base', 'spacing' => 'tight'])
         // No preset says anything about a hero: its variant already decides its
         // weight, and full-bleed-overlay is dark by construction.
         ->and($draft->blocks()[0]['data'])->not->toHaveKey('appearance');
