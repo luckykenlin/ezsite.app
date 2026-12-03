@@ -45,12 +45,7 @@ final class BusinessProfile extends SettingsPage
             return;
         }
 
-        $attributes = $business->attributesToArray();
-
-        // Not a form field, and Livewire can't hydrate the value object.
-        unset($attributes['design_tokens']);
-
-        $this->form->fill($attributes);
+        $this->form->fill($business->attributesToArray());
     }
 
     protected function components(): array

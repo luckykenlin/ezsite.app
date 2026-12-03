@@ -11,9 +11,14 @@ use App\Themes\Definitions\DefaultTheme;
  * staged selection has nowhere to carry a single changed axis.
  */
 it('normalises a selection to the scheme alone, dropping the axes', function (): void {
-    $normalised = TokenSelection::normalise(defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+    $normalised = TokenSelection::normalise([
+        'scheme' => DefaultTheme::WARM_CRAFT,
+        'palette' => 'warm-sand',
+        'font_pair' => 'warm-editorial',
+        'radius' => 'lg',
+    ]);
 
-    expect($normalised)->toBe(['scheme' => 'warm-craft']);
+    expect($normalised)->toBe(['scheme' => DefaultTheme::WARM_CRAFT]);
 });
 
 it('keeps the scheme key even when the selection is empty', function (): void {

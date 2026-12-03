@@ -275,7 +275,7 @@ final class PageEditorPreviewController extends Controller
         // it into tokens, and a draft with no scheme (brand hexes only) draws
         // the saved look with the staged colours.
         return ThemeVariables::styleFor(
-            resolve(CurrentTheme::class)->definition()->tokensFor($tokens, $business->design_tokens),
+            resolve(CurrentTheme::class)->definition()->schemeFor($tokens, $business->scheme)->tokens,
             $business,
             'data-editor-theme-draft',
             // Doubled on purpose — see ThemeVariables::styleFor(). This block

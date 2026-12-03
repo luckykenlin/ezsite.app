@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
-use App\Design\AccentStyle;
-use App\Design\ColorPalette;
-use App\Design\DesignTokens;
-use App\Design\FontPair;
-use App\Design\MotionStyle;
-use App\Design\RadiusScale;
-use App\Design\SectionDivider;
-use App\Design\SpacingDensity;
-use App\Design\TypeStyle;
 use App\Themes\Scheme;
 use App\Themes\Theme;
 use InvalidArgumentException;
@@ -38,8 +29,9 @@ use Spatie\OpeningHours\OpeningHours;
 final readonly class TemplateDefinition
 {
     /**
-     * @param  string  $scheme  the slug of a scheme in `$theme`, the base look
-     *                          the token overrides below are folded onto
+     * @param  string  $scheme  the slug of a scheme in `$theme`; the whole look,
+     *                          used as it is — a template picks a scheme and
+     *                          nothing finer
      * @param  string  $category  the Business `category`, which also seeds the
      *                            per-item photo searches
      * @param  list<array{type: string, data: array<string, mixed>}>  $chrome  header/footer block entries
@@ -61,37 +53,20 @@ final readonly class TemplateDefinition
         public array $photoQueries,
         public DemoProfile $demoProfile,
         public array $extraFields = [],
-        public ?ColorPalette $palette = null,
-        public ?FontPair $fontPair = null,
-        public ?RadiusScale $radius = null,
-        public ?SpacingDensity $density = null,
-        public ?TypeStyle $typeStyle = null,
-        public ?SectionDivider $divider = null,
-        public ?AccentStyle $accent = null,
-        public ?MotionStyle $motion = null,
         public Theme $theme = Theme::Default,
     ) {
         //
     }
 
     /**
-     * The scheme's tokens with this template's overrides folded in — the value
-     * that goes onto `businesses.design_tokens`.
-     *
-     * The scheme MARKER survives an override. A template is a curated
-     * *variation* of a scheme, not a departure from it (there is no per-axis
-     * editor an operator could leave a scheme with), and the marker is what
-     * {@see \App\Themes\ActiveScheme} and the design panel read to know which
-     * scheme's per-block opinions still apply at render. Two WarmCraft
-     * templates with different palettes are the "one system, two different
-     * restaurants" pitch; dropping both markers would lose it.
+     * The scheme this template names, resolved through its theme.
      *
      * Throws on a slug the template's theme does not offer: a template is
      * hand-authored PHP, so that is an authoring error to surface at the first
      * call (`SiteTemplateTest` makes it every template, every run), not a look
      * to silently substitute.
      */
-    public function tokens(): DesignTokens
+    public function resolvedScheme(): Scheme
     {
         $scheme = $this->theme->definition()->scheme($this->scheme);
 
@@ -101,19 +76,7 @@ final readonly class TemplateDefinition
             sprintf('The %s theme has no "%s" scheme.', $this->theme->value, $this->scheme),
         );
 
-        $base = $scheme->tokens;
-
-        return new DesignTokens(
-            scheme: $this->scheme,
-            palette: $this->palette ?? $base->palette,
-            fontPair: $this->fontPair ?? $base->fontPair,
-            radius: $this->radius ?? $base->radius,
-            density: $this->density ?? $base->density,
-            typeStyle: $this->typeStyle ?? $base->typeStyle,
-            divider: $this->divider ?? $base->divider,
-            accent: $this->accent ?? $base->accent,
-            motion: $this->motion ?? $base->motion,
-        );
+        return $scheme;
     }
 
     /**
@@ -136,7 +99,7 @@ final readonly class TemplateDefinition
             'contact_email' => $this->demoProfile->email,
             'contact_phone' => $this->demoProfile->phone,
             'timezone' => $this->demoProfile->timezone,
-            'design_tokens' => $this->tokens(),
+            'scheme' => $this->resolvedScheme()->slug,
         ];
     }
 

@@ -3,10 +3,9 @@
 declare(strict_types=1);
 
 use App\Design\ColorPalette;
-use App\Design\DesignTokens;
 use App\Filament\Tenant\Pages\Design;
 use App\Models\Business;
-use App\Templates\SiteTemplate;
+use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Theme;
 use Livewire\Livewire;
@@ -39,22 +38,20 @@ test('a staged look waits for apply, and nothing reaches the site before it', fu
         ->and($component->instance()->hasStagedStyles())->toBeTrue()
         // ...while the site is still on the saved one. A stray click used to
         // restyle the whole live site with no undo.
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT);
+        ->and(Business::query()->sole()->scheme)->toBe(DefaultTheme::WARM_CRAFT);
 
     $component->call('applySiteStyles')->assertNotified();
 
-    $tokens = Business::query()->sole()->design_tokens;
-
-    expect($tokens->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL)
-        ->and($tokens->palette)->toBe(ColorPalette::Plum)
+    expect(Business::query()->sole()->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL)
         ->and($component->instance()->hasStagedStyles())->toBeFalse();
 });
 
 test('applying brand colours updates the business columns', function (): void {
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
     Business::factory()->create([
         'tenant_id' => $this->tenant->id,
         'brand_primary' => '#111111',
-        'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+        'scheme' => 'house-colours',
     ]);
 
     Livewire::test(Design::class)
@@ -64,39 +61,32 @@ test('applying brand colours updates the business columns', function (): void {
     expect(Business::query()->sole()->brand_primary)->toBe('#ff6b35');
 });
 
-test('the panel opens on the stored tokens, as the site actually has them', function (): void {
-    // Not re-resolved from the slug: a template may provision a scheme with
-    // its own axis overrides, and the panel must show that look, not the
-    // scheme's pure bundle.
-    $provisioned = DesignTokens::fromArray([...defaultScheme(DefaultTheme::CALM_COASTAL)->tokens->toArray(), 'radius' => 'none']);
-    Business::factory()->create(['tenant_id' => $this->tenant->id, 'design_tokens' => $provisioned]);
+test('the panel opens on the saved scheme, as the site actually has it', function (): void {
+    Business::factory()->themed(DefaultTheme::CALM_COASTAL)->create(['tenant_id' => $this->tenant->id]);
 
     $instance = Livewire::test(Design::class)->instance();
 
     expect($instance->activeScheme())->toBe('calm-coastal')
         ->and($instance->styleSelection())->toBe([])
-        ->and($instance->styleTokens()->toArray())->toBe($provisioned->toArray());
+        ->and($instance->styleTokens())->toBe(defaultScheme(DefaultTheme::CALM_COASTAL)->tokens);
 });
 
 /*
- * A brand edit is a colour change, not a scheme pick. It used to stage the
- * saved slug alongside the hex, which this surface's Save then re-applied as
- * the scheme's bare bundle — so editing a DimSumHouse site's red threw away the
- * Brand palette the red was for.
+ * A brand edit is a colour change, not a scheme pick: it stages the hex and no
+ * scheme, so Save leaves the saved scheme where it is.
  */
-test('a brand edit keeps a template s overridden look, staged and saved', function (): void {
-    $provisioned = SiteTemplate::DimSumHouse->definition()->tokens();
-    Business::factory()->create(['tenant_id' => $this->tenant->id, 'design_tokens' => $provisioned]);
+test('a brand edit keeps the saved scheme, staged and saved', function (): void {
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
+    Business::factory()->create(['tenant_id' => $this->tenant->id, 'scheme' => 'house-colours']);
 
     $component = Livewire::test(Design::class)->call('stageBrandColor', 'brand_primary', '#ff6b35');
 
     expect($component->instance()->styleSelection())->toBe(['scheme' => null, 'brand_primary' => '#ff6b35'])
-        ->and($component->instance()->styleTokens()->toArray())->toBe($provisioned->toArray())
-        ->and($component->instance()->activeScheme())->toBe(DefaultTheme::WARM_CRAFT);
+        ->and($component->instance()->activeScheme())->toBe('house-colours');
 
     $component->call('applySiteStyles');
 
-    expect(Business::query()->sole()->design_tokens->toArray())->toBe($provisioned->toArray())
+    expect(Business::query()->sole()->scheme)->toBe('house-colours')
         ->and(Business::query()->sole()->brand_primary)->toBe('#ff6b35');
 });
 

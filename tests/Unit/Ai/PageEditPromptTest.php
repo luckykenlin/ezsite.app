@@ -263,7 +263,7 @@ it('publishes the style menu and where the site currently stands', function (): 
         'make it premium',
         Theme::Default->definition(),
         null,
-        new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)->tokens),
+        new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)),
     );
 
     expect($prompt)->toContain('## Site style')

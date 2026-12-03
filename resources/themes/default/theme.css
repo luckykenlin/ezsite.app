@@ -37,9 +37,8 @@
 @source '../../views/site/**/*.blade.php';
 
 @theme {
-    /* The NeoGrotesque pair's two families (App\Design\FontPair), which is
-       also DesignTokens' default — so a site that has never been restyled
-       gets the same faces here as it does from the per-tenant tag. */
+    /* The NeoGrotesque pair's two families (App\Design\FontPair), the
+       stylesheet's own fallback until the per-tenant tag sets the scheme's. */
     --font-sans:
         'Public Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',

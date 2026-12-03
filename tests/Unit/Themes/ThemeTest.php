@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Design\DesignTokens;
 use App\Filament\Fabricator\BlockRegistry;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
@@ -78,13 +77,13 @@ test('a theme definition answers its schemes by slug, and the first is the defau
 
 /*
  * The scheme map is keyed data, so three things the type system cannot say
- * have to be said here: the key and the scheme agree, the tokens point back at
- * the scheme they came from (that slug is what `businesses.design_tokens`
- * stores, and `ThemeDefinition::scheme()` is how it is read back), and there
+ * have to be said here: the key and the scheme agree, the slug is what
+ * `businesses.scheme` stores (`ThemeDefinition::scheme()` is how it is read
+ * back), and there
  * is at least one — every design surface lists them, and the validator's
  * fallback is the first.
  */
-test('every theme carries at least one complete, self-referencing scheme under its own slug', function (): void {
+test('every theme carries at least one complete scheme under its own slug', function (): void {
     foreach (Theme::cases() as $theme) {
         $schemes = $theme->definition()->schemes;
 
@@ -92,7 +91,6 @@ test('every theme carries at least one complete, self-referencing scheme under i
 
         foreach ($schemes as $slug => $scheme) {
             expect($scheme->slug)->toBe($slug)
-                ->and($scheme->tokens->scheme)->toBe($slug)
                 ->and($scheme->label)->not->toBeEmpty()
                 ->and($scheme->description)->not->toBeEmpty()
                 ->and($scheme->vibes)->not->toBeEmpty();
@@ -208,34 +206,25 @@ test('every scheme only shapes page block types of its theme, never chrome, a he
 });
 
 /*
- * A staged selection carries a slug and brand hexes, never axes, so every
- * reader that draws it resolves the slug here. The fallback is the SAVED
- * tokens, not the default scheme: a brand-only selection means "the look you
- * have, with these colours", and a retired slug keeps showing what is on disk.
+ * The one answer to "which scheme is current": a staged selection's slug, else
+ * the saved slug, else the theme's default. The tokens are `->tokens` on the
+ * answer, so a page's layout and its colours can never disagree. A brand-only
+ * selection keeps the saved look; a retired or unset slug lands on the default.
  */
-test('a theme definition resolves a staged selection to tokens, falling back to the saved look', function (): void {
+test('a theme definition resolves the current scheme, staged draft first, then saved, then the default', function (): void {
     $definition = Theme::Default->definition();
-    $saved = DesignTokens::default();
-
-    expect($definition->tokensFor(['scheme' => DefaultTheme::BOLD_EDITORIAL], $saved))
-        ->toBe($definition->scheme(DefaultTheme::BOLD_EDITORIAL)?->tokens)
-        ->and($definition->tokensFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($saved)
-        ->and($definition->tokensFor(['scheme' => 'retired-look'], $saved))->toBe($saved)
-        ->and($definition->tokensFor([], $saved))->toBe($saved);
-});
-
-/*
- * The scheme a page lays out from follows the same slug resolution as the
- * tokens it paints with: the staged draft's, else the saved look's own.
- */
-test('a theme definition resolves the scheme a page lays out from, staged draft first', function (): void {
-    $definition = Theme::Default->definition();
-    $saved = $definition->scheme(DefaultTheme::CALM_COASTAL)?->tokens ?? DesignTokens::default();
+    $saved = DefaultTheme::CALM_COASTAL;
 
     expect($definition->schemeFor(['scheme' => DefaultTheme::BOLD_EDITORIAL], $saved))->toBe($definition->scheme(DefaultTheme::BOLD_EDITORIAL))
-        ->and($definition->schemeFor(['scheme' => 'retired-look'], $saved))->toBe($definition->scheme(DefaultTheme::CALM_COASTAL))
-        ->and($definition->schemeFor([], $saved))->toBe($definition->scheme(DefaultTheme::CALM_COASTAL))
-        ->and($definition->schemeFor([], DesignTokens::default()))->toBeNull();
+        ->and($definition->schemeFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor(['scheme' => 'retired-look'], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor([], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor([], 'retired-look'))->toBe($definition->defaultScheme())
+        ->and($definition->schemeFor([], null))->toBe($definition->defaultScheme());
+});
+
+test('a scheme describes itself in one line for the assistant', function (): void {
+    expect(defaultScheme(DefaultTheme::CALM_COASTAL)->describe())->toBe('calm-coastal ('.defaultScheme(DefaultTheme::CALM_COASTAL)->label.')');
 });
 
 /*

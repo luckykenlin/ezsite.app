@@ -60,7 +60,7 @@ it('builds an account, a tenant and a whole draft site for every template', func
         expect($business->name)->toBe('Jade Pearl')
             ->and($business->category)->toBe($definition->category)
             ->and($business->contact_email)->toBe('owner@jadepearl.test')
-            ->and($business->design_tokens->toArray())->toBe($definition->tokens()->toArray())
+            ->and($business->scheme)->toBe($definition->scheme)
             ->and(Location::query()->sole()->label)->toBe('Jade Pearl')
             // The template's street address belongs to its invented business;
             // blank beats wrong, and the location form is one click away.

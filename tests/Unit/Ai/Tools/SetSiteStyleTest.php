@@ -5,8 +5,6 @@ declare(strict_types=1);
 use App\Ai\PageDraft;
 use App\Ai\SiteStyleDraft;
 use App\Ai\Tools\SetSiteStyle;
-use App\Design\DesignTokens;
-use App\Templates\SiteTemplate;
 use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Theme;
@@ -15,7 +13,7 @@ use Laravel\Ai\Tools\Request;
 
 function styleDraft(): SiteStyleDraft
 {
-    return new SiteStyleDraft(DesignTokens::default());
+    return new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL));
 }
 
 function styleTool(SiteStyleDraft $style, PageDraft $draft): SetSiteStyle
@@ -36,7 +34,7 @@ it('stages a scheme chosen by name', function (): void {
 
     $result = styleTool($style, styleableDraft())->handle(new Request(['scheme' => 'warm-craft']));
 
-    expect($style->current()->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($style->current()->slug)->toBe(DefaultTheme::WARM_CRAFT)
         ->and($style->toArray())->toBe(['scheme' => DefaultTheme::WARM_CRAFT])
         // The model has to relay both facts, so the tool result states them.
         ->and($result)->toContain('affects every page')
@@ -116,14 +114,13 @@ it('refuses brand hexes on a look that does not use brand colours, naming none w
 });
 
 it('stages a brand hex on a brand-palette look without changing the look', function (): void {
-    // DimSumHouse: WarmCraft's marker on the Brand palette — the template
-    // override a staged scheme would have wiped.
-    $saved = SiteTemplate::DimSumHouse->definition()->tokens();
-    $style = new SiteStyleDraft($saved);
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
+
+    $style = new SiteStyleDraft(brandSchemeTheme()->schemes['house-colours']);
 
     $result = styleTool($style, styleableDraft())->handle(new Request(['brand_primary' => '#1A2B3C']));
 
-    expect($style->current())->toBe($saved)
+    expect($style->current()->slug)->toBe('house-colours')
         // Lower-cased by the validity gate, like the businesses columns store
         // it — and no scheme: the look stays the one on disk.
         ->and($style->toArray())->toBe(['brand_primary' => '#1a2b3c'])

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Themes;
 
-use App\Design\DesignTokens;
-
 /**
  * One theme's complete design contract: which block types it draws, how each
  * may be laid out, and the stylesheet that paints them.
@@ -22,8 +20,8 @@ use App\Design\DesignTokens;
  * from a shared base list on purpose — a theme that wants a type says so.
  *
  * `$schemes` is the theme's menu of curated looks ({@see Scheme}), keyed by
- * slug in display order; the first is what a site on this theme gets when a
- * stored slug no longer resolves. A theme with no schemes is not a theme —
+ * slug in display order; the first is what a site on this theme gets when it has no
+ * stored slug or a stored slug no longer resolves. A theme with no schemes is not a theme —
  * every design surface lists them — and `ThemeTest` requires at least one.
  *
  * `$pages` is the theme's set of designed starting pages ({@see ThemePage}),
@@ -110,41 +108,32 @@ final readonly class ThemeDefinition
     }
 
     /**
-     * The tokens a staged design selection stands for: the named scheme's
-     * bundle, or `$saved` when the selection names no scheme or one this theme
-     * does not offer.
+     * The scheme a site follows — the ONE answer to "which scheme is current",
+     * and so the one place a slug becomes a look: the staged selection's, else
+     * the business's saved slug, else the theme's default.
      *
      * A selection ({@see \App\Design\TokenSelection::normalise()}) carries only
      * a slug and brand hexes, never axes, so every reader that needs to DRAW
      * it — the canvas preview, the panel's own specimen backdrop, the chat
-     * turn's seeded style — has to resolve the slug through a theme. One method
-     * here rather than three copies of the same `is_string` + null-coalesce, and
-     * here rather than in `App\Design`, which must stay unaware of themes.
+     * turn's seeded style, the page render itself ({@see ActiveScheme}) — resolves
+     * the slug here. The tokens are `->tokens` on the answer, never stored: a
+     * business keeps a slug, and a section's layout and its colours can never
+     * come from two different schemes.
      *
-     * Falls back to the SAVED tokens, not the default scheme: a brand-only
-     * selection means "the look you have, with these colours", and a slug a
-     * theme switch retired should keep showing what is on disk until the
-     * operator picks again.
+     * Always a scheme. A brand-only selection means "the look you have, with
+     * these colours", and a saved slug that is null (no look chosen yet) or that
+     * this theme does not offer (a retired scheme, another theme's) lands on the
+     * default scheme, the look a new site on this theme opens with.
      *
      * @param  array<array-key, mixed>  $selection
      */
-    public function tokensFor(array $selection, DesignTokens $saved): DesignTokens
+    public function schemeFor(array $selection, ?string $saved): Scheme
     {
-        return $this->selectedScheme($selection)->tokens ?? $saved;
-    }
+        $slug = $selection['scheme'] ?? null;
 
-    /**
-     * The scheme a page renders its STRUCTURE from: the staged selection's, or
-     * the saved look's own. The same slug resolution as {@see tokensFor()}, so a
-     * section's layout and its colours can never come from two different
-     * schemes while a draft is being previewed.
-     *
-     * @param  array<array-key, mixed>  $selection
-     */
-    public function schemeFor(array $selection, DesignTokens $saved): ?Scheme
-    {
-        return $this->selectedScheme($selection)
-            ?? ($saved->scheme === null ? null : $this->scheme($saved->scheme));
+        return (is_string($slug) ? $this->scheme($slug) : null)
+            ?? ($saved === null ? null : $this->scheme($saved))
+            ?? $this->defaultScheme();
     }
 
     /**
@@ -154,15 +143,5 @@ final readonly class ThemeDefinition
     public function defaultScheme(): Scheme
     {
         return array_first($this->schemes);
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $selection
-     */
-    private function selectedScheme(array $selection): ?Scheme
-    {
-        $slug = $selection['scheme'] ?? null;
-
-        return is_string($slug) ? $this->scheme($slug) : null;
     }
 }

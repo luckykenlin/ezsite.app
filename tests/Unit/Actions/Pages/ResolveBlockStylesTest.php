@@ -16,7 +16,7 @@ use App\Themes\Definitions\DefaultTheme;
 function resolveUnder(string $scheme, array $blocks): array
 {
     $tenant = Tenant::factory()->create();
-    test()->createTenantBusiness($tenant, ['design_tokens' => defaultScheme($scheme)->tokens]);
+    test()->createTenantBusiness($tenant, ['scheme' => $scheme]);
 
     return test()->runInTenant($tenant, fn (): array => resolve(ResolveBlockStyles::class)->handle($blocks));
 }
@@ -109,7 +109,7 @@ it('is idempotent, so a fragment cut from a resolved page resolves to itself', f
     ]);
 
     $tenant = Tenant::factory()->create();
-    $this->createTenantBusiness($tenant, ['design_tokens' => defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL)->tokens]);
+    $this->createTenantBusiness($tenant, ['scheme' => DefaultTheme::PROFESSIONAL_MINIMAL]);
 
     expect($this->runInTenant($tenant, fn (): array => resolve(ResolveBlockStyles::class)->handle([$once[1]])))->toBe([$once[1]]);
 });

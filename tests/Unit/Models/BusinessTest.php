@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Design\ColorPalette;
 use App\Models\Business;
 use App\Models\Location;
 use App\Models\Media;
@@ -102,7 +101,7 @@ test('to array', function (): void {
             'brand_primary',
             'brand_secondary',
             'brand_accent',
-            'design_tokens',
+            'scheme',
             'contact_email',
             'contact_phone',
             'website_url',
@@ -142,7 +141,7 @@ test('logoUrl prefers the media-library pick and falls back to the legacy upload
         ->and($none)->toBeNull();
 });
 
-test('design tokens are cast to the value object', function (): void {
+test('a business stores its scheme as a slug', function (): void {
     $tenant = Tenant::factory()->create();
 
     $business = $this->runInTenant($tenant, fn (): Business => Business::factory()
@@ -150,45 +149,13 @@ test('design tokens are cast to the value object', function (): void {
         ->create(['tenant_id' => $tenant->id]));
     $business = Business::query()->findOrFail($business->getKey());
 
-    expect($business->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT)
-        ->and($business->design_tokens->palette)->toBe(ColorPalette::WarmSand);
+    expect($business->scheme)->toBe(DefaultTheme::WARM_CRAFT);
 });
 
-test('malformed stored design tokens hydrate as the defaults', function (): void {
+test('a business with no scheme stores null', function (): void {
     $tenant = Tenant::factory()->create();
     $business = $this->runInTenant($tenant, fn (): Business => Business::factory()->create(['tenant_id' => $tenant->id]));
-
-    // A JSON scalar — jsonb rejects broken syntax outright, so a non-array
-    // document is the malformed shape that can actually survive in the column.
-    // It exercises the cast's own reads-never-fail guard (the value object's
-    // leniency for valid-but-unknown values is covered in DesignTokensTest).
-    $this->runInTenant($tenant, function () use ($business): void {
-        Business::query()->whereKey($business->getKey())->update(['design_tokens' => '"not-an-object"']);
-    });
     $business = Business::query()->findOrFail($business->getKey());
 
-    expect($business->design_tokens->palette)->toBe(ColorPalette::Default)
-        ->and($business->design_tokens->scheme)->toBeNull();
-});
-
-test('design tokens can be reset to null, hydrating as the defaults', function (): void {
-    $tenant = Tenant::factory()->create();
-    $business = $this->runInTenant($tenant, fn (): Business => Business::factory()
-        ->themed(DefaultTheme::WARM_CRAFT)
-        ->create(['tenant_id' => $tenant->id]));
-
-    $this->runInTenant($tenant, fn (): bool => $business->update(['design_tokens' => null]));
-    $business = Business::query()->findOrFail($business->getKey());
-
-    expect($business->design_tokens->scheme)->toBeNull()
-        ->and($business->design_tokens->palette)->toBe(ColorPalette::Default);
-});
-
-test('design tokens reject raw array assignment', function (): void {
-    $tenant = Tenant::factory()->create();
-    $business = $this->runInTenant($tenant, fn (): Business => Business::factory()->create(['tenant_id' => $tenant->id]));
-
-    expect(function () use ($tenant, $business): void {
-        $this->runInTenant($tenant, fn (): bool => $business->update(['design_tokens' => ['palette' => 'ocean']]));
-    })->toThrow(InvalidArgumentException::class);
+    expect($business->scheme)->toBeNull();
 });

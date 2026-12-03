@@ -15,7 +15,7 @@ use App\Themes\Definitions\DefaultTheme;
  */
 it('re-skins every page on a scheme switch and restores it on the way back, without rewriting a page', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $business = $this->createTenantBusiness($tenant, ['logo_path' => null, 'design_tokens' => defaultScheme(DefaultTheme::CALM_COASTAL)->tokens], 0);
+    $business = $this->createTenantBusiness($tenant, ['logo_path' => null, 'scheme' => DefaultTheme::CALM_COASTAL], 0);
     $this->createTenantPage($tenant, [
         ['type' => 'features', 'data' => ['heading' => 'Why us']],
         ['type' => 'gallery', 'data' => ['heading' => 'Our work']],

@@ -85,10 +85,12 @@ final class FilamentServiceProvider extends ServiceProvider
                 return new HtmlString($stylesheet);
             }
 
+            $tokens = resolve(CurrentTheme::class)->definition()->schemeFor([], $business->scheme)->tokens;
+
             return new HtmlString(
                 $stylesheet
-                .resolve(Vite::class)->fonts($business->design_tokens->fontPair->viteAliases())
-                .ThemeVariables::style($business)->toHtml()
+                .resolve(Vite::class)->fonts($tokens->fontPair->viteAliases())
+                .ThemeVariables::styleFor($tokens, $business)->toHtml()
                 .Favicon::links($business)->toHtml(),
             );
         });

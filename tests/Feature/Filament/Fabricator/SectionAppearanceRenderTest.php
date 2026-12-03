@@ -3,11 +3,15 @@
 declare(strict_types=1);
 
 use App\Models\Tenant;
+use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 use Illuminate\Testing\TestResponse;
 
 /**
  * The shared `<x-site.section>` shell, from the render side.
+ *
+ * `renderBlock()` runs on a scheme with no opinions (a site with none follows
+ * the theme's default scheme), so what is pinned is the block's own contract.
  *
  * The first test is the whole justification for the shell's design: every page
  * block view used to hard-code its own background and padding, and adopting the
@@ -17,11 +21,12 @@ use Illuminate\Testing\TestResponse;
  */
 function renderBlock(array $block, int $locations = 0): TestResponse
 {
+    app()->instance(CurrentTheme::class, new CurrentTheme(bareSchemeTheme()));
     $tenant = Tenant::factory()->withDomain('acme')->create();
 
     test()->createTenantBusiness(
         $tenant,
-        ['name' => 'Corner Cafe', 'tagline' => 'Best brews in town', 'logo_path' => null],
+        ['name' => 'Corner Cafe', 'tagline' => 'Best brews in town', 'logo_path' => null, 'scheme' => 'bare'],
         $locations,
     );
 
@@ -40,7 +45,7 @@ function renderUnderScheme(array $block, string $scheme): TestResponse
 {
     $tenant = Tenant::factory()->withDomain('acme')->create();
 
-    test()->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'design_tokens' => defaultScheme($scheme)->tokens], 0);
+    test()->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'scheme' => $scheme], 0);
     test()->createTenantPage($tenant, [$block]);
 
     return test()->get(sprintf('http://acme.%s/', test()->centralDomain()))->assertOk();
@@ -56,7 +61,7 @@ function renderBlocks(array $blocks, string $subdomain, ?string $scheme = null):
     test()->createTenantBusiness($tenant, [
         'name' => 'Corner Cafe',
         'logo_path' => null,
-        ...($scheme === null ? [] : ['design_tokens' => defaultScheme($scheme)->tokens]),
+        ...($scheme === null ? [] : ['scheme' => $scheme]),
     ], 0);
     test()->createTenantPage($tenant, $blocks);
 

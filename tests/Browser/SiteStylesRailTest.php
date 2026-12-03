@@ -106,7 +106,7 @@ it('repaints the canvas when a scheme is clicked, without saving', function (): 
     JS);
 
     expect($palette)->toBe(defaultScheme(DefaultTheme::NIGHT_LOUNGE)->tokens->palette->colors()['--color-base-100'])
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::PROFESSIONAL_MINIMAL);
+        ->and(Business::query()->sole()->scheme)->toBe(DefaultTheme::PROFESSIONAL_MINIMAL);
 
     $browser->assertNoJavaScriptErrors();
 });

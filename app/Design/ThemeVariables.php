@@ -48,11 +48,6 @@ final class ThemeVariables
         ];
     }
 
-    public static function style(Business $business): HtmlString
-    {
-        return self::styleFor($business->design_tokens, $business);
-    }
-
     /**
      * `$selector` exists for the editor's canvas, which layers an unsaved draft
      * over the saved theme. Both are `:root` blocks, so which one wins comes

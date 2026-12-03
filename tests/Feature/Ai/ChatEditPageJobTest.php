@@ -308,7 +308,7 @@ it('publishes a staged site style for the editor to pick up', function (): void 
 
     expect($turn['design'])->toBe(['scheme' => 'warm-craft'])
         // And still nothing written — the operator applies it from the rail.
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        ->and(Business::query()->sole()->scheme)->toBeNull();
 });
 
 it('publishes no style for a turn that only touched content', function (): void {

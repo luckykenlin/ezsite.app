@@ -17,8 +17,9 @@ use App\Design\DesignTokens;
  * theme with no such view was always one theme away from falling over. Keyed
  * data on {@see ThemeDefinition} rather than an enum per theme, because a
  * theme's schemes are enumerated through the theme (the design panel lists
- * `definition()->schemes`), never statically — and the slug is what the tokens
- * store ({@see DesignTokens::$scheme}), which is why the two must agree.
+ * `definition()->schemes`), never statically. The slug is what a business stores
+ * (`businesses.scheme`); the tokens live only here and are read through the
+ * scheme at render.
  *
  * Pure data. The behaviour that reads it — resolving a page's blocks at
  * render, saving a selection, grounding the assistant — lives on
@@ -28,8 +29,7 @@ use App\Design\DesignTokens;
 final readonly class Scheme
 {
     /**
-     * @param  DesignTokens  $tokens  the eight-axis bundle; its `scheme` must
-     *                                equal `$slug`, which `ThemeTest` enforces
+     * @param  DesignTokens  $tokens  the eight-axis bundle
      * @param  array<string, string>  $blockVariantDefaults  `type => variant`,
      *                                                       one entry for every
      *                                                       variant-bearing
@@ -57,5 +57,16 @@ final readonly class Scheme
         public array $vibes = [],
     ) {
         //
+    }
+
+    /**
+     * This scheme in one line for the chat assistant, which needs to know where
+     * the site currently stands before it can act on "make it warmer".
+     * The one wording, so the prompt and the tool's reply cannot describe the
+     * same scheme differently.
+     */
+    public function describe(): string
+    {
+        return $this->slug.' ('.$this->label.')';
     }
 }

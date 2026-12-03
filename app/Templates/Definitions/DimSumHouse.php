@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Templates\Definitions;
 
-use App\Design\ColorPalette;
 use App\Enums\PhotoCategory;
 use App\StockPhotos\PhotoOrientation;
 use App\Templates\DemoProfile;
@@ -23,12 +22,9 @@ use App\Themes\Definitions\DefaultTheme;
  * home page is built around the offerings `menu-card` variant at full size:
  * course tabs, dietary flags, and the Peking duck in the spotlight.
  *
- * WarmCraft for its editorial serif and per-block opinions, but on the Brand
- * palette rather than WarmSand: the preset's terracotta cannot say "banquet",
- * so the brand hexes below — lacquer red, ink, true gold — become the palette
- * itself, which is exactly the "one system, two different restaurants" case
- * the TemplateDefinition::tokens() docblock pitches. The menu card mixes its
- * paper from base and accent, so the gold turns its frame to gilt edges.
+ * WarmCraft for its editorial serif and per-block opinions. The menu card mixes
+ * its paper from base and accent, so the accent colour turns its frame to gilt
+ * edges.
  */
 final readonly class DimSumHouse
 {
@@ -45,7 +41,6 @@ final readonly class DimSumHouse
             photoQueries: self::photoQueries(),
             demoProfile: self::demoProfile(),
             extraFields: self::extraFields(),
-            palette: ColorPalette::Brand,
         );
     }
 

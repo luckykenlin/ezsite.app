@@ -141,7 +141,7 @@ final readonly class SetSiteStyle implements Tool
         // other they would be staged, saved and never seen — a silent no-op
         // the model would still report as done — so the call is refused whole,
         // judged against the look it would land on.
-        $landsOn = $scheme instanceof Scheme ? $scheme->tokens : $this->style->current();
+        $landsOn = ($scheme ?? $this->style->current())->tokens;
 
         if ($brand !== [] && $landsOn->palette !== ColorPalette::Brand) {
             return $this->draft->reply($this->brandRefusal($definition->schemes));

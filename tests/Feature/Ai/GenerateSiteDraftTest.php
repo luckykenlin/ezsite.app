@@ -71,7 +71,7 @@ it("persists a draft home page that stores the model's layout choices and none o
         ->and($page->blocks[2]['data'])->not->toHaveKeys(['variant', 'appearance'])
         // The AI-authored bind was stripped; omission = primary location.
         ->and($page->blocks[2]['data'])->not->toHaveKey('bind')
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT);
+        ->and(Business::query()->sole()->scheme)->toBe(DefaultTheme::WARM_CRAFT);
 
     SiteDraftAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->contains('Corner Cafe'));
 });

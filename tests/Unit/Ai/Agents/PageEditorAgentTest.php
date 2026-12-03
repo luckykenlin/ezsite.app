@@ -18,12 +18,12 @@ use App\Ai\Tools\SetBlockImage;
 use App\Ai\Tools\SetBlockVariant;
 use App\Ai\Tools\SetSiteStyle;
 use App\Ai\Tools\UpdateBlockContent;
-use App\Design\DesignTokens;
 use App\Enums\ChatMode;
 use App\Enums\ChatRole;
 use App\Models\Page;
 use App\Models\PageChatMessage;
 use App\Models\Tenant;
+use App\Themes\Definitions\DefaultTheme;
 use Laravel\Ai\Messages\UserMessage;
 use Laravel\Ai\Tools\Request;
 
@@ -69,7 +69,7 @@ it('withholds every tool in Ask mode and overlays the advisory instructions', fu
     $agent = new PageEditorAgent(
         new PageDraft([]),
         Page::factory()->make(['id' => 1]),
-        new SiteStyleDraft(DesignTokens::default()),
+        new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)),
         mode: ChatMode::Ask,
     );
 
@@ -90,7 +90,7 @@ it('withholds every tool in Ask mode and overlays the advisory instructions', fu
  * saves the tool's schema tokens on every turn of a profile-less tenant.
  */
 it('adds the site-style verb only when a style draft is supplied', function (): void {
-    $tools = editorAgent(new PageDraft([]), style: new SiteStyleDraft(DesignTokens::default()))->tools();
+    $tools = editorAgent(new PageDraft([]), style: new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)))->tools();
 
     expect(array_map(fn (object $tool): string => $tool::class, $tools))->toContain(SetSiteStyle::class);
 });

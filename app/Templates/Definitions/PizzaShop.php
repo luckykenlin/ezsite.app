@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Templates\Definitions;
 
-use App\Design\ColorPalette;
-use App\Design\FontPair;
 use App\Enums\PhotoCategory;
 use App\StockPhotos\PhotoOrientation;
 use App\Templates\DemoProfile;
@@ -20,17 +18,12 @@ use App\Themes\Definitions\DefaultTheme;
  * Structurally this is {@see ChineseRestaurant}: a shopfront with a
  * Location-bound contact section, priced offerings driven by wizard answers,
  * and a photograph doing the selling above the fold. What makes it worth
- * shipping as a second restaurant is that it runs on the SAME preset with two
- * tokens swapped.
+ * shipping as a second restaurant is that it runs on WarmCraft as it is.
  *
- * WarmCraft, with `palette: Sunset` and `fontPair: Signage`. Everything
- * that gives WarmCraft its manner is untouched — large radii, spacious rhythm,
- * curved section dividers, flat accents — so the two sites share a posture and
- * a sense of room. The swap only changes temperature: warm sand and an elegant
- * serif read as a quiet dining room with cloth on the tables, while sunset over
- * a rounded face reads as a counter, a queue and an oven you can see from the
- * door. Same system, two different restaurants, and the preset marker survives
- * the override so both keep WarmCraft's per-block opinions.
+ * WarmCraft's manner — large radii, spacious rhythm, curved section dividers,
+ * flat accents — is left alone, and the photographs, copy and brand hexes do
+ * the work of making it a counter, a queue and an oven you can see from the
+ * door rather than a dining room with cloth on the tables.
  */
 final readonly class PizzaShop
 {
@@ -47,8 +40,6 @@ final readonly class PizzaShop
             photoQueries: self::photoQueries(),
             demoProfile: self::demoProfile(),
             extraFields: self::extraFields(),
-            palette: ColorPalette::Sunset,
-            fontPair: FontPair::Signage,
         );
     }
 

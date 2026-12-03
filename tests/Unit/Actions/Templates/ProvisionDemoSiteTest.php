@@ -36,9 +36,7 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
         expect($business->name)->toBe($definition->demoProfile->name)
             ->and($business->category)->toBe($definition->category)
             ->and($business->brand_primary)->toBe($definition->brandPrimary)
-            // The MERGED tokens, so a template that overrides one axis of its
-            // preset keeps the override — and keeps the preset marker with it.
-            ->and($business->design_tokens->toArray())->toBe($definition->tokens()->toArray())
+            ->and($business->scheme)->toBe($definition->scheme)
             ->and(Location::query()->sole()->city)->toBe($definition->demoProfile->city)
             ->and($pages)->toHaveSameSize($definition->pages)
             ->and($pages->pluck('status')->unique()->all())->toBe([PageStatus::Published])

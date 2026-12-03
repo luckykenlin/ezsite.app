@@ -46,13 +46,13 @@ final class BusinessFactory extends Factory
     /**
      * A business on one of a theme's schemes, by slug — the default theme's
      * unless told otherwise. Throws on a slug the theme does not offer, so a
-     * test cannot silently build a business with no tokens.
+     * test cannot silently build a business on no scheme.
      */
     public function themed(string $scheme = DefaultTheme::WARM_CRAFT, Theme $theme = Theme::Default): self
     {
         $resolved = $theme->definition()->scheme($scheme)
             ?? throw new InvalidArgumentException(sprintf('The %s theme has no "%s" scheme.', $theme->value, $scheme));
 
-        return $this->state(fn (): array => ['design_tokens' => $resolved->tokens]);
+        return $this->state(fn (): array => ['scheme' => $resolved->slug]);
     }
 }

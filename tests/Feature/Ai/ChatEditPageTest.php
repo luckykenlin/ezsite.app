@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Actions\Pages\ChatEditPage;
 use App\Actions\SaveSiteChrome;
 use App\Ai\Agents\PageEditorAgent;
-use App\Design\DesignTokens;
 use App\Enums\ChatRole;
 use App\Enums\PageStatus;
 use App\Models\Business;
@@ -15,7 +14,6 @@ use App\Models\PageChatMessage;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Templates\SiteTemplate;
 use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 use Illuminate\Support\Facades\Log;
@@ -411,13 +409,13 @@ it('shows only as much transcript as the assistant remembers, oldest first', fun
 
 /*
  * The safety property of the whole design feature: a turn that restyles the site
- * must NOT write it. Tokens are site-scoped and ThemeVariables::style() reads the
- * saved ones on every public render, so a write here would repaint a live website
+ * must NOT write it. The scheme is site-scoped and the page render reads the
+ * saved one on every public request, so a write here would repaint a live website
  * while its owner was still reading the reply. The turn hands back a staged style
  * and the operator applies it themselves.
  */
 it('stages a site style without writing it to the business', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['scheme' => 'warm-craft']),
@@ -430,19 +428,18 @@ it('stages a site style without writing it to the business', function (): void {
     // resolves through the current theme.
     expect($result['design'])->toBe(['scheme' => DefaultTheme::WARM_CRAFT])
         // Untouched on disk — the "Apply to site" click is what writes it.
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        ->and(Business::query()->sole()->scheme)->toBeNull();
 });
 
 /*
  * "把主色换成深蓝" end to end: a named colour becomes a staged brand hex — and
  * still nothing on disk until "Apply to site". The look itself does not move,
  * and no scheme rides along: the draft is the hex alone, so applying it cannot
- * re-apply a scheme over the template's own palette (DimSumHouse: WarmCraft's
- * marker on the Brand palette).
+ * switch the scheme the site is on.
  */
 it('stages an exact brand colour the operator named, unwritten, on a brand-palette look', function (): void {
-    $provisioned = SiteTemplate::DimSumHouse->definition()->tokens();
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => $provisioned, 'brand_primary' => null], 0);
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
+    $this->createTenantBusiness($this->tenant, ['scheme' => 'house-colours', 'brand_primary' => null], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -453,7 +450,7 @@ it('stages an exact brand colour the operator named, unwritten, on a brand-palet
 
     expect($result['design'])->toBe(['brand_primary' => '#16305e'])
         ->and(Business::query()->sole()->brand_primary)->toBeNull()
-        ->and(Business::query()->sole()->design_tokens->toArray())->toBe($provisioned->toArray());
+        ->and(Business::query()->sole()->scheme)->toBe('house-colours');
 });
 
 /*
@@ -462,7 +459,7 @@ it('stages an exact brand colour the operator named, unwritten, on a brand-palet
  * stages nothing — the operator is not offered an Apply that changes nothing.
  */
 it('stages nothing for a brand colour on a look that does not use brand colours', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default(), 'brand_primary' => null], 0);
+    $this->createTenantBusiness($this->tenant, ['brand_primary' => null], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -487,13 +484,13 @@ it('reports no staged style when the turn only edited content', function (): voi
  * Cross-turn continuity: "and make the main colour navy" after an unapplied
  * "make it bold" must refine the bold preview the operator is looking at — the
  * turn seeds from the editor's chat-staged draft, resolving its slug through
- * the theme, instead of restarting from the saved tokens.
+ * the theme, instead of restarting from the saved scheme.
  */
 it('refines a still-unapplied style from an earlier turn instead of restarting', function (): void {
     // The seeded scheme has to be on the Brand palette for a brand hex to
     // land on it; the default theme has none, so the test theme adds one.
     app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -541,7 +538,7 @@ it('does not re-stage a seeded style the turn left alone', function (): void {
 });
 
 /*
- * Without a Business row there is nowhere for tokens to live, so the tool is not
+ * Without a Business row there is nowhere for a style to live, so the tool is not
  * offered at all — mirroring DesignAction::visible(hasBusinessProfile()). A call
  * the model cannot diagnose is worse than a verb it never sees.
  */
@@ -557,7 +554,7 @@ it('withholds the site-style tool when the tenant has no business profile', func
  * returns the blocks unchanged.
  */
 it('discards a half-chosen style when the turn fails', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     Log::spy();
 
@@ -570,7 +567,7 @@ it('discards a half-chosen style when the turn fails', function (): void {
     expect($result['failed'])->toBeTrue()
         ->and($result['design'])->toBeNull()
         ->and($result['blocks'])->toBe(chatBlocks())
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        ->and(Business::query()->sole()->scheme)->toBeNull();
 });
 
 /*

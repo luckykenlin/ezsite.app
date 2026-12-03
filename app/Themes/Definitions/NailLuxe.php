@@ -42,7 +42,7 @@ use App\Themes\ThemePage;
  * theme's look inside this one. `credentials` is this theme's own block.
  *
  * Scheme slugs are constants for the same reason {@see DefaultTheme}'s are:
- * they are what `businesses.design_tokens` stores under `scheme`.
+ * they are what `businesses.scheme` stores.
  */
 final readonly class NailLuxe
 {
@@ -183,7 +183,7 @@ final readonly class NailLuxe
                 description: 'Blush walls, deep plum ink and a condensed serif — the signature boutique studio.',
                 // The one scheme that moves: sections settle in as you scroll,
                 // which suits the slow, appointment-only register of the look.
-                tokens: new DesignTokens(self::BLUSH_PLUM, ColorPalette::Blush, FontPair::QuietSerif, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Refined, divider: SectionDivider::None, accent: AccentStyle::Flat, motion: MotionStyle::Reveal),
+                tokens: new DesignTokens(ColorPalette::Blush, FontPair::QuietSerif, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Refined, divider: SectionDivider::None, accent: AccentStyle::Flat, motion: MotionStyle::Reveal),
                 blockVariantDefaults: ['header' => 'studio', 'footer' => 'card', 'hero' => 'arch', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'arch-grid', 'testimonials' => 'cards', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'muted', 'spacing' => 'airy'],
@@ -203,7 +203,7 @@ final readonly class NailLuxe
                 slug: self::CREAM_SAGE,
                 label: 'Cream & sage',
                 description: 'Cream linen, sage green and a warm editorial serif — the natural, non-toxic studio.',
-                tokens: new DesignTokens(self::CREAM_SAGE, ColorPalette::Sage, FontPair::WarmEditorial, RadiusScale::Full, SpacingDensity::Spacious, typeStyle: TypeStyle::Classic, divider: SectionDivider::None, accent: AccentStyle::Flat),
+                tokens: new DesignTokens(ColorPalette::Sage, FontPair::WarmEditorial, RadiusScale::Full, SpacingDensity::Spacious, typeStyle: TypeStyle::Classic, divider: SectionDivider::None, accent: AccentStyle::Flat),
                 blockVariantDefaults: ['header' => 'centered', 'footer' => 'card', 'hero' => 'editorial', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'mosaic', 'testimonials' => 'cards', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'base', 'spacing' => 'airy'],
@@ -223,7 +223,7 @@ final readonly class NailLuxe
                 slug: self::IVORY_NOIR,
                 label: 'Ivory & noir',
                 description: 'Ivory paper, black lacquer and a high-contrast didone — the couture nail atelier.',
-                tokens: new DesignTokens(self::IVORY_NOIR, ColorPalette::Ivory, FontPair::HighContrast, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Editorial, divider: SectionDivider::None, accent: AccentStyle::Flat),
+                tokens: new DesignTokens(ColorPalette::Ivory, FontPair::HighContrast, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Editorial, divider: SectionDivider::None, accent: AccentStyle::Flat),
                 blockVariantDefaults: ['header' => 'studio', 'footer' => 'card', 'hero' => 'arch', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'mosaic', 'testimonials' => 'spotlight', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'base', 'spacing' => 'airy'],

@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use App\Actions\Pages\CachePageEditorPreview;
-use App\Design\DesignTokens;
 use App\Models\Business;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\RunInTenant;
+use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 
 /**
@@ -224,8 +224,8 @@ it('layers a design-token draft style over the saved theme, resolving the scheme
     $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe']);
     $page = $this->createTenantPage($tenant, []);
 
-    // The draft carries only the slug — a controller that read it as
-    // DesignTokens::fromArray() would silently paint the defaults.
+    // The draft carries only the slug — the controller resolves it through the
+    // theme rather than reading axes off it.
     resolve(RunInTenant::class)->handle(
         $tenant,
         fn () => resolve(CachePageEditorPreview::class)->handle($page, [], 'valid-token', null, ['scheme' => 'calm-coastal']),
@@ -248,11 +248,12 @@ it('layers a design-token draft style over the saved theme, resolving the scheme
 });
 
 it('renders a staged brand hex over the saved look without the business row changing', function (): void {
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantBusiness($tenant, [
         'name' => 'Corner Cafe',
         'brand_primary' => '#111111',
-        'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+        'scheme' => 'house-colours',
     ]);
     $page = $this->createTenantPage($tenant, []);
 
@@ -350,7 +351,7 @@ it('serves a single wrapped block as a patch fragment', function (): void {
 
 it('patches a block with the background the full page gives it, not one resolved in isolation', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $this->createTenantBusiness($tenant, ['design_tokens' => defaultScheme(DefaultTheme::PROFESSIONAL_MINIMAL)->tokens]);
+    $this->createTenantBusiness($tenant, ['scheme' => DefaultTheme::PROFESSIONAL_MINIMAL]);
     $page = $this->createTenantPage($tenant, []);
 
     cachePreviewFor($tenant, $page, [
@@ -440,7 +441,7 @@ it('serves nobody who is not signed in', function (): void {
 
 it('lays a block out from the staged draft scheme, the same source its colours come from', function (?array $draft, bool $twoColumns, string $query): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
-    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'design_tokens' => defaultScheme(DefaultTheme::CALM_COASTAL)->tokens], 0);
+    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe', 'scheme' => DefaultTheme::CALM_COASTAL], 0);
     $page = $this->createTenantPage($tenant, []);
 
     resolve(RunInTenant::class)->handle(

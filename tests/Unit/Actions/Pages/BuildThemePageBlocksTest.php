@@ -76,7 +76,7 @@ it('answers every token with neutral replace-me copy when no rows exist', functi
 it("stores the page's authored choices and none of the site scheme's defaults", function (): void {
     $tenant = Tenant::factory()->create();
     $this->createTenantBusiness($tenant, [
-        'design_tokens' => defaultScheme(DefaultTheme::QUIET_LUXE)->tokens,
+        'scheme' => DefaultTheme::QUIET_LUXE,
     ]);
 
     $built = buildThemePageFor($tenant, 'home');

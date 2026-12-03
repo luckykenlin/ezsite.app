@@ -21,7 +21,7 @@
 --}}
 
 @props([
-    // App\Design\DesignTokens — the look this specimen draws.
+    // App\Design\DesignTokens — a scheme's tokens, the look this specimen draws.
     'tokens',
     // App\Models\Business|null — only the Brand palette needs it, for its hexes.
     'business' => null,

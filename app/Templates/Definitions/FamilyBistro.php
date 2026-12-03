@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Templates\Definitions;
 
-use App\Design\ColorPalette;
-use App\Design\FontPair;
 use App\Enums\PhotoCategory;
 use App\Templates\DemoProfile;
 use App\Templates\PhotoQuery;
@@ -23,16 +21,12 @@ use App\Themes\Definitions\DefaultTheme;
  * closes the home page and owns the contact page, at family scale: ten
  * bookable online, the long table by phone, high chairs in the booking note.
  *
- * CalmCoastal ({@see MassageSpa}'s preset), with `palette: WarmSand` and
- * `fontPair: Soft`. Everything that gives CalmCoastal its manner is untouched
- * — soft corners, spacious vertical rhythm, refined type and no dark band
- * anywhere to shout with — because a place people trust with a grandmother's
- * eightieth should feel unhurried, and the loud registers of the burger and
- * pizza templates would read as a queue. The swap only changes temperature:
- * seaside blue reads as water and towels, while warm sand under a soft
- * rounded pair reads as a dining room with room for a high chair. Same airy
- * calm, moved indoors, and the preset marker survives the override so both
- * tenants keep CalmCoastal's per-block opinions.
+ * CalmCoastal ({@see MassageSpa}'s scheme), as it is — soft corners, spacious
+ * vertical rhythm, refined type and no dark band anywhere to shout with —
+ * because a place people trust with a grandmother's eightieth should feel
+ * unhurried, and the loud registers of the burger and pizza templates would
+ * read as a queue. The dining-room copy and photographs carry the difference
+ * from the spa: the same airy calm, moved indoors.
  */
 final readonly class FamilyBistro
 {
@@ -49,8 +43,6 @@ final readonly class FamilyBistro
             photoQueries: self::photoQueries(),
             demoProfile: self::demoProfile(),
             extraFields: self::extraFields(),
-            palette: ColorPalette::WarmSand,
-            fontPair: FontPair::Soft,
         );
     }
 

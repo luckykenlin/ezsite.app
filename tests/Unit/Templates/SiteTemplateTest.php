@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Actions\Templates\FillTemplatePlaceholders;
 use App\Ai\SiteDraftValidator;
-use App\Design\DesignTokens;
 use App\Site\Blocks\BlockShape;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
@@ -135,11 +134,7 @@ it('declares three brand hexes and a category the photo searches can use', funct
 
     expect([$definition->brandPrimary, $definition->brandSecondary, $definition->brandAccent])
         ->each->toMatch('/^#[0-9a-fA-F]{6}$/')
-        ->and($definition->category)->not->toBeEmpty()
-        // The tokens the business row is stamped with keep the scheme marker,
-        // so the design panel and ActiveScheme still know which
-        // scheme's per-block opinions apply after an override.
-        ->and($definition->tokens()->scheme)->toBe($definition->scheme);
+        ->and($definition->category)->not->toBeEmpty();
 })->with('templates');
 
 it('pre-warms the library with photo searches, and asks a short answerable set of questions', function (SiteTemplate $template): void {
@@ -215,7 +210,7 @@ it('gives every template its own demo subdomain, label and gallery copy', functi
 });
 
 /*
- * A template names its scheme by slug, and `TemplateDefinition::tokens()`
+ * A template names its scheme by slug, and `TemplateDefinition::resolvedScheme()`
  * throws on one its theme does not offer — so a mistyped slug is caught the
  * first time anything builds the template, which this makes every run.
  */
@@ -223,10 +218,12 @@ it('names a scheme its theme offers', function (SiteTemplate $template): void {
     $definition = $template->definition();
 
     expect($definition->theme->definition()->scheme($definition->scheme))->toBeInstanceOf(Scheme::class)
-        ->and($definition->tokens()->scheme)->toBe($definition->scheme);
+        ->and($definition->resolvedScheme()->slug)->toBe($definition->scheme)
+        // The business row is stamped with the slug alone.
+        ->and($definition->businessAttributes()['scheme'])->toBe($definition->scheme);
 })->with('templates');
 
-it('refuses to build tokens for a scheme its theme does not offer', function (): void {
+it('refuses to resolve a scheme its theme does not offer', function (): void {
     $definition = SiteTemplate::cases()[0]->definition();
     $broken = new TemplateDefinition(
         scheme: 'no-such-scheme',
@@ -240,7 +237,7 @@ it('refuses to build tokens for a scheme its theme does not offer', function ():
         demoProfile: $definition->demoProfile,
     );
 
-    expect(fn (): DesignTokens => $broken->tokens())
+    expect(fn (): Scheme => $broken->resolvedScheme())
         ->toThrow(InvalidArgumentException::class, 'The default theme has no "no-such-scheme" scheme.');
 });
 

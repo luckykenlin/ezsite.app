@@ -154,21 +154,20 @@ final readonly class ChatEditPage
 
         $draft = new PageDraft($blocks);
 
-        // Null when the tenant has no Business profile: tokens live on that row,
+        // Null when the tenant has no Business profile: the scheme lives on that row,
         // so there is nowhere for a style to be applied — and the agent withholds
         // the design tool for the same reason.
         $business = $this->bindResolver->business();
 
         // Seeded from the editor's still-unapplied chat draft when one rode in:
         // the operator is LOOKING at that style, so "a bit darker" must refine
-        // it rather than silently restart from the saved tokens. Only a scheme
+        // it rather than silently restart from the saved scheme. Only a scheme
         // the draft actually picked seeds the look — a brand-only draft stands
-        // on the saved tokens, and treating the saved slug as picked would
-        // re-apply its bare bundle over a template's overrides. The draft's
+        // on the saved scheme, which is not a pick. The draft's
         // brand hexes ride along so a later fine-tune does not drop them.
         $style = $business instanceof Business
             ? new SiteStyleDraft(
-                $business->design_tokens,
+                $this->theme->definition()->schemeFor([], $business->scheme),
                 is_string($designDraft['scheme'] ?? null) ? $this->theme->definition()->scheme($designDraft['scheme']) : null,
                 $this->brandHexes([
                     'brand_primary' => $business->brand_primary,

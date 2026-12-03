@@ -36,11 +36,10 @@ use Illuminate\Support\Facades\Log;
  * {@see Scheme} plus pages whose blocks have already been whitelisted.
  * Nothing here re-validates, so never hand it raw model output.
  *
- * What deliberately did NOT move: applying the scheme's tokens to the
- * business. `GenerateSiteDraft` still does that (inside its own transaction,
- * so the pair stays atomic) and the template paths write their own merged
- * scheme + override tokens — a bare {@see ApplyScheme} here would clobber
- * the overrides that make two WarmCraft sites look like two restaurants.
+ * What deliberately did NOT move: applying the scheme to the business.
+ * `GenerateSiteDraft` does that (inside its own transaction, so the pair
+ * stays atomic) and the template paths write the slug with the rest of the
+ * business attributes.
  *
  * Runs in tenant context (the RequiresTenantContext guards on Page and
  * SiteSetting enforce it).

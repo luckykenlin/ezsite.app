@@ -19,8 +19,8 @@ use App\Site\Blocks\BlockType;
  * spacing from `blockAppearanceDefaults` (resolved over the page by
  * {@see \App\Actions\Pages\ResolveBlockStyles}); and its structure — width,
  * alignment, columns, item style, image shape — from the same map
- * ({@see axis()}), never stored on a block. All follow the same source: the saved business's `design_tokens`
- * scheme slug, or, while the editor previews an unsaved site-style draft, the
+ * ({@see axis()}), never stored on a block. All follow the same source: the saved business's `scheme`
+ * slug, or, while the editor previews an unsaved site-style draft, the
  * draft's slug ({@see stage()}, called once by the preview controller with the
  * very selection it compiles the draft tokens from).
  *
@@ -51,16 +51,17 @@ final class ActiveScheme
     }
 
     /**
-     * Null outside a tenant, on a look no scheme vouches for, or on a slug the
-     * tenant's current theme no longer offers — the page then renders from the
-     * theme's own defaults alone.
+     * Null only outside a tenant or without a Business profile — the page then
+     * renders from the theme's own defaults alone. A business whose slug is
+     * unset or no longer offered follows the theme's default scheme
+     * ({@see ThemeDefinition::schemeFor()}).
      */
     public function current(): ?Scheme
     {
         $business = tenant() === null ? null : $this->binds->business();
 
         return $business instanceof Business
-            ? $this->theme->definition()->schemeFor($this->draft, $business->design_tokens)
+            ? $this->theme->definition()->schemeFor($this->draft, $business->scheme)
             : null;
     }
 

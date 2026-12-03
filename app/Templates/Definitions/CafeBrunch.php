@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Templates\Definitions;
 
-use App\Design\FontPair;
 use App\Enums\PhotoCategory;
 use App\StockPhotos\PhotoOrientation;
 use App\Templates\DemoProfile;
@@ -16,16 +15,11 @@ use App\Themes\Definitions\DefaultTheme;
 /**
  * Neighbourhood café & weekend brunch — WarmCraft's morning shift.
  *
- * The third WarmCraft tenant, so the {@see PizzaShop} argument gets made a
- * third time: {@see ChineseRestaurant} runs the preset untouched and reads as
- * a family dining room; PizzaShop swaps palette and face and reads as a
- * counter with an oven behind it. This one swaps a single token —
- * `fontPair: QuietSerif`, Instrument Serif over Instrument Sans — and the
- * same large radii, spacious rhythm and curved dividers stop meaning dinner
- * service and start meaning morning light: a hand-lettered board over the
- * pastry case instead of signage over a queue. Same posture, third
- * temperature, and the preset marker survives so all three keep WarmCraft's
- * per-block opinions.
+ * The third WarmCraft tenant: {@see ChineseRestaurant} and {@see PizzaShop} are
+ * the first two. WarmCraft's large radii, spacious rhythm and curved dividers
+ * stop meaning dinner service and start meaning morning light once the copy and
+ * photographs say pastry case and hand-lettered board rather than signage over
+ * a queue.
  *
  * It is also the library's first daytime trade, which changes what the
  * `reservation` block is for. {@see FineDining} sells a whole evening, so
@@ -48,7 +42,6 @@ final readonly class CafeBrunch
             photoQueries: self::photoQueries(),
             demoProfile: self::demoProfile(),
             extraFields: self::extraFields(),
-            fontPair: FontPair::QuietSerif,
         );
     }
 

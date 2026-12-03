@@ -52,7 +52,34 @@ function brandSchemeTheme(): ThemeDefinition
                 slug: 'house-colours',
                 label: 'House colours',
                 description: 'Your own colours.',
-                tokens: new DesignTokens('house-colours', ColorPalette::Brand, FontPair::NeoGrotesque, RadiusScale::Md, SpacingDensity::Normal),
+                tokens: new DesignTokens(ColorPalette::Brand, FontPair::NeoGrotesque, RadiusScale::Md, SpacingDensity::Normal),
+                blockVariantDefaults: [],
+                blockAppearanceDefaults: [],
+            ),
+        ],
+    );
+}
+
+/**
+ * The default theme with one scheme that has no per-block opinions, `bare`.
+ * A site with no scheme follows the theme's default scheme, which does have
+ * opinions; a test that pins what a block's own contract renders, with no
+ * scheme saying otherwise, needs a scheme that says nothing.
+ */
+function bareSchemeTheme(): ThemeDefinition
+{
+    $default = Theme::Default->definition();
+
+    return new ThemeDefinition(
+        label: 'Bare',
+        blocks: $default->blocks,
+        stylesheet: $default->stylesheet,
+        schemes: [
+            'bare' => new Scheme(
+                slug: 'bare',
+                label: 'Bare',
+                description: 'No opinions.',
+                tokens: defaultScheme(DefaultTheme::WARM_CRAFT)->tokens,
                 blockVariantDefaults: [],
                 blockAppearanceDefaults: [],
             ),

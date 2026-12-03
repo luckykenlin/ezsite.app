@@ -70,7 +70,7 @@ final class PageCanvas extends Page
     /**
      * Publish the minimal payload the preview route's shape gate requires.
      * No blocks and no design draft: the preset thumbnails render whole
-     * documents of their own, and a null `design_tokens` means the sample
+     * documents of their own, and a null `design_tokens` draft means the sample
      * layout paints the SAVED theme — exactly what a picker should show.
      *
      * Public because {@see NewPageAction} re-puts it when its modal mounts,

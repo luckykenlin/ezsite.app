@@ -8,7 +8,6 @@ use App\Actions\Pages\CacheChatTurn;
 use App\Actions\Pages\CachePageEditorPreview;
 use App\Ai\Agents\PageEditorAgent;
 use App\Design\ColorPalette;
-use App\Design\DesignTokens;
 use App\Enums\ChatMode;
 use App\Enums\ChatRole;
 use App\Enums\ChromeSlot;
@@ -27,7 +26,7 @@ use App\Models\SiteSetting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Site\Blocks\BlockVocabulary;
-use App\Templates\SiteTemplate;
+use App\Themes\CurrentTheme;
 use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Theme;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -913,7 +912,7 @@ describe('a chat-staged style across a reload', function (): void {
         // `isDirty` stays false and nothing else in hasUnsavedWork() would have said
         // there was anything worth keeping.
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
 
         $reloaded = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
@@ -923,7 +922,7 @@ describe('a chat-staged style across a reload', function (): void {
             // ...with the way to accept or reject it back too.
             ->and($reloaded->get('chatDesignAwaitingApply'))->toBeTrue()
             // And still nowhere near the businesses row.
-            ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+            ->and(Business::query()->sole()->scheme)->toBeNull();
     });
 
     it('discards a restored style along with the rest of the draft', function (): void {
@@ -931,7 +930,7 @@ describe('a chat-staged style across a reload', function (): void {
         $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
 
         $reloaded = Livewire::test(PageEditor::class, ['record' => $page->id]);
         $reloaded->call('discardDraft');
@@ -1335,16 +1334,17 @@ describe('site chrome in the inspector', function (): void {
 });
 
 describe('the site styles rail', function (): void {
-    it('shows the saved tokens until something is staged, then the staged scheme resolved through the theme', function (): void {
+    it('shows the saved scheme until something is staged, then the staged scheme resolved through the theme', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        // Nothing staged is an EMPTY selection, never the saved tokens dressed
+        // Nothing staged is an EMPTY selection, never the saved scheme dressed
         // up as one; which scheme is on is activeScheme()'s answer.
         expect($component->instance()->styleSelection())->toBe([])
-            ->and($component->instance()->activeScheme())->toBe(Business::query()->sole()->design_tokens->scheme)
+            // No saved slug lands on the theme's default scheme.
+            ->and($component->instance()->activeScheme())->toBe(DefaultTheme::WARM_CRAFT)
             ->and($component->instance()->hasStagedStyles())->toBeFalse();
 
         $component->call('stageScheme', 'calm-coastal');
@@ -1360,21 +1360,16 @@ describe('the site styles rail', function (): void {
         $this->createTenantBusiness($this->tenant, ['name' => 'Corner Cafe']);
         $page = editorPage([]);
 
-        $tokens = defaultScheme(DefaultTheme::BOLD_EDITORIAL)->tokens;
-
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('stageScheme', 'bold-editorial');
 
         expect($component->get('designDraft'))->toBe(['scheme' => 'bold-editorial'])
             ->and(cachedPreview($component)['design_tokens'])->toBe(['scheme' => 'bold-editorial'])
-            ->and(Business::query()->sole()->design_tokens->scheme)->not->toBe(DefaultTheme::BOLD_EDITORIAL);
+            ->and(Business::query()->sole()->scheme)->not->toBe(DefaultTheme::BOLD_EDITORIAL);
 
         $component->call('applySiteStyles')->assertNotified();
 
-        $saved = Business::query()->sole()->design_tokens;
-
-        expect($saved->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL)
-            ->and($saved->palette)->toBe($tokens->palette)
+        expect(Business::query()->sole()->scheme)->toBe(DefaultTheme::BOLD_EDITORIAL)
             // Applied means no longer staged: the footer bar goes away with it.
             ->and($component->get('designDraft'))->toBeNull();
     });
@@ -1390,10 +1385,11 @@ describe('the site styles rail', function (): void {
     });
 
     it('applies a staged brand hex to the business column', function (): void {
+        app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
             'brand_primary' => '#111111',
-            'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+            'scheme' => 'house-colours',
         ]);
         $page = editorPage([]);
 
@@ -1412,47 +1408,22 @@ describe('the site styles rail', function (): void {
         $component->call('applySiteStyles');
 
         expect(Business::query()->sole()->brand_primary)->toBe('#ff6b35')
-            ->and(Business::query()->sole()->design_tokens->palette)->toBe(ColorPalette::Brand);
-    });
-
-    /*
-     * The regression this pins: a brand edit used to stage the SAVED slug as
-     * if it had been picked, so the canvas drew the scheme's bare bundle and
-     * Apply re-ran ApplyScheme — wiping whatever a template folded in on top
-     * (DimSumHouse's Brand palette, the very palette the swatch exists for).
-     */
-    it('keeps a template s overridden look through a brand edit, in the preview and after apply', function (): void {
-        $provisioned = SiteTemplate::DimSumHouse->definition()->tokens();
-        $this->createTenantBusiness($this->tenant, ['name' => 'Golden Lotus', 'design_tokens' => $provisioned]);
-        $page = editorPage([]);
-
-        $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('showSiteStyles')
-            ->call('stageBrandColor', 'brand_primary', '#ff6b35');
-
-        expect($component->get('designDraft'))->toBe(['scheme' => null, 'brand_primary' => '#ff6b35'])
-            ->and($component->instance()->styleTokens()->toArray())->toBe($provisioned->toArray())
-            // Still the template's scheme in the picker, and the swatches stay.
-            ->and($component->instance()->activeScheme())->toBe(DefaultTheme::WARM_CRAFT);
-
-        $component->assertSee('Your brand colours')->call('applySiteStyles');
-
-        expect(Business::query()->sole()->design_tokens->toArray())->toBe($provisioned->toArray())
-            ->and(Business::query()->sole()->brand_primary)->toBe('#ff6b35');
+            ->and(Business::query()->sole()->scheme)->toBe('house-colours');
     });
 
     it('carries a staged brand hex forward when a scheme is picked after it', function (): void {
+        app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
-            'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+            'scheme' => 'house-colours',
         ]);
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('stageBrandColor', 'brand_primary', '#ff6b35')
-            ->call('stageScheme', 'calm-coastal');
+            ->call('stageScheme', DefaultTheme::WARM_CRAFT);
 
-        expect($component->get('designDraft'))->toBe(['scheme' => 'calm-coastal', 'brand_primary' => '#ff6b35']);
+        expect($component->get('designDraft'))->toBe(['scheme' => DefaultTheme::WARM_CRAFT, 'brand_primary' => '#ff6b35']);
     });
 
     it('ignores a brand colour key the browser invented', function (): void {
@@ -1551,7 +1522,7 @@ describe('the site styles rail', function (): void {
     it('marks the scheme in force as active, staged over saved', function (): void {
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
-            'design_tokens' => defaultScheme(DefaultTheme::WARM_CRAFT)->tokens,
+            'scheme' => DefaultTheme::WARM_CRAFT,
         ]);
         $page = editorPage([]);
 
@@ -1567,11 +1538,12 @@ describe('the site styles rail', function (): void {
     });
 
     it('offers the brand hexes only while the look in force is built on the brand palette', function (): void {
-        // The default theme has no brand-palette scheme, so the only way onto
-        // that palette is the saved tokens — and staging a scheme moves off it.
+        // The default theme has no brand-palette scheme, so the test theme adds
+        // one — and staging another scheme moves off it.
+        app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
-            'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+            'scheme' => 'house-colours',
         ]);
         $page = editorPage([]);
 
@@ -1579,7 +1551,7 @@ describe('the site styles rail', function (): void {
             ->call('showSiteStyles')
             ->assertSee('Your brand colours');
 
-        $component->call('stageScheme', 'calm-coastal')
+        $component->call('stageScheme', DefaultTheme::WARM_CRAFT)
             ->assertDontSee('Your brand colours');
     });
 
@@ -2594,7 +2566,7 @@ describe('the selection that rides with a turn', function (): void {
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id]);
 
-        $component->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray(), [
+        $component->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT], [
             'header' => ['type' => 'header', 'data' => ['nav_links' => [['label' => 'Services', 'url' => '/services']]]],
         ]);
 
@@ -3085,14 +3057,14 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT]);
 
         expect($component->get('designDraft')['scheme'])->toBe('warm-craft')
             ->and($component->get('chatDesignAwaitingApply'))->toBeTrue()
             // Previewed on the canvas...
             ->and(cachedPreview($component)['design_tokens']['scheme'])->toBe('warm-craft')
             // ...and nowhere else. Save must not be a route to the businesses row.
-            ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+            ->and(Business::query()->sole()->scheme)->toBeNull();
     });
 
     it('applies a chat turn style to the whole site only when asked', function (): void {
@@ -3100,12 +3072,12 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray())
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
             ->call('applyChatDesign');
 
         // Through SaveDesignSelection, so an AI-chosen preset is stored AS a preset
         // and stays re-selectable rather than landing as an equivalent custom set.
-        expect(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+        expect(Business::query()->sole()->scheme)->toBe(DefaultTheme::WARM_CRAFT)
             ->and($component->get('chatDesignAwaitingApply'))->toBeFalse()
             ->and($component->get('designDraft'))->toBeNull();
     });
@@ -3117,7 +3089,7 @@ describe('design authority from the chat', function (): void {
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
             ->call('applyTurn', [
                 ['key' => 'k1', 'type' => 'heading', 'data' => ['content' => 'Kept', 'level' => 'h2']],
-            ], defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray())
+            ], ['scheme' => DefaultTheme::WARM_CRAFT])
             ->call('discardChatDesign');
 
         expect($component->get('designDraft'))->toBeNull()
@@ -3130,10 +3102,11 @@ describe('design authority from the chat', function (): void {
         // The end of the "把主色换成深蓝" thread: the turn staged a hex, the
         // operator clicks Apply, and SaveDesignSelection — still the single
         // design write path — lands the colour while leaving the look alone.
+        app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
         $this->createTenantBusiness($this->tenant, [
             'name' => 'Corner Cafe',
             'brand_primary' => null,
-            'design_tokens' => DesignTokens::fromArray([...DesignTokens::default()->toArray(), 'palette' => 'brand']),
+            'scheme' => 'house-colours',
         ]);
         $page = editorPage([['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']]]);
 
@@ -3150,7 +3123,7 @@ describe('design authority from the chat', function (): void {
         $business = Business::query()->sole();
 
         expect($business->brand_primary)->toBe('#16305e')
-            ->and($business->design_tokens->palette)->toBe(ColorPalette::Brand);
+            ->and($business->scheme)->toBe('house-colours');
     });
 
     /*
@@ -3166,7 +3139,7 @@ describe('design authority from the chat', function (): void {
 
         $component->call('applyTurn', [
             ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'full-bleed-overlay', 'heading' => 'After']],
-        ], defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+        ], ['scheme' => DefaultTheme::WARM_CRAFT]);
 
         expect($component->get('undoDepth'))->toBe(1);
     });
@@ -3184,7 +3157,7 @@ describe('design authority from the chat', function (): void {
 
         $component->call('applyTurn', [
             ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'After']],
-        ], defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+        ], ['scheme' => DefaultTheme::WARM_CRAFT]);
 
         $component->call('undo');
 
@@ -3210,7 +3183,7 @@ describe('design authority from the chat', function (): void {
         $page = editorPage([]);
 
         $component = Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray())
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
             ->mountAction('pageSettings')
             ->unmountAction();
 
@@ -3224,14 +3197,14 @@ describe('design authority from the chat', function (): void {
 
         Livewire::test(PageEditor::class, ['record' => $page->id])->call('applyChatDesign');
 
-        expect(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        expect(Business::query()->sole()->scheme)->toBeNull();
     });
 
     it('ignores an apply when there is no business to write to', function (): void {
         $page = editorPage([]);
 
         Livewire::test(PageEditor::class, ['record' => $page->id])
-            ->call('applyTurn', null, defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray())
+            ->call('applyTurn', null, ['scheme' => DefaultTheme::WARM_CRAFT])
             ->call('applyChatDesign')
             ->assertOk();
     });
