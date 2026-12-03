@@ -162,17 +162,6 @@ final readonly class DefaultTheme
                         'spotlight' => ['width' => 'narrow', 'columns' => 'one', 'item_style' => 'plain'],
                     ],
                 ),
-                'updates' => new ThemeBlock(
-                    variants: [
-                        'cards' => 'Cards',
-                        'list' => 'Dated list',
-                    ],
-                    variantAxes: [
-                        // A dated list is a column of rows, not a grid, and it
-                        // reads better narrow and left-aligned — a noticeboard.
-                        'list' => ['width' => 'narrow', 'align' => 'start', 'columns' => 'one', 'item_style' => 'plain'],
-                    ],
-                ),
                 'faq' => new ThemeBlock,
                 'visit' => new ThemeBlock,
                 'reservation' => new ThemeBlock,
@@ -309,7 +298,7 @@ final readonly class DefaultTheme
                 label: 'Warm craft',
                 description: 'Earthy tones, elegant serifs and generous spacing — for artisan and hospitality businesses.',
                 tokens: new DesignTokens(self::WARM_CRAFT, ColorPalette::WarmSand, FontPair::WarmEditorial, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Refined, divider: SectionDivider::Curve, accent: AccentStyle::Flat),
-                blockVariantDefaults: ['hero' => 'left-text-right-image', 'features' => 'alternating', 'offerings' => 'menu-card', 'testimonials' => 'grid', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'columns', 'prose' => 'side-heading', 'signup' => 'banner', 'updates' => 'cards'],
+                blockVariantDefaults: ['hero' => 'left-text-right-image', 'features' => 'alternating', 'offerings' => 'menu-card', 'testimonials' => 'grid', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'columns', 'prose' => 'side-heading', 'signup' => 'banner'],
                 // Earthy and unhurried: shaded bands rather than dark ones, because
                 // near-black reads as cold against warm sand, and the generous
                 // spacing token wants generous sections to match.
@@ -336,7 +325,7 @@ final readonly class DefaultTheme
                 label: 'Professional minimal',
                 description: 'Monochrome, tight and typographic — for services that sell trust.',
                 tokens: new DesignTokens(self::PROFESSIONAL_MINIMAL, ColorPalette::Charcoal, FontPair::NeoGrotesque, RadiusScale::Sm, SpacingDensity::Normal, typeStyle: TypeStyle::Quiet, divider: SectionDivider::None, accent: AccentStyle::Flat),
-                blockVariantDefaults: ['hero' => 'centered-minimal', 'features' => 'rows', 'offerings' => 'simple', 'testimonials' => 'grid', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'minimal', 'prose' => 'stacked', 'signup' => 'stacked', 'updates' => 'list'],
+                blockVariantDefaults: ['hero' => 'centered-minimal', 'features' => 'rows', 'offerings' => 'simple', 'testimonials' => 'grid', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'minimal', 'prose' => 'stacked', 'signup' => 'stacked'],
                 // Sells trust, so it spends nothing on decoration: almost every
                 // section sits on the page background, including testimonials, whose
                 // view shades itself by default. The restraint IS the look.
@@ -357,7 +346,7 @@ final readonly class DefaultTheme
                 label: 'Fresh modern',
                 description: 'Green-tinted, geometric and energetic — for modern brands.',
                 tokens: new DesignTokens(self::FRESH_MODERN, ColorPalette::Forest, FontPair::Contemporary, RadiusScale::Md, SpacingDensity::Normal, typeStyle: TypeStyle::Classic, divider: SectionDivider::None, accent: AccentStyle::Gradient),
-                blockVariantDefaults: ['hero' => 'left-text-right-image', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'banner', 'updates' => 'cards'],
+                blockVariantDefaults: ['hero' => 'left-text-right-image', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'banner'],
                 // Alternating shade gives it pace without weight — the closest in the
                 // library to a conventional SaaS page.
                 blockAppearanceDefaults: [
@@ -378,7 +367,7 @@ final readonly class DefaultTheme
                 label: 'Bold editorial',
                 description: 'High-contrast plum, sharp corners and magazine typography.',
                 tokens: new DesignTokens(self::BOLD_EDITORIAL, ColorPalette::Plum, FontPair::Signage, RadiusScale::None, SpacingDensity::Compact, typeStyle: TypeStyle::Impact, divider: SectionDivider::Slant, accent: AccentStyle::Flat),
-                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'spotlight', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'minimal', 'prose' => 'side-heading', 'signup' => 'stacked', 'updates' => 'cards'],
+                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'spotlight', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'minimal', 'prose' => 'side-heading', 'signup' => 'stacked'],
                 // The one scheme that uses the dark tone as a design element:
                 // photographs and quotes go on black, and the compact spacing token
                 // is echoed section by section. Magazine, not brochure.
@@ -401,7 +390,7 @@ final readonly class DefaultTheme
                 label: 'Calm coastal',
                 description: 'Cool blues, soft corners and airy spacing — for wellness and care.',
                 tokens: new DesignTokens(self::CALM_COASTAL, ColorPalette::Ocean, FontPair::QuietSerif, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Refined, divider: SectionDivider::Curve, accent: AccentStyle::Sheen),
-                blockVariantDefaults: ['hero' => 'centered-minimal', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'stacked', 'updates' => 'list'],
+                blockVariantDefaults: ['hero' => 'centered-minimal', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'stacked'],
                 // Air is the whole point: every content section gets the roomiest
                 // step, and nothing is ever dark — wellness and care do not shout.
                 blockAppearanceDefaults: [
@@ -423,7 +412,7 @@ final readonly class DefaultTheme
                 label: 'Playful friendly',
                 description: 'Sunset colors, round shapes and a friendly voice.',
                 tokens: new DesignTokens(self::PLAYFUL_FRIENDLY, ColorPalette::Sunset, FontPair::Soft, RadiusScale::Full, SpacingDensity::Normal, typeStyle: TypeStyle::Friendly, divider: SectionDivider::Peak, accent: AccentStyle::Gradient),
-                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'filmstrip', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'banner', 'updates' => 'cards'],
+                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'grid', 'offerings' => 'simple', 'testimonials' => 'carousel', 'gallery' => 'filmstrip', 'cta' => 'banner', 'header' => 'centered', 'footer' => 'columns', 'prose' => 'stacked', 'signup' => 'banner'],
                 // Colour-forward and busy on purpose: the brand tone shows up on the
                 // call to action, and shaded bands keep the page lively.
                 blockAppearanceDefaults: [
@@ -447,7 +436,7 @@ final readonly class DefaultTheme
                 label: 'Night lounge',
                 description: 'Near-black and gold, heavy type on a dark room — the one dark-site scheme.',
                 tokens: new DesignTokens(self::NIGHT_LOUNGE, ColorPalette::NoirGold, FontPair::HighContrast, RadiusScale::Sm, SpacingDensity::Normal, typeStyle: TypeStyle::Impact, divider: SectionDivider::Slant, accent: AccentStyle::Sheen),
-                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'alternating', 'offerings' => 'menu-card', 'testimonials' => 'spotlight', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'inverted', 'footer' => 'minimal', 'prose' => 'side-heading', 'signup' => 'banner', 'updates' => 'cards'],
+                blockVariantDefaults: ['hero' => 'full-bleed-overlay', 'features' => 'alternating', 'offerings' => 'menu-card', 'testimonials' => 'spotlight', 'gallery' => 'masonry', 'cta' => 'banner', 'header' => 'inverted', 'footer' => 'minimal', 'prose' => 'side-heading', 'signup' => 'banner'],
                 // The whole site is already dark (NoirGold base), so this scheme
                 // never reaches for `inverted` — BoldEditorial keeps sole ownership
                 // of that tone. Rhythm here is raised panels (`muted` is LIGHTER
@@ -484,7 +473,7 @@ final readonly class DefaultTheme
                 // The one scheme that opens with the type-only hero: everything else
                 // here is the quietest layout its type offers, and a photograph in
                 // the first viewport would be the loudest thing on the site.
-                blockVariantDefaults: ['hero' => 'full-viewport-quiet', 'features' => 'rows', 'offerings' => 'menu-card', 'testimonials' => 'spotlight', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'minimal', 'prose' => 'stacked', 'signup' => 'stacked', 'updates' => 'list'],
+                blockVariantDefaults: ['hero' => 'full-viewport-quiet', 'features' => 'rows', 'offerings' => 'menu-card', 'testimonials' => 'spotlight', 'gallery' => 'grid', 'cta' => 'banner', 'header' => 'simple', 'footer' => 'minimal', 'prose' => 'stacked', 'signup' => 'stacked'],
                 // Air and narrow measures everywhere, and the only scheme that never
                 // reaches for `accent`: its palette has no accent HUE to spend (see
                 // ColorPalette::Stone), so a brand-coloured band would be a slightly

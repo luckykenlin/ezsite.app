@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 /*
  * Load-bearing invariant for the whole suite: non-tenancy tests create rows in
- * RLS-protected tables (posts/pages/locations) WITHOUT calling
+ * RLS-protected tables (pages/locations) WITHOUT calling
  * tenancy()->initialize(). That only works because the test connection's role
  * bypasses RLS (a SUPERUSER, or a role with BYPASSRLS). If the test database
  * role loses that, those tests would fail with opaque RLS policy violations

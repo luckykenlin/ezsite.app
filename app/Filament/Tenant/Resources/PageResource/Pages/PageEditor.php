@@ -446,7 +446,7 @@ final class PageEditor extends Page
      * event and lose.
      *
      * Anything that is not a page on this site — an external URL, a mailto:,
-     * the posts index — answers with a notification instead of a dead click.
+     * the sitemap — answers with a notification instead of a dead click.
      */
     public function openLinkedPage(string $href): void
     {

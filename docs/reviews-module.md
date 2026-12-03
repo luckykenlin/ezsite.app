@@ -33,7 +33,7 @@
 | 列 | 类型 | 说明 |
 |---|---|---|
 | id | bigint PK | |
-| tenant_id | uuid, FK, **RLS-scoped** | 照 `Post`,纯 RLS |
+| tenant_id | uuid, FK, **RLS-scoped** | 照 `Page`,纯 RLS |
 | business_id | FK→businesses | |
 | location_id | FK→locations, null | 门店级评论 |
 | source_platform | string(注册表,不写死 enum) | `google` \| `yelp` \| `facebook` \| `manual` … 同 PLAN §4 约定 |

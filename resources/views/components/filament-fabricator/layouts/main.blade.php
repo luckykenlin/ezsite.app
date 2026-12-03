@@ -1,9 +1,8 @@
 {{--
     The single page layout: a page's own blocks inside the shared public document.
 
-    `x-site.document` owns the base layout, the site chrome and the capture
-    surfaces, and is shared with `/updates` — so a change to the footer or the
-    call bar is one edit rather than two that drift.
+    `x-site.document` owns the base layout, the site chrome and the call bar, so a
+    change to either is one edit in one place.
 
     `editorKeys`/`editorChrome` are only ever passed by the page editor's canvas
     preview: `editorKeys` flows to the page's own blocks (click-to-select), and

@@ -12,7 +12,6 @@ use App\Models\Business;
 use App\Models\Lead;
 use App\Models\Location;
 use App\Models\Page;
-use App\Models\Post;
 use App\Models\SiteSetting;
 use App\Templates\SiteTemplate;
 use App\Themes\Theme;
@@ -103,9 +102,8 @@ test('public site views never use unescaped output', function (): void {
     // forbidden — it would be a stored-XSS hole on the shared, server-rendered
     // tenant sites.
     //
-    // `views/site` is scanned for the same reason: /updates renders a body an
-    // operator (or the drafting agent) typed, and it is not a Fabricator page, so
-    // nothing else here would have covered it. `views/components/site` is NOT in
+    // `views/site` is scanned for the same reason: the coming-soon page is not
+    // a Fabricator page, so nothing else here would have covered it. `views/components/site` is NOT in
     // this list — the base layout it wraps legitimately emits the SEO package's
     // pre-rendered tags.
     $dirs = [
@@ -327,11 +325,11 @@ test('the page-block views type through the shared site-* classes, never utility
 
     $offenders = [];
 
-    // `views/site` joins the scan because /updates is a public, tenant-themed page
-    // that is NOT a Fabricator page: it composes from the same `site-*` classes
-    // and resolves its container through the same SectionLayout, and without this
-    // it would be a brand-new unenforced typography surface in a product whose
-    // stated moat is that the operator never picks a font size.
+    // `views/site` joins the scan because the coming-soon page is a public,
+    // tenant-themed page that is NOT a Fabricator page: it composes from the same
+    // `site-*` classes, and without this it would be an unenforced typography
+    // surface in a product whose stated moat is that the operator never picks a
+    // font size.
     $scanRoots = [
         ...(glob(dirname(__DIR__, 2).'/resources/themes/*/blocks', GLOB_ONLYDIR) ?: []),
         dirname(__DIR__, 2).'/resources/views/site',
@@ -388,10 +386,9 @@ test("every theme stylesheet declares the section shell's Tailwind sources", fun
             ->toContain("@source './blocks/**/*.blade.php';")
             ->toContain("@source '../../views/components/site/**/*.blade.php';")
             ->toContain("@source '../../../app/Site/Blocks/Section*.php';")
-            // The standalone public pages (/updates and its permalinks, the
-            // coming-soon notice) are not Fabricator pages, so no glob above
-            // reaches them. Without this line they ship unstyled under this
-            // theme — and no request test can see it, because those assert on
+            // The standalone public page (the coming-soon notice) is not a
+            // Fabricator page, so no glob above reaches it. Without this line it
+            // ships unstyled under this theme — and no request test can see it, because those assert on
             // class names, which are still emitted.
             ->toContain("@source '../../views/site/**/*.blade.php';");
     }
@@ -419,7 +416,7 @@ test('the central controllers never reach for a tenant-scoped model', function (
     // these controllers need no tenant-owned model at all — which makes the
     // rule cheap to hold and worth stating.
     $dir = dirname(__DIR__, 2).'/app/Http/Controllers/Central';
-    $tenantOwned = [Page::class, Business::class, Location::class, Post::class, SiteSetting::class, Lead::class];
+    $tenantOwned = [Page::class, Business::class, Location::class, SiteSetting::class, Lead::class];
     $offenders = [];
 
     foreach (glob($dir.'/*.php') ?: [] as $controller) {

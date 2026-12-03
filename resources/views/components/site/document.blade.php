@@ -2,11 +2,11 @@
     A whole public document on a tenant site: the base layout, the site chrome
     around the body, and the floating call bar under it.
 
-    Extracted out of `layouts/main.blade.php` when `/updates` arrived, because an
-    update is not a Fabricator page and cannot be rendered through a layout typed
-    to one — but it must come out looking like the same website, with the same
-    header and the same footer. One shell means a change to the footer is one
-    edit, not two that drift.
+    Extracted out of `layouts/main.blade.php` because a standalone page (the
+    coming-soon notice) is not a Fabricator page and cannot be rendered through a
+    layout typed to one — but it must come out looking like the same website,
+    with the same header and the same footer. One shell means a change to the
+    footer is one edit, not two that drift.
 
     `page` is a Fabricator Page or null. It reaches two places, both of which
     already tolerate null:
@@ -14,11 +14,8 @@
     - the block loop's `@aware(['page' => null])`, which only uses it to call
       `preloadRelatedData()` — a no-op on every block this app defines, and
       explicitly guarded in our override of that view;
-    - the lead form, which emits a `page_id` only when it has one. That guard is
-      what keeps an enquiry from an UPDATE page out of the `pages` id space:
-      `posts` and `pages` are separate sequences, so a `page_id` borrowed from an
-      update would silently attribute the lead to an unrelated page. Update pages
-      pass null.
+    - the lead form, which emits a `page_id` only when it has one, so a
+      standalone page attributes no lead to an unrelated page.
 
     `editorKeys` / `editorChrome` are passed only by the page editor's canvas
     preview and only ever from `layouts/main.blade.php`. They are the reason this
@@ -49,8 +46,6 @@
             :entries="$editorChrome[ChromeSlot::Header->value] ?? []"
         />
     @else
-        <x-site.hours-notice />
-
         <x-filament-fabricator::page-blocks :blocks="resolve(\App\Site\SiteChrome::class)->headerBlocks()" />
     @endif
 

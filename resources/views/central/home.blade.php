@@ -99,7 +99,7 @@
             </div>
 
             <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach (['menu', 'leads', 'find', 'posts', 'seo', 'domain'] as $job)
+                @foreach (['menu', 'leads', 'find', 'seo', 'domain'] as $job)
                     <div class="border-ink/10 flex flex-col gap-2 rounded-2xl border p-7">
                         <h3 class="central-h3">{{ __('marketing.home.jobs.items.'.$job.'.title') }}</h3>
                         <p class="text-sm leading-relaxed opacity-70">

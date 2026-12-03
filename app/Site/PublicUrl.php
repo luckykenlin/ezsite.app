@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Site;
 
 use App\Models\Page;
-use App\Models\Post;
 
 /**
  * The absolute public address of anything a tenant site serves.
@@ -19,16 +18,8 @@ use App\Models\Post;
  */
 final readonly class PublicUrl
 {
-    public static function to(Page|Post $model): string
+    public static function to(Page $model): string
     {
         return url($model->getUrl());
-    }
-
-    /**
-     * The `/updates` index — a surface with no model to ask.
-     */
-    public static function updatesIndex(): string
-    {
-        return url('/'.Post::PATH_PREFIX);
     }
 }

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('businesses', function (Blueprint $table): void {
             $table->id();
-            // Tenant-owned like posts/pages/locations: isolated by RLS, not app code.
+            // Tenant-owned like pages/locations: isolated by RLS, not app code.
             // The unique() index doubles as the index for the RLS-injected
             // `WHERE tenant_id = current_setting(...)` predicate, so no separate ->index() is needed.
             $table->string('tenant_id')->unique();

@@ -27,7 +27,7 @@ gotchas): @.claude/docs/tenancy.md
 ## Page editor layout (deliberate exceptions)
 
 Tenant resources follow Filament's `<Plural>/{XResource.php, Pages/, Schemas/,
-Tables/}` layout — `Posts/`, `Leads/`, `Locations/`. **`PageResource` does
+Tables/}` layout — `Leads/`, `Locations/`. **`PageResource` does
 not**, and that is intentional: the new layout would nest it at
 `Resources/Pages/Pages/`, where "Pages" means two different things. It keeps
 the flat `Resources/PageResource.php` + `Resources/PageResource/` form. Don't
@@ -40,7 +40,7 @@ Two more conventions inside that directory:
   belongs there, NOT on `PageEditor` — the page class is the block/undo/preview
   state machine and should stay that. The pattern is not editor-specific: any
   resource may keep actions in its own `Actions/` directory as
-  `static make(): Action` classes (`Posts/Actions/` does). It is a threshold, not
+  `static make(): Action` classes. It is a threshold, not
   a blanket rule — see `.ai/rules/filament.md` for when to extract; plenty of
   one-liner row actions still sit inline on purpose.
 - The editor's browser code lives in `resources/js/page-editor/*.ts` and

@@ -29,11 +29,9 @@
 @source '../../../app/Site/Blocks/Section*.php';
 
 /*
- * The standalone public pages that are not Fabricator pages — `/updates` and its
- * permalinks, and the coming-soon notice. They render through the same
- * `x-site.document` shell and the same `site-*` classes, but they live outside
- * every glob above, so without this line they ship with no styling at all and no
- * test can see it (a PHP request test asserts on class NAMES, which are still
+ * The standalone public page that is not a Fabricator page — the coming-soon
+ * notice. It renders through the same `site-*` classes, but it lives outside every glob above, so without this
+ * line it ships with no styling at all and no test can see it (a PHP request test asserts on class NAMES, which are still
  * emitted). Guarded by the same arch test as the two lines above.
  */
 @source '../../views/site/**/*.blade.php';
@@ -329,10 +327,10 @@
     /* The first section on a page has nothing above it to seam against —
        an overlap there would ride up over the site header, which is exactly
        what it did while this read `:first-child`. The page's blocks are
-       siblings of the chrome (`<x-site.document>` renders `<header>`, the
-       notice bar and the blocks into one flow), so the first section is never
-       the first child of anything; `:first-of-type` is the one that matches,
-       and header/footer/notice are deliberately not `<section>`s. */
+       siblings of the chrome (`<x-site.document>` renders `<header>`
+       and the blocks into one flow), so the first section is never the first child of
+       anything; `:first-of-type` is the one that matches, and header/footer
+       are deliberately not `<section>`s. */
     section:first-of-type > .site-divider {
         display: none;
     }
@@ -613,23 +611,6 @@
        is the background the rule is drawn on. */
     .site-tone-accent .site-item-rule {
         background-color: currentcolor;
-    }
-
-    /* A small standing label — "Recommended" on a plan, the kind of an
-       update. Brand-filled, so it is the loudest small thing on its card. */
-    .site-tag {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.3rem 0.6rem;
-        border-radius: var(--radius-selector, 0.25rem);
-        background-color: var(--color-primary);
-        color: var(--color-primary-content);
-        font-size: 0.6875rem;
-        font-weight: 600;
-        line-height: 1;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        white-space: nowrap;
     }
 
     /*
@@ -1122,7 +1103,7 @@
     }
 
     /* The enquiry form's success notice: brand-tinted rather than a stock
-       green, for the reason `.site-notice-bar` is not a stock amber. */
+       green. */
     .site-alert {
         padding: 1rem 1.25rem;
         border: 1px solid
@@ -1133,47 +1114,6 @@
             var(--color-primary) 10%,
             transparent
         );
-    }
-
-    /*
-     * The closure / changed-hours notice bar, above the header.
-     *
-     * Themed from the tenant's own accent rather than a fixed amber, because it
-     * sits directly above their logo and a stock warning colour would be the one
-     * thing on the page the design system did not choose. It reads as
-     * information, not as an error: this is "closed Monday for Lunar New Year",
-     * which a visitor is grateful to see.
-     */
-    .site-notice-bar {
-        background-color: var(--color-neutral);
-        color: var(--color-neutral-content);
-        font-size: 0.875rem;
-        line-height: 1.4;
-    }
-
-    .site-notice-bar-inner {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.25rem 0.75rem;
-        max-width: 80rem;
-        margin-inline: auto;
-        padding: 0.625rem 1.5rem;
-    }
-
-    .site-notice-bar-label {
-        font-weight: 600;
-    }
-
-    .site-notice-bar-detail {
-        opacity: 0.8;
-    }
-
-    .site-notice-bar-link {
-        margin-inline-start: auto;
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-        white-space: nowrap;
     }
 
     /*

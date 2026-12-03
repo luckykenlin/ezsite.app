@@ -65,9 +65,9 @@ final readonly class PageIdentityFields
             })
             // The free-text field is the path that actually happens, so the
             // reserved-route guard has to be here as well as in UniquePageSlug: a
-            // root page slugged `updates` would save, show a plausible URL in the
-            // helper text below, and then be permanently shadowed by the real
-            // /updates route.
+            // root page slugged `sitemap.xml` would save, show a plausible URL in
+            // the helper text below, and then be permanently shadowed by the real
+            // /sitemap.xml route.
             ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
                 $parent = $get('parent_id');
 

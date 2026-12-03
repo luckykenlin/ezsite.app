@@ -90,7 +90,7 @@ pages / page_blocks (已存在, tenant-scoped) ──bind──▶ locations / b
 | 列 | 类型 | 说明 |
 |---|---|---|
 | id | bigint PK | |
-| tenant_id | uuid, FK, **RLS-scoped** | 走 `Post` 那套，纯 RLS 隔离 |
+| tenant_id | uuid, FK, **RLS-scoped** | 走 `Page` 那套，纯 RLS 隔离 |
 | business_id | FK→businesses | |
 | label | string | "Downtown"、"总店" |
 | is_primary | bool | 主门店 |
@@ -145,7 +145,7 @@ reply_content(text null), reply_status(string), reviewed_at, replied_at, meta(js
 - **`businesses` 走正常 RLS**（与 `locations` 一致）：`tenant_id` 直接 FK 到 `tenants`、单跳 RLS 策略。`Business` 模型 use `RequiresTenantContext` 守卫写入（见 [tenant-write-context.md](./tenant-write-context.md)）。
   - central 面板仍能**跨 tenant 列出/搜索所有客户商家**（agency 花名册）——靠的是 central 角色 BYPASSRLS **读**所有租户，而不是 no-rls；写回单个租户走 `RunInTenant`。
   - ~~原计划：`businesses.tenant_id` 加 `->comment('no-rls')`，理由是花名册要在 tenancy 解析前可查。~~ 已废弃：读花名册靠 BYPASSRLS 即可，no-rls 会让 businesses 零隔离，得不偿失。
-- **`locations` / `social_accounts` / `reviews` 的 `tenant_id` 走正常 RLS**：跟 `Post` 一样，不加 global scope，隔离完全交给自动生成的 RLS 策略；写入由 `RequiresTenantContext` 守卫。子表各自带 `tenant_id` 列，RLS 才能逐表隔离。（营业时间已不是独立表，而是 `locations.opening_hours` JSON 列，隔离随 `locations` 走。）
+- **`locations` / `social_accounts` / `reviews` 的 `tenant_id` 走正常 RLS**：跟 `Page` 一样，不加 global scope，隔离完全交给自动生成的 RLS 策略；写入由 `RequiresTenantContext` 守卫。子表各自带 `tenant_id` 列，RLS 才能逐表隔离。（营业时间已不是独立表，而是 `locations.opening_hours` JSON 列，隔离随 `locations` 走。）
 
 ## 开放问题（已拍板）
 
@@ -155,8 +155,8 @@ reply_content(text null), reply_status(string), reviewed_at, replied_at, meta(js
 
 ## 实现要点（v1 已完成）
 
-- `businesses.tenant_id`：`->unique()`，受正常 RLS 保护（1:1；花名册的跨租户读靠 central BYPASSRLS，不靠 no-rls）；`locations.tenant_id`：正常 RLS（照 `Post`）。两者的模型均 use `RequiresTenantContext` 守卫写入。
-- 模型依赖 `nunomaduro/essentials` 全局 unguard，**不加 `#[Fillable]`**（`Post` 旧的也已移除）。
+- `businesses.tenant_id`：`->unique()`，受正常 RLS 保护（1:1；花名册的跨租户读靠 central BYPASSRLS，不靠 no-rls）；`locations.tenant_id`：正常 RLS（照 `Page`）。两者的模型均 use `RequiresTenantContext` 守卫写入。
+- 模型依赖 `nunomaduro/essentials` 全局 unguard，**不加 `#[Fillable]`**。
 - `Business` slug 由 `#[Sluggable(from: 'name')]`（`nunomaduro/laravel-sluggable`）自动生成，Filament 表单无需手填。
 - 文件：`app/Models/{Business,Location}.php`、`database/migrations/*_create_{businesses,locations}_table.php`、`database/factories/{Business,Location}Factory.php`、`tests/Tenancy/BusinessAndLocationTest.php`；`tests/Tenancy/PostgresRlsTest.php` 加了 `toContain('locations')` / `not->toContain('businesses')`。
 

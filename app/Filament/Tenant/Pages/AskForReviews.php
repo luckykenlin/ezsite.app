@@ -16,8 +16,8 @@ use Livewire\Attributes\Computed;
 /**
  * The counter card: a Google review link per branch, and a QR to print.
  *
- * This is the highest-leverage screen in the whole updates feature and the cheapest
- * to build, which is worth saying out loud because it looks like the smallest.
+ * This is the highest-leverage screen in the whole panel and the cheapest to
+ * build, which is worth saying out loud because it looks like the smallest.
  * Review quantity, velocity and rating sit inside Google's own prominence factor —
  * the thing that actually decides whether a salon appears in the map pack. Google
  * Posts, by contrast, sit at #148 of ~187 in Whitespark's 2026 study. And unlike

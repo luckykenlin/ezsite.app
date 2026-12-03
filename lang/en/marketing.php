@@ -87,7 +87,7 @@ return [
 
         /*
          * What the site DOES, one verb per card — scoped strictly to shipped
-         * features (pages, posts, leads, locations, SEO, domains). Nothing
+         * features (pages, leads, locations, SEO, domains). Nothing
          * here may promise selling, payments or bookings.
          */
         'jobs' => [
@@ -105,10 +105,6 @@ return [
                 'find' => [
                     'title' => 'Help people find you',
                     'body' => 'Address, hours and phone, bound to your real location.',
-                ],
-                'posts' => [
-                    'title' => 'Post news and specials',
-                    'body' => 'New dishes, events, holiday hours — posted in a minute.',
                 ],
                 'seo' => [
                     'title' => 'Get found on search',

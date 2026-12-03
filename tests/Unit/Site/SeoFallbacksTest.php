@@ -51,7 +51,7 @@ it('walks the media picks in order and falls back to the logo', function (): voi
 
         $fallbacks = resolve(SeoFallbacks::class);
 
-        // A null first pick (say, a share card not rendered yet) must not block
+        // A null first pick (say, an image not rendered yet) must not block
         // the second — that ordering IS the feature.
         expect($fallbacks->image($business, null, $cover->id))->toContain($cover->path)
             ->and($fallbacks->image(null))->toBeNull();

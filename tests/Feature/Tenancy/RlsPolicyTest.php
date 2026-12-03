@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Business;
-use App\Models\Post;
+use App\Models\SiteSetting;
 use App\Tenancy\RequiresTenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\MigrationsEnded;
@@ -24,7 +24,6 @@ test('rls policies exist for every table with a path to the tenants table, and o
     $actualTables = collect(DB::select('SELECT tablename FROM pg_policies'))->pluck('tablename');
 
     expect($actualTables->sort()->values()->all())->toBe($expectedTables->sort()->values()->all())
-        ->and($expectedTables)->toContain('posts')
         ->and($expectedTables)->toContain('pages')
         ->and($expectedTables)->toContain('locations')
         ->and($expectedTables)->toContain('businesses')
@@ -145,7 +144,7 @@ test('every model on an RLS-protected table guards writes with RequiresTenantCon
 
     // Sanity check: discovery actually found the known RLS-backed models, so a silent
     // glob/namespace regression can't make this guard vacuously pass.
-    expect($models->all())->toContain(Post::class, Business::class);
+    expect($models->all())->toContain(SiteSetting::class, Business::class);
 
     $unguarded = $models
         ->filter(fn (string $class): bool => in_array((new $class)->getTable(), $rlsTables, true))

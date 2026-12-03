@@ -104,7 +104,7 @@ enum SiteTemplate: string
     /**
      * Plain `label()` rather than Filament's `HasLabel`, deliberately: this is
      * marketing copy for public surfaces, not a panel Select option — the
-     * enums the panel renders (PostKind, LeadFieldSet, ...) implement
+     * enums the panel renders (LeadFieldSet, ...) implement
      * HasLabel::getLabel() instead. Two styles, one rule: HasLabel when a
      * Filament component consumes the case, label() when the site does.
      *

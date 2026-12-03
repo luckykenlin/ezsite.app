@@ -35,12 +35,11 @@ use App\Themes\ThemePage;
  * rejected alternative was the default theme recoloured, which is what every
  * generated salon site already looks like.
  *
- * The block list is deliberately short. `features`, `signup`, `reservation`
- * and `updates` are absent in v1: a studio's reasons-to-choose live in
- * `credentials` and its prices, it books by phone or form rather than a table
- * reservation, and the update feed has no nail layout yet — a type listed
- * here without a designed view would render the default theme's look inside
- * this one. `credentials` is this theme's own block.
+ * The block list is deliberately short. `features`, `signup` and `reservation`
+ * are absent in v1: a studio's reasons-to-choose live in `credentials` and
+ * its prices, and it books by phone or form rather than a table reservation —
+ * a type listed here without a designed view would render the default
+ * theme's look inside this one. `credentials` is this theme's own block.
  *
  * Scheme slugs are constants for the same reason {@see DefaultTheme}'s are:
  * they are what `businesses.design_tokens` stores under `scheme`.

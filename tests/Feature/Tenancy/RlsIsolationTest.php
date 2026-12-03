@@ -5,33 +5,11 @@ declare(strict_types=1);
 use App\Models\Business;
 use App\Models\Location;
 use App\Models\Page;
-use App\Models\Post;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-
-test('a tenant sees only its own posts once tenancy is initialized', function (): void {
-    $tenantA = Tenant::factory()->create();
-    $tenantB = Tenant::factory()->create();
-
-    tenancy()->initialize($tenantA);
-    Post::query()->create(['tenant_id' => $tenantA->id, 'title' => 'Post from A']);
-    tenancy()->end();
-
-    tenancy()->initialize($tenantB);
-    Post::query()->create(['tenant_id' => $tenantB->id, 'title' => 'Post from B']);
-
-    expect(Post::query()->count())->toBe(1)
-        ->and(Post::query()->sole()->title)->toBe('Post from B');
-    tenancy()->end();
-
-    tenancy()->initialize($tenantA);
-    expect(Post::query()->count())->toBe(1)
-        ->and(Post::query()->sole()->title)->toBe('Post from A');
-    tenancy()->end();
-});
 
 test('a tenant sees only its own pages once tenancy is initialized', function (): void {
     $tenantA = Tenant::factory()->create();
@@ -105,14 +83,14 @@ test('the central connection sees rows across all tenants', function (): void {
     $tenantB = Tenant::factory()->create();
 
     tenancy()->initialize($tenantA);
-    Post::query()->create(['tenant_id' => $tenantA->id, 'title' => 'Post from A']);
+    Page::query()->create(['tenant_id' => $tenantA->id, 'title' => 'Home A', 'slug' => '/', 'layout' => 'main', 'blocks' => []]);
     tenancy()->end();
 
     tenancy()->initialize($tenantB);
-    Post::query()->create(['tenant_id' => $tenantB->id, 'title' => 'Post from B']);
+    Page::query()->create(['tenant_id' => $tenantB->id, 'title' => 'Home B', 'slug' => '/', 'layout' => 'main', 'blocks' => []]);
     tenancy()->end();
 
-    expect(Post::query()->count())->toBe(2);
+    expect(Page::query()->count())->toBe(2);
 });
 
 test('users stay global and are unaffected by tenancy', function (): void {
@@ -153,7 +131,7 @@ test('rls enforcement breaks writes once the session variable is reset', functio
 
     DB::statement('RESET '.config('tenancy.rls.session_variable_name'));
 
-    expect(fn () => Post::query()->create(['tenant_id' => $tenant->id, 'title' => 'should fail']))
+    expect(fn () => Page::query()->create(['tenant_id' => $tenant->id, 'title' => 'Home', 'slug' => '/', 'layout' => 'main', 'blocks' => []]))
         ->toThrow(QueryException::class);
 
     tenancy()->end();

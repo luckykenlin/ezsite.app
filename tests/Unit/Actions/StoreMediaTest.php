@@ -44,7 +44,7 @@ it('writes the bytes under the prefix-uuid convention and mints the row', functi
 it('throws rather than minting a row when the disk refuses the write', function (): void {
     // A media row pointing at nothing renders as a broken image everywhere —
     // failing loud here is what lets callers with a never-throw contract
-    // (RenderShareCard) decide to degrade themselves.
+    // decide to degrade themselves.
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('put')->once()->andReturnFalse();
 

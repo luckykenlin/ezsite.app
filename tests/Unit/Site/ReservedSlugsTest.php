@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Models\Post;
 use App\Site\ReservedSlugs;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 
 test('the reserved list covers every root route a page could hide behind', function (): void {
-    // Derived from the constant the route is built from, so moving the prefix moves
-    // the reservation with it.
-    expect(ReservedSlugs::all())->toBe([Post::PATH_PREFIX, 'sitemap.xml', 'robots.txt']);
+    expect(ReservedSlugs::all())->toBe(['sitemap.xml', 'robots.txt']);
 });
 
 test('the list tracks every root path the tenant routes actually claim', function (): void {
@@ -42,28 +39,26 @@ test('the list tracks every root path the tenant routes actually claim', functio
 test('a root slug that a route already owns is reserved', function (string $slug, bool $reserved): void {
     expect(ReservedSlugs::isReserved($slug))->toBe($reserved);
 })->with([
-    'the updates prefix' => ['updates', true],
-    'with slashes around it' => ['/updates/', true],
-    'in capitals' => ['Updates', true],
     'the sitemap' => ['sitemap.xml', true],
-    'an ordinary one-letter page' => ['r', false],
+    'with slashes around it' => ['/sitemap.xml/', true],
+    'in capitals' => ['Robots.txt', true],
     'an ordinary page' => ['about', false],
-    'something merely similar' => ['updates-and-news', false],
+    'something merely similar' => ['sitemap-and-more', false],
 ]);
 
 test('a child page may use the name, because no route claims that path', function (): void {
-    // A child of /services slugged `updates` resolves to /services/updates, which
-    // nothing else answers.
-    expect(ReservedSlugs::isReserved('updates', parentId: 7))->toBeFalse()
-        ->and(ReservedSlugs::avoid('updates', parentId: 7))->toBe('updates');
+    // A child of /services slugged `robots.txt` resolves to /services/robots.txt,
+    // which nothing else answers.
+    expect(ReservedSlugs::isReserved('robots.txt', parentId: 7))->toBeFalse()
+        ->and(ReservedSlugs::avoid('robots.txt', parentId: 7))->toBe('robots.txt');
 });
 
 test('a generated slug steps around a reserved one visibly', function (): void {
     // Ugly and obvious beats a page nobody can reach.
-    expect(ReservedSlugs::avoid('updates'))->toBe('updates-page')
+    expect(ReservedSlugs::avoid('robots.txt'))->toBe('robots.txt-page')
         ->and(ReservedSlugs::avoid('about'))->toBe('about');
 });
 
 test('the list reads as a sentence for the operator who tripped over it', function (): void {
-    expect(ReservedSlugs::describe())->toBe('updates, sitemap.xml and robots.txt');
+    expect(ReservedSlugs::describe())->toBe('sitemap.xml and robots.txt');
 });

@@ -112,7 +112,7 @@ app(RunInTenant::class)->handle($tenant, function () use ($payload): void {
 
 ### 闸 2 — `RequiresTenantContext`：运行时守卫（防呆，最强的一道）
 
-即使有人忘了走 `RunInTenant`，这道闸把"静默写错租户"变成"当场抛异常"。挂在**所有 RLS 作用域模型**上（`Post` / `Page` / `Location` / `Business` / 未来的 `reviews` / `social_accounts`）。哪些模型算"RLS 作用域"不靠手写清单维护——`RlsPolicyTest` 里有一条 fail-closed 测试从真实策略集反推：**任何背靠 RLS 保护表的 `App\Models` 模型都必须 use 本 trait**，新加的 RLS 表忘了挂守卫会当场红。
+即使有人忘了走 `RunInTenant`，这道闸把"静默写错租户"变成"当场抛异常"。挂在**所有 RLS 作用域模型**上（`Page` / `Location` / `Business` / 未来的 `reviews` / `social_accounts`）。哪些模型算"RLS 作用域"不靠手写清单维护——`RlsPolicyTest` 里有一条 fail-closed 测试从真实策略集反推：**任何背靠 RLS 保护表的 `App\Models` 模型都必须 use 本 trait**，新加的 RLS 表忘了挂守卫会当场红。
 
 > 注：`Business` 曾计划为 no-rls 花名册，但已改为受 RLS 保护（见 [business-data-model.md](./business-data-model.md) 的 RLS 放置更新），因此它也挂守卫。central 面板读花名册靠 BYPASSRLS，写回单租户走 `RunInTenant`。
 
@@ -219,8 +219,8 @@ abstract class TenantAware implements ShouldQueue
 
 新增 `tests/Feature/Tenancy/TenantWriteContextTest.php`（真实 Postgres，沿用 `InteractsWithTenancy` 约定）：
 
-1. **守卫 fail-loud**：central 上下文（未 initialize）直接 `Post::create([...])` → 抛 `RuntimeException`（闸 2）。
-2. **RunInTenant 落到正确租户**：`RunInTenant($A, fn => Post::create(...))` 后，在 $B 上下文不可见、$A 上下文可见（隔离 + 归属）。
+1. **守卫 fail-loud**：central 上下文（未 initialize）直接 `Page::create([...])` → 抛 `RuntimeException`（闸 2）。
+2. **RunInTenant 落到正确租户**：`RunInTenant($A, fn => Page::create(...))` 后，在 $B 上下文不可见、$A 上下文可见（隔离 + 归属）。
 3. **异常也 revert**：`RunInTenant($A, fn => throw ...)` 后 `tenant()` 为 null（`try/finally` 生效），且后续 central 读不串味。
 4. **嵌套还原**：在 $A 上下文里 `RunInTenant($B, ...)`，结束后 `tenant()` 仍是 $A。
 5. **会话变量断言**：手动 `RESET my.current_tenant` 后调 `RunInTenant` 内的 `assert` 路径（或验证 bootstrap 后 `current_setting` 命中）。
@@ -235,7 +235,7 @@ abstract class TenantAware implements ShouldQueue
 ## 7. 落地顺序
 
 1. 钉死 `stancl/tenancy` commit（REVIEW M6）。
-2. 建 `RequiresTenantContext` trait + 挂到 `Post`/`Page`/`Location`/`Business`，跑现有租户测试。注意：部分 unit/shape 测试原本在 central 上下文靠超级用户 BYPASSRLS 裸写这些表，加守卫后会红——把它们的写包进 `RunInTenant`（测试用 `InteractsWithTenancy::runInTenant` helper）。
+2. 建 `RequiresTenantContext` trait + 挂到 `Page`/`Location`/`Business`，跑现有租户测试。注意：部分 unit/shape 测试原本在 central 上下文靠超级用户 BYPASSRLS 裸写这些表，加守卫后会红——把它们的写包进 `RunInTenant`（测试用 `InteractsWithTenancy::runInTenant` helper）。
 3. 建 `RunInTenant` + 写路径测试 1–5。
 4. 建 `TenantAware` + 测试 6。
 5. 加角色权限锁定测试 7 + arch 测试 8–9。

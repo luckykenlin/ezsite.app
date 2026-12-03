@@ -10,13 +10,8 @@ use Illuminate\Support\Str;
 /**
  * The tenant-wide fallback chains behind every public page's <head>.
  *
- * {@see \App\Actions\BuildPageSeoData}, {@see \App\Actions\BuildPostSeoData}
- * and {@see \App\Actions\BuildPostIndexSeoData} stay separate classes on
- * purpose — each owns its surface's schema and inputs — but their fallbacks
- * are REQUIRED to be identical: a visitor should not be able to tell which
- * kind of page they landed on from the share card. Before this existed, each
- * action carried its own copy of the chains, and the requirement was only as
- * strong as the last copy-paste.
+ * {@see \App\Actions\BuildPageSeoData} reads them; they live apart from it so
+ * a second public surface can share the same chains rather than copy them.
  */
 final readonly class SeoFallbacks
 {
@@ -40,7 +35,7 @@ final readonly class SeoFallbacks
 
     /**
      * The surface's own line first — it was written to describe exactly that
-     * document — then the tenant's stock description, so a share card is
+     * document — then the tenant's stock description, so a share preview is
      * never blank.
      */
     public function description(?string $own, ?Business $business): ?string

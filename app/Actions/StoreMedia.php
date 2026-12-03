@@ -19,8 +19,7 @@ use RuntimeException;
  * public visibility, and the base attribute map (including the byte-count
  * `size`, which {@see OptimizedImage::size()} keeps honest under pint's
  * mb_str_functions). Before this existed, {@see Library\AdoptLibraryPhoto},
- * {@see Channels\RenderShareCard} and {@see ImportChatAttachment} each carried
- * their own copy of all four.
+ * {@see ImportChatAttachment} each carried their own copy of all four.
  *
  * Callers pass what only they know: the directory, the filename prefix, and
  * the extra columns (alt text, provenance, fingerprints). Deliberately NOT
