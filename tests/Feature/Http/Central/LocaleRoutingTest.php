@@ -73,8 +73,8 @@ it('serves every page at its own address in both languages', function (Locale $l
 ])->with([
     'home' => [''],
     'gallery' => ['/templates'],
-    'detail' => ['/templates/pizza-shop'],
-    'wizard' => ['/start/pizza-shop'],
+    'detail' => ['/templates/nail-salon'],
+    'wizard' => ['/start/nail-salon'],
 ]);
 
 it('404s a language it does not publish', function (string $path): void {
@@ -90,22 +90,20 @@ it('keeps the pre-prefix addresses working', function (string $path): void {
         ->get(centralUrl($path))
         ->assertRedirect(centralUrl('/zh'.$path))
         ->assertStatus(302);
-})->with(['/templates', '/templates/pizza-shop', '/start/pizza-shop']);
+})->with(['/templates', '/templates/nail-salon', '/start/nail-salon']);
 
 it('carries the query string through a legacy redirect', function (): void {
-    // RememberLeadAttribution reads UTM parameters on the LANDING request, which
-    // after this redirect is the localised one — dropping the query here would
-    // attribute every campaign click to "direct".
+    // Campaign links must keep their query through the redirect.
     $this->withHeader('Accept-Language', 'en-US,en;q=0.9')
         ->get(centralUrl('/templates?utm_source=newsletter'))
         ->assertRedirect(centralUrl('/en/templates?utm_source=newsletter'));
 });
 
 it('points a crawler at every language of the page it is reading', function (): void {
-    $chinese = route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::PizzaShop]);
-    $english = route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::PizzaShop]);
+    $chinese = route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::NailSalon]);
+    $english = route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::NailSalon]);
 
-    $this->get(localeUrl(Locale::English, '/templates/pizza-shop'))
+    $this->get(localeUrl(Locale::English, '/templates/nail-salon'))
         ->assertOk()
         ->assertSee('<html lang="en"', escape: false)
         // Each language's own address, and its own canonical: without these two
@@ -121,10 +119,10 @@ it('points a crawler at every language of the page it is reading', function (): 
 it('offers the switcher the same address it advertises to crawlers', function (): void {
     // A switcher that drops you on the home page while hreflang claims a direct
     // equivalent exists is worse than having neither, so both read one method.
-    $this->get(localeUrl(Locale::Chinese, '/templates/pizza-shop'))
+    $this->get(localeUrl(Locale::Chinese, '/templates/nail-salon'))
         ->assertOk()
         ->assertSee('<html lang="zh-Hans"', escape: false)
-        ->assertSee(route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::PizzaShop]))
+        ->assertSee(route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::NailSalon]))
         ->assertSee('English');
 });
 
@@ -141,14 +139,14 @@ it('renders the Chinese pages in Chinese', function (): void {
     $this->get(localeUrl(Locale::Chinese))
         ->assertOk()
         ->assertSee(trans('marketing.home.hero.title', locale: 'zh'))
-        ->assertSee(trans('marketing.templates.pizza-shop.label', locale: 'zh'))
-        ->assertSee(trans('marketing.presets.quiet-luxe.label', locale: 'zh'))
+        ->assertSee(trans('marketing.templates.nail-salon.label', locale: 'zh'))
+        ->assertSee(trans('marketing.presets.ivory-noir.label', locale: 'zh'))
         // The English copy must be gone, not merely joined.
         ->assertDontSee('A real website. A real business.');
 });
 
 it('translates the wizard and the questions it will ask', function (): void {
-    $this->get(localeUrl(Locale::Chinese, '/start/hair-studio'))
+    $this->get(localeUrl(Locale::Chinese, '/start/nail-salon'))
         ->assertOk()
         ->assertSee(trans('marketing.wizard.title', locale: 'zh'))
         ->assertDontSee('What is the business called?');
@@ -156,10 +154,9 @@ it('translates the wizard and the questions it will ask', function (): void {
     // The per-template questions are listed on the detail page (the wizard only
     // reaches them on step two). Keyed by template AND field, because
     // `service_one` asks something else again in the nail salon.
-    $this->get(localeUrl(Locale::Chinese, '/templates/hair-studio'))
+    $this->get(localeUrl(Locale::Chinese, '/templates/nail-salon'))
         ->assertOk()
-        ->assertSee(trans('marketing.templates.hair-studio.fields.service_one.label', locale: 'zh'))
-        ->assertDontSee(trans('marketing.templates.nail-salon.fields.service_one.label', locale: 'zh'));
+        ->assertSee(trans('marketing.templates.nail-salon.fields.service_one.label', locale: 'zh'));
 });
 
 it('localises the marketing pages and nothing else', function (): void {

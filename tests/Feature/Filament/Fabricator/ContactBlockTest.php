@@ -6,7 +6,7 @@ use App\Models\Location;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
 
-it('renders each contact arrangement with the bound location NAP, hours and directions link', function (array $appearance, string $marker): void {
+it('renders the contact arrangement with the bound location NAP, hours and directions link', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $business = $this->createTenantBusiness($tenant, [
         'contact_phone' => '+1 555 000 1111',
@@ -27,7 +27,7 @@ it('renders each contact arrangement with the bound location NAP, hours and dire
         'longitude' => -122.0,
     ]));
     $this->createTenantPage($tenant, [
-        ['type' => 'contact', 'data' => ['appearance' => $appearance, 'heading' => 'Visit us', 'intro' => 'Drop by any time.']],
+        ['type' => 'contact', 'data' => ['heading' => 'Visit us', 'intro' => 'Drop by any time.']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -40,22 +40,15 @@ it('renders each contact arrangement with the bound location NAP, hours and dire
         ->assertSee('09:00-17:00')
         ->assertSee('Closed')
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=37.5', false)
-        ->assertSee($marker, false);
-})->with([
-    // The two old variants, re-expressed as axis combinations: the form beside
-    // the details, and everything stacked down a narrow centred spine.
-    'split' => [[], 'sm:grid-cols-2'],
-    'stacked' => [['columns' => 'one', 'width' => 'narrow', 'align' => 'center'], 'max-w-3xl'],
-]);
+        ->assertSee('site-contact-cards', false);
+});
 
 it('renders the explicitly bound location instead of the primary', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $business = $this->createTenantBusiness($tenant, [], 0);
-    // Pin the chrome to saved header/footer variants that show no NAP, so the
-    // default columns footer can't leak the primary address into this page.
+    // The centered header shows no address, unlike the default studio strip.
     $this->runInTenant($tenant, fn (): SiteSetting => SiteSetting::factory()
         ->withHeader()
-        ->withFooter()
         ->create(['tenant_id' => $tenant->id]));
     [$primary, $secondary] = $this->runInTenant($tenant, fn (): array => [
         Location::factory()->create([
@@ -74,8 +67,27 @@ it('renders the explicitly bound location instead of the primary', function (): 
         ['type' => 'contact', 'data' => ['bind' => ['location_id' => $secondary->id]]],
     ], 'visit');
 
-    $this->get(sprintf('http://acme.%s/visit', $this->centralDomain()))
+    $response = $this->get(sprintf('http://acme.%s/visit', $this->centralDomain()))
         ->assertOk()
-        ->assertSee('Secondary Blvd 2')
-        ->assertDontSee('Primary Ave 1');
+        ->assertSee('Secondary Blvd 2');
+
+    // The footer card binds the primary location, so that address is on the
+    // page exactly once, and the contact block did not add a second.
+    expect(mb_substr_count($response->getContent(), 'Primary Ave 1'))->toBe(1);
 });
+
+it('stacks the contact cards beside the form only when the block leaves the hours to a visit block', function (bool $showHours, bool $beside): void {
+    $tenant = Tenant::factory()->withDomain('acme')->create();
+    $this->createTenantBusiness($tenant);
+    $this->createTenantPage($tenant, [
+        ['type' => 'contact', 'data' => ['show_form' => true, 'show_hours' => $showHours]],
+    ]);
+
+    $html = (string) $this->get(sprintf('http://acme.%s/', $this->centralDomain()))->assertOk()->getContent();
+
+    expect(str_contains($html, 'site-contact-body-beside'))->toBe($beside)
+        ->and(mb_substr_count($html, 'class="site-panel"'))->toBe($showHours ? 2 : 1);
+})->with([
+    'hours beside the form' => [true, false],
+    'hours left to a visit block' => [false, true],
+]);

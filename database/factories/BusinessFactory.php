@@ -6,7 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Business;
 use App\Models\Tenant;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use InvalidArgumentException;
@@ -44,15 +44,15 @@ final class BusinessFactory extends Factory
     }
 
     /**
-     * A business on one of a theme's schemes, by slug — the default theme's
+     * A business on one of a theme's schemes, by slug — the fallback theme's
      * unless told otherwise. Throws on a slug the theme does not offer, so a
-     * test cannot silently build a business with no tokens.
+     * test cannot silently build a business on no scheme.
      */
-    public function themed(string $scheme = DefaultTheme::WARM_CRAFT, Theme $theme = Theme::Default): self
+    public function themed(string $scheme = NailLuxe::BLUSH_PLUM, Theme $theme = Theme::FALLBACK): self
     {
         $resolved = $theme->definition()->scheme($scheme)
             ?? throw new InvalidArgumentException(sprintf('The %s theme has no "%s" scheme.', $theme->value, $scheme));
 
-        return $this->state(fn (): array => ['design_tokens' => $resolved->tokens]);
+        return $this->state(fn (): array => ['scheme' => $resolved->slug]);
     }
 }

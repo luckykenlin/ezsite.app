@@ -12,7 +12,6 @@ use App\Actions\Pages\CreatePageFromName;
 use App\Actions\Pages\DuplicatePage as DuplicatePageAction;
 use App\Actions\Pages\RemovePageBlock;
 use App\Actions\Pages\ReorderPageBlocks;
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Actions\Pages\UpdatePageBlock;
 use App\Ai\BlockDataSanitizer;
 use App\Ai\ChatAttachment;
@@ -41,7 +40,6 @@ use App\Models\PageChatMessage;
 use App\Site\Blocks\BlockVocabulary;
 use App\StockPhotos\StockPhotoProvider;
 use App\Themes\CurrentTheme;
-use App\Themes\Scheme;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
@@ -347,22 +345,12 @@ final readonly class PageEditorAgent implements Agent, Conversational, HasTools
             // chrome tools: a page needs no Business profile to exist, and both
             // create a hidden DRAFT — so neither can touch the live site.
             // Deleting and publishing are deliberately absent; see CreatePage.
-            new CreatePage(
-                resolve(CreatePageFromName::class),
-                $vocabulary,
-                resolve(StampSchemeDefaults::class),
-                // The SAVED scheme, not this turn's staged one: the new page is
-                // written to the database, so its layouts should match the style
-                // the site actually has, not one the operator has yet to apply.
-                // Resolved through the current theme, so a slug the theme no
-                // longer knows reads as "no scheme" rather than a stale map.
-                $this->savedScheme(),
-            ),
+            new CreatePage(resolve(CreatePageFromName::class), $vocabulary),
             new DuplicatePage($this->draft, $this->page, resolve(DuplicatePageAction::class)),
         ];
 
         if ($this->style instanceof SiteStyleDraft) {
-            $tools[] = new SetSiteStyle($this->style, $this->draft, resolve(StampSchemeDefaults::class), resolve(CurrentTheme::class));
+            $tools[] = new SetSiteStyle($this->style, $this->draft, resolve(CurrentTheme::class));
         }
 
         // Withheld on the same condition as the design tools, for a reason of its
@@ -373,17 +361,5 @@ final readonly class PageEditorAgent implements Agent, Conversational, HasTools
         }
 
         return $tools;
-    }
-
-    /**
-     * The scheme the site is SAVED on, resolved through the current theme —
-     * null with no style draft (no Business profile), on a custom look, or
-     * when the stored slug is one the theme no longer offers.
-     */
-    private function savedScheme(): ?Scheme
-    {
-        $slug = $this->style?->saved()->scheme;
-
-        return $slug === null ? null : resolve(CurrentTheme::class)->definition()->scheme($slug);
     }
 }

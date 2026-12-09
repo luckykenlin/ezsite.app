@@ -15,7 +15,7 @@
      panels with the ornament. --}}
 <x-site.section :appearance="$appearance" :tone="$layout->toneDefault()" :spacing="$layout->spacingDefault()">
     @if ($heading)
-        <div class="{{ $layout->headerContainer() }} site-head site-head-center">
+        <div class="{{ $layout->container() }} site-head site-head-center">
             <x-site.ornament />
             <h2 data-editor-field="heading" class="site-h2 text-center"><x-site.emphasis :text="$heading" /></h2>
         </div>

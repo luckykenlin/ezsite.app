@@ -72,42 +72,13 @@ it('keeps every content color readable and the muted step visible', function (Co
     $base200 = oklchLightness($colors['--color-base-200']);
     $base300 = oklchLightness($colors['--color-base-300']);
 
-    expect(abs($base200 - $base100))->toBeGreaterThanOrEqual(3.5, $palette->value.': muted step');
-
-    if ($palette->isDark()) {
-        expect($base200)->toBeGreaterThan($base100)
-            ->and($base300)->toBeGreaterThan($base200)
-            // Inverted sections and the footer need their own surface.
-            ->and(oklchLightness($colors['--color-neutral']))->toBeLessThan($base100);
-    } else {
-        expect($base200)->toBeLessThan($base100)
-            ->and($base300)->toBeLessThan($base200);
-    }
+    expect(abs($base200 - $base100))->toBeGreaterThanOrEqual(3.5, $palette->value.': muted step')
+        ->and($base200)->toBeLessThan($base100)
+        ->and($base300)->toBeLessThan($base200)
+        ->and(oklchLightness($colors['--color-neutral']))->toBeLessThan($base100);
 })->with(array_map(
     fn (ColorPalette $palette): array => [$palette],
     array_filter(ColorPalette::cases(), fn (ColorPalette $palette): bool => $palette !== ColorPalette::Brand),
-));
-
-it('marks exactly the near-black palettes dark', function (): void {
-    $dark = array_values(array_filter(
-        ColorPalette::cases(),
-        fn (ColorPalette $palette): bool => $palette->isDark(),
-    ));
-
-    expect($dark)->toBe([ColorPalette::Midnight, ColorPalette::NoirGold]);
-});
-
-/*
- * The guide is the model's colour vocabulary — every palette needs one, and
- * the dark palettes must shout it: picking one repaints the whole site dark,
- * a mistake no adjective justifies on its own.
- */
-it('gives every palette a colour guide, with the dark ones flagged in capitals', function (ColorPalette $palette): void {
-    expect($palette->guide())->not->toBeEmpty()
-        ->and($palette->isDark())->toBe(str_contains($palette->guide(), 'DARK'));
-})->with(array_map(
-    fn (ColorPalette $palette): array => [$palette],
-    ColorPalette::cases(),
 ));
 
 /*
@@ -152,12 +123,12 @@ it('falls back to the primary for missing secondary and accent colors', function
         ->and($colors['--color-accent'])->toBe('#336699');
 });
 
-it('rejects anything that is not a six-digit hex and falls back to the default palette', function (?string $malicious): void {
+it('rejects anything that is not a six-digit hex and falls back to the neutral palette', function (?string $malicious): void {
     $business = paletteBusiness(['brand_primary' => $malicious]);
 
     // The regex is the CSS-injection guard: these strings would otherwise be
     // emitted inside a <style> tag.
-    expect(ColorPalette::Brand->colors($business))->toBe(ColorPalette::Default->colors());
+    expect(ColorPalette::Brand->colors($business))->toBe(ColorPalette::Brand->colors());
 })->with([
     'css injection' => ['red;}</style><script>alert(1)</script>'],
     'shorthand hex' => ['#abc'],
@@ -165,6 +136,10 @@ it('rejects anything that is not a six-digit hex and falls back to the default p
     'null' => [null],
 ]);
 
-it('falls back to the default palette without a business at all', function (): void {
-    expect(ColorPalette::Brand->colors())->toBe(ColorPalette::Default->colors());
+it('falls back to the neutral indigo palette without a business at all', function (): void {
+    $colors = ColorPalette::Brand->colors();
+
+    expect(array_keys($colors))->toBe(PALETTE_VARIABLES)
+        ->and($colors['--color-primary'])->toBe('oklch(45% 0.24 277.023)')
+        ->and($colors['--color-base-100'])->toBe('oklch(100% 0 0)');
 });

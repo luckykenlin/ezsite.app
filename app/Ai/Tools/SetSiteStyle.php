@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Ai\Tools;
 
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Ai\PageDraft;
 use App\Ai\SiteStyleDraft;
 use App\Design\ColorPalette;
 use App\Design\TokenSelection;
+use App\Site\Blocks\BlockShape;
 use App\Themes\CurrentTheme;
 use App\Themes\Scheme;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -39,8 +39,9 @@ use Laravel\Ai\Tools\Request;
  * and they show only on a look built on the brand palette — which is why a
  * hex aimed at any other look is refused rather than staged.
  *
- * `align_layouts` is what keeps a whole-site restyle to ONE call. Without it an
- * eight-block page needs nine, against `#[MaxSteps(12)]` and a 90-second turn
+ * `align_layouts` is what keeps a whole-site restyle to ONE call: it clears the
+ * page's per-block layout and background choices, so the scheme just picked
+ * decides them all. Without it an eight-block page needs nine, against `#[MaxSteps(12)]` and a 90-second turn
  * budget enforced between stream events — the difference between a broad
  * restyle finishing and timing out.
  */
@@ -49,7 +50,6 @@ final readonly class SetSiteStyle implements Tool
     public function __construct(
         private SiteStyleDraft $style,
         private PageDraft $draft,
-        private StampSchemeDefaults $stampSchemeDefaults,
         private CurrentTheme $theme,
     ) {
         //
@@ -141,7 +141,7 @@ final readonly class SetSiteStyle implements Tool
         // other they would be staged, saved and never seen — a silent no-op
         // the model would still report as done — so the call is refused whole,
         // judged against the look it would land on.
-        $landsOn = $scheme instanceof Scheme ? $scheme->tokens : $this->style->current();
+        $landsOn = ($scheme ?? $this->style->current())->tokens;
 
         if ($brand !== [] && $landsOn->palette !== ColorPalette::Brand) {
             return $this->draft->reply($this->brandRefusal($definition->schemes));
@@ -158,7 +158,7 @@ final readonly class SetSiteStyle implements Tool
         $aligned = $scheme instanceof Scheme && ($arguments['align_layouts'] ?? false) === true;
 
         if ($aligned) {
-            $this->draft->replace($this->alignedBlocks($scheme));
+            $this->draft->replace($this->alignedBlocks());
         }
 
         return $this->draft->reply(sprintf(
@@ -170,26 +170,22 @@ final readonly class SetSiteStyle implements Tool
     }
 
     /**
-     * Every block re-laid to the scheme's layouts AND section backgrounds,
-     * keeping the editor's keys.
+     * Every block handed back to the scheme: its stored layout variant and
+     * section appearance are dropped, so the scheme decides both at render,
+     * keeping the editor's keys and the block's content.
      *
-     * The per-block rule lives in {@see StampSchemeDefaults::stamp()}; only the
-     * iteration is here, because PHPStan's array shapes are sealed and the draft's
-     * `{key, type, data}` is not a subtype of the `{type, data}` that action's
-     * `handle()` takes.
+     * Nothing from the scheme is copied in — a block stores only what someone
+     * explicitly chose, and this is the "undo my choices" verb. The preview
+     * stages the draft scheme, so the canvas shows the result immediately.
      *
      * @return list<array{key: string, type: string, data: array<string, mixed>}>
      */
-    private function alignedBlocks(Scheme $scheme): array
+    private function alignedBlocks(): array
     {
         $blocks = $this->draft->blocks();
 
         foreach ($blocks as $index => $block) {
-            $blocks[$index]['data'] = $this->stampSchemeDefaults->stamp(
-                $block['data'],
-                $block['type'],
-                $scheme,
-            );
+            unset($blocks[$index]['data'][BlockShape::VARIANT_KEY], $blocks[$index]['data'][BlockShape::APPEARANCE_KEY]);
         }
 
         return $blocks;

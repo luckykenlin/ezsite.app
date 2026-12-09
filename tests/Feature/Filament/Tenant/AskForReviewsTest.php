@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Filament\Tenant\Pages\AskForReviews;
 use App\Models\Business;
 use App\Models\Location;
-use App\Models\ReviewRequest;
 use Livewire\Livewire;
 
 /**
@@ -27,7 +26,7 @@ function reviewBranch(?string $placeId, string $label = 'Downtown'): Location
 }
 
 it('hands the operator a printable link and QR per branch', function (): void {
-    $location = reviewBranch('ChIJplace');
+    reviewBranch('ChIJplace');
 
     Livewire::test(AskForReviews::class)
         ->assertOk()
@@ -36,11 +35,8 @@ it('hands the operator a printable link and QR per branch', function (): void {
         // blown up to fill an A5 card. Matched on the QR's own module markup rather
         // than on `<svg`, which the panel's icons emit everywhere.
         ->assertSeeHtml('class="qr-')
-        ->assertSee('Nobody has opened it yet');
-
-    $request = ReviewRequest::query()->where('location_id', $location->id)->sole();
-
-    expect($request->token)->toHaveLength(12);
+        // The QR points straight at Google, with nothing in between to track it.
+        ->assertSee('https://search.google.com/local/writereview?placeid=ChIJplace');
 });
 
 it('says what is missing instead of showing a link that goes nowhere', function (): void {
@@ -53,23 +49,7 @@ it('says what is missing instead of showing a link that goes nowhere', function 
         ->assertOk()
         ->assertSee('no Google place ID yet')
         ->assertSee('Add it on the branch')
-        ->assertDontSee('Nobody has opened it yet');
-
-    expect(ReviewRequest::query()->count())->toBe(0);
-});
-
-it('reports a card somebody has actually used', function (): void {
-    $location = reviewBranch('ChIJplace');
-
-    ReviewRequest::factory()->clicked()->create([
-        'tenant_id' => $this->tenant->id,
-        'business_id' => $location->business_id,
-        'location_id' => $location->id,
-    ]);
-
-    Livewire::test(AskForReviews::class)
-        ->assertOk()
-        ->assertSee('Somebody has used this one');
+        ->assertDontSeeHtml('class="qr-');
 });
 
 it('states the rules where the operator is about to print the card', function (): void {
@@ -82,13 +62,4 @@ it('states the rules where the operator is about to print the card', function ()
         ->assertOk()
         ->assertSee('Ask every customer')
         ->assertSee('Never offer a discount or a freebie for a review');
-});
-
-it('reuses one link across renders rather than minting a row per visit', function (): void {
-    $location = reviewBranch('ChIJplace');
-
-    Livewire::test(AskForReviews::class)->assertOk();
-    Livewire::test(AskForReviews::class)->assertOk();
-
-    expect(ReviewRequest::query()->where('location_id', $location->id)->count())->toBe(1);
 });

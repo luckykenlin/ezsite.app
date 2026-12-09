@@ -4,18 +4,7 @@ declare(strict_types=1);
 
 namespace App\Templates;
 
-use App\Templates\Definitions\BubbleTea;
-use App\Templates\Definitions\BurgerJoint;
-use App\Templates\Definitions\CafeBrunch;
-use App\Templates\Definitions\ChineseRestaurant;
-use App\Templates\Definitions\DimSumHouse;
-use App\Templates\Definitions\FamilyBistro;
-use App\Templates\Definitions\FineDining;
-use App\Templates\Definitions\HairStudio;
-use App\Templates\Definitions\MassageSpa;
 use App\Templates\Definitions\NailSalon;
-use App\Templates\Definitions\PizzaShop;
-use App\Templates\Definitions\SushiBar;
 use Illuminate\Support\Facades\Lang;
 
 /**
@@ -27,26 +16,15 @@ use Illuminate\Support\Facades\Lang;
  * enumerability that the gallery, the router (`/templates/{template}` binds
  * this enum directly), `demo:seed` and every test iterate over.
  *
- * Each case's page structure lives in its own class under {@see Definitions} —
- * one `match` returning a dozen 250-line literals would be a single unreadable
- * method — and this enum is the index plus the accessors for the
- * gallery-facing prose, which lives under `marketing.templates` in
+ * Each case's fill data lives in its own class under {@see Definitions} —
+ * which theme pages it includes, who the demo business is, what the photo
+ * searches are; the pages themselves belong to its theme — and this enum is the
+ * index plus the accessors for the gallery-facing prose, which lives under `marketing.templates` in
  * `lang/{locale}/marketing.php`.
  */
 enum SiteTemplate: string
 {
-    case ChineseRestaurant = 'chinese-restaurant';
-    case DimSumHouse = 'dim-sum-house';
-    case PizzaShop = 'pizza-shop';
-    case BurgerJoint = 'burger-joint';
-    case BubbleTea = 'bubble-tea';
-    case FineDining = 'fine-dining';
-    case SushiBar = 'sushi-bar';
-    case CafeBrunch = 'cafe-brunch';
-    case FamilyBistro = 'family-bistro';
     case NailSalon = 'nail-salon';
-    case HairStudio = 'hair-studio';
-    case MassageSpa = 'massage-spa';
 
     /**
      * How many templates the library holds — for the marketing copy that counts
@@ -86,25 +64,14 @@ enum SiteTemplate: string
     public function definition(): TemplateDefinition
     {
         return match ($this) {
-            self::ChineseRestaurant => ChineseRestaurant::definition(),
-            self::DimSumHouse => DimSumHouse::definition(),
-            self::PizzaShop => PizzaShop::definition(),
-            self::BurgerJoint => BurgerJoint::definition(),
-            self::BubbleTea => BubbleTea::definition(),
-            self::FineDining => FineDining::definition(),
-            self::SushiBar => SushiBar::definition(),
-            self::CafeBrunch => CafeBrunch::definition(),
-            self::FamilyBistro => FamilyBistro::definition(),
             self::NailSalon => NailSalon::definition(),
-            self::HairStudio => HairStudio::definition(),
-            self::MassageSpa => MassageSpa::definition(),
         };
     }
 
     /**
      * Plain `label()` rather than Filament's `HasLabel`, deliberately: this is
      * marketing copy for public surfaces, not a panel Select option — the
-     * enums the panel renders (PostKind, LeadFieldSet, ...) implement
+     * enums the panel renders (LeadFieldSet, ...) implement
      * HasLabel::getLabel() instead. Two styles, one rule: HasLabel when a
      * Filament component consumes the case, label() when the site does.
      *

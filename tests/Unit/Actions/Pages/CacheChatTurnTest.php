@@ -162,7 +162,7 @@ it('reads a structurally broken payload as nothing rather than throwing', functi
  */
 it('round-trips a staged style and keeps only the keys the editor knows', function (): void {
     chatTurns()->handle('tok', 'Done.', [], design: [
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'palette' => 'warm-sand',
         'brand_primary' => '#1A2B3C',
         'brand_accent' => 'not-a-hex',
@@ -170,7 +170,7 @@ it('round-trips a staged style and keeps only the keys the editor knows', functi
     ]);
 
     expect(chatTurns()->read('tok')['design'])->toBe([
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'brand_primary' => '#1a2b3c',
     ]);
 });

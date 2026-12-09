@@ -5,10 +5,8 @@ declare(strict_types=1);
 use App\Actions\SaveDesignSelection;
 use App\Models\Business;
 use App\Models\Tenant;
-use App\Templates\SiteTemplate;
 use App\Tenancy\RunInTenant;
-use App\Themes\Definitions\DefaultTheme;
-use Illuminate\Support\Facades\DB;
+use App\Themes\Definitions\NailLuxe;
 
 /**
  * @return array{Tenant, Business}
@@ -18,7 +16,7 @@ function designSelectionBusiness(): array
     $tenant = Tenant::factory()->create();
     $business = resolve(RunInTenant::class)->handle(
         $tenant,
-        fn (): Business => Business::factory()->themed(DefaultTheme::WARM_CRAFT)->create(['tenant_id' => $tenant->id]),
+        fn (): Business => Business::factory()->themed(NailLuxe::BLUSH_PLUM)->create(['tenant_id' => $tenant->id]),
     );
 
     return [$tenant, Business::query()->findOrFail($business->getKey())];
@@ -38,7 +36,7 @@ it('persists valid brand hexes and keeps the rest of the row for absent or junk 
         $business->update(['brand_primary' => '#111111', 'brand_secondary' => '#222222']);
 
         resolve(SaveDesignSelection::class)->handle($business, [
-            'scheme' => DefaultTheme::WARM_CRAFT,
+            'scheme' => NailLuxe::BLUSH_PLUM,
             'brand_primary' => '#1A2B3C',
             // Junk is ignored, not written: this string would land inside a
             // <style> tag on the public site.
@@ -54,15 +52,13 @@ it('persists valid brand hexes and keeps the rest of the row for absent or junk 
         ->and($stored->brand_accent)->toBe($accentBefore);
 });
 
-it('saves a scheme the current theme offers as the whole look', function (): void {
+it("saves a scheme the current theme offers as the site's scheme slug", function (): void {
     [$tenant, $business] = designSelectionBusiness();
 
     $this->runInTenant($tenant, fn (): Business => resolve(SaveDesignSelection::class)
-        ->handle($business, ['scheme' => DefaultTheme::BOLD_EDITORIAL]));
+        ->handle($business, ['scheme' => NailLuxe::IVORY_NOIR]));
 
-    $tokens = Business::query()->findOrFail($business->getKey())->design_tokens;
-
-    expect($tokens->toArray())->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->tokens->toArray());
+    expect(Business::query()->findOrFail($business->getKey())->scheme)->toBe(NailLuxe::IVORY_NOIR);
 });
 
 /*
@@ -78,14 +74,14 @@ it('ignores a scheme the current theme does not offer, saving the brand hexes re
 
     $stored = Business::query()->findOrFail($business->getKey());
 
-    expect($stored->design_tokens->scheme)->toBe(DefaultTheme::WARM_CRAFT)
+    expect($stored->scheme)->toBe(NailLuxe::BLUSH_PLUM)
         ->and($stored->brand_primary)->toBe('#1a2b3c');
 });
 
-it('leaves the tokens untouched when the selection names no scheme', function (): void {
+it('leaves the scheme untouched when the selection names no scheme', function (): void {
     [$tenant, $business] = designSelectionBusiness();
 
-    $before = $business->design_tokens->toArray();
+    $before = $business->scheme;
 
     $returned = $this->runInTenant($tenant, fn (): Business => resolve(SaveDesignSelection::class)
         ->handle($business, ['scheme' => null, 'palette' => 'ocean']));
@@ -93,28 +89,21 @@ it('leaves the tokens untouched when the selection names no scheme', function ()
     expect($returned->is($business))->toBeTrue()
         // The stray axis in the selection is not a write path: nothing may
         // change one axis independently of a scheme.
-        ->and(Business::query()->findOrFail($business->getKey())->design_tokens->toArray())->toBe($before);
+        ->and(Business::query()->findOrFail($business->getKey())->scheme)->toBe($before);
 });
 
 /*
- * What a brand edit hands over: hexes and no scheme. On a template-provisioned
- * look (DimSumHouse — WarmCraft's marker on the Brand palette, a combination
- * no scheme's bare bundle matches) the stored tokens must not move by a byte;
- * re-applying the scheme here is exactly how the override used to be lost.
+ * What a brand edit hands over: hexes and no scheme. The saved slug must not
+ * move; the hexes land on their own columns.
  */
-it('leaves overridden tokens byte-identical when the selection is brand hexes only', function (): void {
-    $tenant = Tenant::factory()->create();
-    $business = resolve(RunInTenant::class)->handle($tenant, fn (): Business => Business::factory()->create([
-        'tenant_id' => $tenant->id,
-        'design_tokens' => SiteTemplate::DimSumHouse->definition()->tokens(),
-    ]));
-
-    $stored = fn (): mixed => DB::table('businesses')->where('id', $business->getKey())->value('design_tokens');
-    $before = $stored();
+it('leaves the scheme as it was when the selection is brand hexes only', function (): void {
+    [$tenant, $business] = designSelectionBusiness();
 
     $this->runInTenant($tenant, fn (): Business => resolve(SaveDesignSelection::class)
         ->handle($business, ['scheme' => null, 'brand_primary' => '#1a2b3c']));
 
-    expect($stored())->toBe($before)
-        ->and(Business::query()->findOrFail($business->getKey())->brand_primary)->toBe('#1a2b3c');
+    $stored = Business::query()->findOrFail($business->getKey());
+
+    expect($stored->scheme)->toBe(NailLuxe::BLUSH_PLUM)
+        ->and($stored->brand_primary)->toBe('#1a2b3c');
 });

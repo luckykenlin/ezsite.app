@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
-function wizard(SiteTemplate $template = SiteTemplate::ChineseRestaurant): Testable
+function wizard(SiteTemplate $template = SiteTemplate::NailSalon): Testable
 {
     return Livewire::test(ApplyTemplate::class, ['template' => $template]);
 }
@@ -61,7 +61,7 @@ it('will not move past step one without a name and a free address', function ():
 });
 
 it('walks the three steps and builds the site', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
 
     $component = wizard($template)
         ->set('businessName', 'Jade Pearl')
@@ -69,7 +69,7 @@ it('walks the three steps and builds the site', function (): void {
         ->set('city', 'Portland')
         ->call('next')
         ->assertSet('step', 2)
-        ->set('answers.dish_one', 'Mapo Tofu')
+        ->set('answers.service_one', 'Mapo Tofu')
         ->call('next')
         ->assertSet('step', 3)
         ->set('email', 'owner@jadepearl.test')
@@ -113,8 +113,10 @@ it('skips straight past the industry questions and still ships a full site', fun
     $this->runInTenant($tenant, function () use ($definition): void {
         $copy = (string) json_encode(Page::query()->pluck('blocks'));
 
-        // Skipping means the example content, not the half-typed answer.
-        expect($copy)->toContain($definition->extraFields[0]->example)
+        // Skipping means the theme's honest prompt, not the half-typed answer
+        // and not the demo's value.
+        expect($copy)->toContain('Replace with a service')
+            ->not->toContain($definition->demoFacts[$definition->extraFields[0]->key])
             ->not->toContain('half-typed');
     });
 });
@@ -229,21 +231,21 @@ it('keeps every link in the wizard in the language it was opened in', function (
     // visitor's back-link turns Chinese on their first keystroke.
     App::setLocale('en');
 
-    wizard(SiteTemplate::PizzaShop)
+    wizard(SiteTemplate::NailSalon)
         ->assertSet('locale', 'en')
         // A round trip: the update request is where the locale is lost.
         ->set('businessName', 'Alley Slice')
-        ->assertSee(route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::PizzaShop]))
-        ->assertDontSee(route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::PizzaShop]));
+        ->assertSee(route('central.templates.show', ['locale' => 'en', 'template' => SiteTemplate::NailSalon]))
+        ->assertDontSee(route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::NailSalon]));
 });
 
 it('stays in Chinese across a round trip', function (): void {
     App::setLocale('zh');
 
-    wizard(SiteTemplate::PizzaShop)
+    wizard(SiteTemplate::NailSalon)
         ->assertSet('locale', 'zh')
         ->set('businessName', '巷口披萨')
         ->assertSee(trans('marketing.wizard.business_name', locale: 'zh'))
-        ->assertSee(route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::PizzaShop]))
+        ->assertSee(route('central.templates.show', ['locale' => 'zh', 'template' => SiteTemplate::NailSalon]))
         ->assertDontSee('What is the business called?');
 });

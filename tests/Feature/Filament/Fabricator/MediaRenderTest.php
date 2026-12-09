@@ -25,19 +25,16 @@ it('renders media-backed blocks by translating ids into the url props', function
     ]));
 
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Welcome', 'image_id' => $media->id]],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome', 'image_id' => $media->id]],
         ['type' => 'gallery', 'data' => ['heading' => 'Work', 'images' => [
             ['media_id' => $media->id, 'alt' => 'From the library'],
             ['url' => 'https://example.com/external.jpg', 'alt' => 'External'],
         ]]],
-        // A feature item's own photo. Nothing was added to the resolver for
+        // An offering item's own photo. Nothing was added to the resolver for
         // this: resolveMediaUrls() already descends into list values and
         // injects per item, which is how gallery images work — so the same
         // `image_id => image_url` mapping the hero uses at the top level works
         // one level down without a new MEDIA_KEYS entry.
-        ['type' => 'features', 'data' => ['variant' => 'grid', 'features' => [
-            ['title' => 'Deep clean', 'image_id' => $media->id],
-        ]]],
         ['type' => 'offerings', 'data' => ['items' => [
             ['name' => 'Half day', 'price' => 'from $400', 'image_id' => $media->id],
         ]]],
@@ -58,7 +55,7 @@ it('resolves the media reference over a stale stored url string', function (): v
     ]));
 
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Welcome',
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome',
             'image_id' => $media->id, 'image_url' => 'https://example.com/stale.jpg']],
     ]);
 
@@ -72,7 +69,7 @@ it('degrades a dangling media reference to the block empty-image guard', functio
     $tenant = Tenant::factory()->withDomain('acme')->create();
 
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Still here', 'image_id' => 999999]],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Still here', 'image_id' => 999999]],
         ['type' => 'gallery', 'data' => ['heading' => 'Work', 'images' => [
             ['media_id' => 999999, 'alt' => 'Gone'],
         ]]],
@@ -87,11 +84,9 @@ it('degrades a dangling media reference to the block empty-image guard', functio
 });
 
 it('renders a chosen image in every layout that offers the field', function (): void {
-    // The layouts that used to drop it silently. Each of these blocks puts an
-    // image picker in the inspector, so choosing one and seeing nothing happen
-    // reads as a broken canvas — the operator has no way to know the LAYOUT is
-    // what refuses it. The two hero variants and the gallery already rendered
-    // theirs; these three are the ones that did not.
+    // Each of these blocks puts an image picker in the inspector, so choosing
+    // one and seeing nothing happen reads as a broken canvas — the operator
+    // has no way to know the LAYOUT is what refuses it.
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $media = $this->runInTenant($tenant, fn (): Media => Media::factory()->create([
         'tenant_id' => $tenant->id,
@@ -99,18 +94,16 @@ it('renders a chosen image in every layout that offers the field', function (): 
     ]));
 
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome', 'image_id' => $media->id]],
-        ['type' => 'cta', 'data' => ['variant' => 'banner', 'heading' => 'Book now', 'cta_label' => 'Book', 'cta_url' => '/contact', 'image_id' => $media->id]],
-        ['type' => 'features', 'data' => ['variant' => 'rows', 'features' => [
-            ['title' => 'Deep clean', 'icon' => '✦', 'image_id' => $media->id],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome', 'image_id' => $media->id]],
+        ['type' => 'cta', 'data' => ['variant' => 'offer', 'heading' => 'Book now', 'cta_label' => 'Book', 'cta_url' => '/contact', 'image_id' => $media->id]],
+        ['type' => 'offerings', 'data' => ['variant' => 'price-list', 'items' => [
+            ['name' => 'Deep clean', 'image_id' => $media->id],
         ]]],
     ]);
 
     $response = $this->get(sprintf('http://acme.%s/', $this->centralDomain()))->assertOk();
 
-    expect(mb_substr_count((string) $response->getContent(), 'media/chosen.jpg'))->toBe(3)
-        // The photo stands in for the glyph rather than joining it.
-        ->and($response->getContent())->not->toContain('✦');
+    expect(mb_substr_count((string) $response->getContent(), 'media/chosen.jpg'))->toBe(3);
 });
 
 it('resolves item media however the repeater is keyed, for every block that takes one', function (): void {
@@ -176,7 +169,7 @@ it('loads all media references for a page in one query', function (): void {
     );
 
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'left-text-right-image', 'heading' => 'Welcome', 'image_id' => $first->id]],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome', 'image_id' => $first->id]],
         ['type' => 'gallery', 'data' => ['heading' => 'Work', 'images' => [
             ['media_id' => $second->id, 'alt' => 'A'],
             ['media_id' => $first->id, 'alt' => 'B'],

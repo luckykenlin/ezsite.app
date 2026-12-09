@@ -14,10 +14,9 @@ namespace App\Site\Blocks;
  * scale has to be able to express every one of them or adopting the shell would
  * silently restyle live sites. Each case therefore IS one of those pairs.
  *
- * Distinct from {@see \App\Design\SpacingDensity}, which nudges Tailwind's root
- * `--spacing` unit by ±10% for the WHOLE site. That sets the site's overall
- * density; this sets one section's rhythm against its neighbours, and the two
- * compose (a `tall` section is still 10% taller on a spacious site).
+ * Distinct from the site-wide `--spacing` unit {@see \App\Design\ThemeVariables}
+ * emits. That sets the site's overall density; this sets one section's rhythm
+ * against its neighbours, and the two compose.
  */
 enum SectionSpacing: string
 {

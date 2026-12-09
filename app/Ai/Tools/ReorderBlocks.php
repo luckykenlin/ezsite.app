@@ -12,7 +12,7 @@ use Laravel\Ai\Tools\Request;
 
 /**
  * Rearranges the page. Takes the complete new order rather than a "move this
- * one up" offset, so "put the testimonials above the features" is one call.
+ * one up" offset, so "put the testimonials above the FAQ" is one call.
  *
  * {@see ReorderPageBlocks} is deliberately loud — it throws unless the given
  * sequence is exactly the current key set — because a stale drag payload must

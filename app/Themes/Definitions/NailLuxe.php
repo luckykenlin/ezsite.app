@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace App\Themes\Definitions;
 
-use App\Design\AccentStyle;
 use App\Design\ColorPalette;
 use App\Design\DesignTokens;
 use App\Design\FontPair;
 use App\Design\MotionStyle;
 use App\Design\RadiusScale;
-use App\Design\SectionDivider;
-use App\Design\SpacingDensity;
 use App\Design\TypeStyle;
+use App\Themes\Definitions\NailLuxe\Chrome;
 use App\Themes\Definitions\NailLuxe\Pages\Artists;
 use App\Themes\Definitions\NailLuxe\Pages\Contact;
 use App\Themes\Definitions\NailLuxe\Pages\Home;
 use App\Themes\Definitions\NailLuxe\Pages\Services;
 use App\Themes\Definitions\NailLuxe\Pages\Work;
+use App\Themes\Definitions\NailLuxe\Placeholders;
 use App\Themes\Scheme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
@@ -32,18 +31,15 @@ use App\Themes\ThemePage;
  * component), a small sparkle ornament over each section title, tall arched
  * photo frames, pill buttons, a price list set like a printed card with
  * hairline rules, and a dark rounded footer card inset from the page. The
- * rejected alternative was the default theme recoloured, which is what every
- * generated salon site already looks like.
+ * rejected alternative was a generic theme recoloured, which is what every
+ * generated salon site would otherwise look like.
  *
- * The block list is deliberately short. `features`, `signup`, `reservation`
- * and `updates` are absent in v1: a studio's reasons-to-choose live in
- * `credentials` and its prices, it books by phone or form rather than a table
- * reservation, and the update feed has no nail layout yet — a type listed
- * here without a designed view would render the default theme's look inside
- * this one. `credentials` is this theme's own block.
+ * The block list is deliberately short: a studio's reasons-to-choose live in
+ * `credentials` and its prices, and it books by phone or form rather than a
+ * table reservation, so a type with no designed view here is simply not
+ * offered. `credentials` is this theme's own block.
  *
- * Scheme slugs are constants for the same reason {@see DefaultTheme}'s are:
- * they are what `businesses.design_tokens` stores under `scheme`.
+ * Scheme slugs are constants because they are what `businesses.scheme` stores.
  */
 final readonly class NailLuxe
 {
@@ -98,7 +94,7 @@ final readonly class NailLuxe
                     // land on it.
                     variants: [
                         'price-list' => 'Price list — names and prices on hairline rules, grouped by category; an item with a photo shows it as a small round thumbnail',
-                        'category-cards' => 'Category cards — one card per group with a count and a link, covered by the group\'s first item photo; a teaser that links to the full price list, not a replacement for it',
+                        'category-cards' => "Category cards — one card per group with a count and a link, covered by the group's first item photo; a teaser that links to the full price list, not a replacement for it",
                     ],
                     variantAxes: [
                         'price-list' => ['width' => 'normal', 'align' => 'center', 'columns' => 'two', 'item_style' => 'plain'],
@@ -138,6 +134,8 @@ final readonly class NailLuxe
             stylesheet: 'resources/themes/nail-luxe/theme.css',
             schemes: self::schemes(),
             pages: self::pages(),
+            chrome: Chrome::blocks(),
+            placeholders: Placeholders::catalog(),
         );
     }
 
@@ -184,7 +182,7 @@ final readonly class NailLuxe
                 description: 'Blush walls, deep plum ink and a condensed serif — the signature boutique studio.',
                 // The one scheme that moves: sections settle in as you scroll,
                 // which suits the slow, appointment-only register of the look.
-                tokens: new DesignTokens(self::BLUSH_PLUM, ColorPalette::Blush, FontPair::QuietSerif, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Refined, divider: SectionDivider::None, accent: AccentStyle::Flat, motion: MotionStyle::Reveal),
+                tokens: new DesignTokens(ColorPalette::Blush, FontPair::QuietSerif, RadiusScale::Lg, typeStyle: TypeStyle::Refined, motion: MotionStyle::Reveal),
                 blockVariantDefaults: ['header' => 'studio', 'footer' => 'card', 'hero' => 'arch', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'arch-grid', 'testimonials' => 'cards', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'muted', 'spacing' => 'airy'],
@@ -204,7 +202,7 @@ final readonly class NailLuxe
                 slug: self::CREAM_SAGE,
                 label: 'Cream & sage',
                 description: 'Cream linen, sage green and a warm editorial serif — the natural, non-toxic studio.',
-                tokens: new DesignTokens(self::CREAM_SAGE, ColorPalette::Sage, FontPair::WarmEditorial, RadiusScale::Full, SpacingDensity::Spacious, typeStyle: TypeStyle::Classic, divider: SectionDivider::None, accent: AccentStyle::Flat),
+                tokens: new DesignTokens(ColorPalette::Sage, FontPair::WarmEditorial, RadiusScale::Full, typeStyle: TypeStyle::Classic),
                 blockVariantDefaults: ['header' => 'centered', 'footer' => 'card', 'hero' => 'editorial', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'mosaic', 'testimonials' => 'cards', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'base', 'spacing' => 'airy'],
@@ -224,7 +222,7 @@ final readonly class NailLuxe
                 slug: self::IVORY_NOIR,
                 label: 'Ivory & noir',
                 description: 'Ivory paper, black lacquer and a high-contrast didone — the couture nail atelier.',
-                tokens: new DesignTokens(self::IVORY_NOIR, ColorPalette::Ivory, FontPair::HighContrast, RadiusScale::Lg, SpacingDensity::Spacious, typeStyle: TypeStyle::Editorial, divider: SectionDivider::None, accent: AccentStyle::Flat),
+                tokens: new DesignTokens(ColorPalette::Ivory, FontPair::HighContrast, RadiusScale::Lg, typeStyle: TypeStyle::Editorial),
                 blockVariantDefaults: ['header' => 'studio', 'footer' => 'card', 'hero' => 'arch', 'prose' => 'centered', 'offerings' => 'price-list', 'gallery' => 'mosaic', 'testimonials' => 'spotlight', 'cta' => 'offer'],
                 blockAppearanceDefaults: [
                     'credentials' => ['tone' => 'base', 'spacing' => 'airy'],

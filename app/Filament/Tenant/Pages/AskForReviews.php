@@ -14,10 +14,10 @@ use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Computed;
 
 /**
- * The counter card: a tracked review link per branch, and a QR to print.
+ * The counter card: a Google review link per branch, and a QR to print.
  *
- * This is the highest-leverage screen in the whole updates feature and the cheapest
- * to build, which is worth saying out loud because it looks like the smallest.
+ * This is the highest-leverage screen in the whole panel and the cheapest to
+ * build, which is worth saying out loud because it looks like the smallest.
  * Review quantity, velocity and rating sit inside Google's own prominence factor —
  * the thing that actually decides whether a salon appears in the map pack. Google
  * Posts, by contrast, sit at #148 of ~187 in Whitespark's 2026 study. And unlike
@@ -36,19 +36,19 @@ final class AskForReviews extends Page
     protected static ?string $title = 'Ask for reviews';
 
     /**
-     * Above the popup settings: a review is worth more than a captured email, and
-     * the ordering should say so.
+     * Above the call bar settings: a review is worth more than a captured email,
+     * and the ordering should say so.
      */
     protected static ?int $navigationSort = 1;
 
     /**
      * One card per branch, built by {@see BuildReviewCards}.
      *
-     * Computed, so the loop that mints links and encodes QR SVGs runs once per
+     * Computed, so the loop that encodes QR SVGs runs once per
      * request rather than on every Livewire re-render (collapsing the rules
      * section was re-querying every branch before this).
      *
-     * @return list<array{location: Location, url: string|null, qr: HtmlString|null, clicked: bool}>
+     * @return list<array{location: Location, url: string|null, qr: HtmlString|null}>
      */
     #[Computed]
     public function cards(): array

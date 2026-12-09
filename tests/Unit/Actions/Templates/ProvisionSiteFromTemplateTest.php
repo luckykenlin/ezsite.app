@@ -60,12 +60,12 @@ it('builds an account, a tenant and a whole draft site for every template', func
         expect($business->name)->toBe('Jade Pearl')
             ->and($business->category)->toBe($definition->category)
             ->and($business->contact_email)->toBe('owner@jadepearl.test')
-            ->and($business->design_tokens->toArray())->toBe($definition->tokens()->toArray())
+            ->and($business->scheme)->toBe($definition->scheme)
             ->and(Location::query()->sole()->label)->toBe('Jade Pearl')
             // The template's street address belongs to its invented business;
             // blank beats wrong, and the location form is one click away.
             ->and(Location::query()->sole()->address_line1)->toBeNull()
-            ->and($pages)->toHaveSameSize($definition->pages)
+            ->and($pages)->toHaveSameSize($definition->pages())
             // Drafts, unlike the demo sites: the owner has not read a word of
             // this copy yet, and publishing is their first deliberate act.
             ->and($pages->pluck('status')->unique()->all())->toBe([PageStatus::Draft]);
@@ -85,13 +85,13 @@ it('builds an account, a tenant and a whole draft site for every template', func
     SiteTemplate::cases(),
 ));
 
-it('uses the wizard answers where the template left placeholders', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+it('fills the wizard answers where the theme left facts open', function (): void {
+    $template = SiteTemplate::NailSalon;
     $tenant = provisionFromTemplate($template, signupDetails([
         'tagline' => 'Sichuan cooking, no apologies',
         'city' => 'Portland',
         'phone' => '(415) 555-0199',
-        'answers' => ['dish_one' => 'Mapo Tofu'],
+        'answers' => ['service_one' => 'Mapo Tofu'],
     ]));
 
     $this->runInTenant($tenant, function () use ($template): void {
@@ -107,28 +107,67 @@ it('uses the wizard answers where the template left placeholders', function (): 
             ->and($copy)->toContain('Portland')
             ->and($copy)->not->toContain($template->definition()->demoProfile->city)
             ->and($copy)->toContain('Mapo Tofu')
-            ->and($copy)->toContain('Sichuan cooking, no apologies')
-            // An unanswered industry field falls back to its own example, so
-            // the menu section is never half empty.
-            ->and($copy)->toContain($template->definition()->extraFields[2]->example);
+            // A service the owner did not name keeps the honest prompt, not
+            // the demo's menu.
+            ->and($copy)->toContain('Replace with a service')
+            ->and($copy)->not->toContain($template->definition()->demoFacts['service_two']);
     });
 });
 
-it('ships the example content when the wizard was skipped entirely', function (): void {
-    $definition = SiteTemplate::MassageSpa->definition();
-    $tenant = provisionFromTemplate(SiteTemplate::MassageSpa);
+it("never writes the demo business's facts onto a signup's draft", function (): void {
+    $definition = SiteTemplate::NailSalon->definition();
+    $tenant = provisionFromTemplate(SiteTemplate::NailSalon, signupDetails([
+        'businessName' => 'Jade Pearl',
+        'city' => 'Portland',
+    ]));
+
+    $this->runInTenant($tenant, function () use ($definition): void {
+        $encode = static fn (mixed $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $copy = $encode([Page::query()->pluck('title'), Page::query()->pluck('blocks'), Page::query()->pluck('seo_description'), SiteSetting::query()->sole()->footer]);
+        $business = Business::query()->sole();
+
+        // The owner's name and city are in it; the vivid copy is, too.
+        expect($copy)->toContain('Jade Pearl')
+            ->toContain('Portland')
+            ->toContain('Nails, painted *slowly* and by hand')
+            // The honest prompts stand in for every fact.
+            ->toContain('Replace with your average rating')
+            ->toContain('Replace this with a sentence from the owner');
+
+        // None of the invented facts, and none of the demo profile.
+        // (Skipping the one- and two-character figures, which would match
+        // block keys and ids by accident.)
+        foreach (array_filter($definition->demoFacts, static fn (string $fact): bool => mb_strlen($fact) > 4) as $fact) {
+            expect($copy)->not->toContain(mb_trim($encode($fact), '"'));
+        }
+
+        foreach (['name', 'tagline', 'city', 'phone', 'email'] as $field) {
+            expect($copy)->not->toContain($definition->demoProfile->{$field});
+        }
+
+        expect($copy)->not->toContain('4.9')
+            ->not->toContain('two hundred reviews')
+            ->not->toContain('The Lacquer Room')
+            ->not->toContain('Priya N.')
+            ->and($business->tagline)->toBeNull()
+            ->and($business->description)->toBeNull();
+    });
+});
+
+it('ships honest prompts, never example content, when the wizard was skipped entirely', function (): void {
+    $definition = SiteTemplate::NailSalon->definition();
+    $tenant = provisionFromTemplate(SiteTemplate::NailSalon);
 
     $this->runInTenant($tenant, function () use ($definition): void {
         $copy = json_encode(Page::query()->pluck('blocks'));
 
         $business = Business::query()->sole();
 
-        expect($copy)->toContain($definition->extraFields[0]->example)
-            ->and($business->tagline)->toBe($definition->demoProfile->tagline)
-            // The COPY falls back to the example content; the phone does not —
-            // a real site advertising the demo business's number would send
-            // calls nowhere, so a skipped field stays blank and the onboarding
-            // checklist points at it.
+        expect($copy)->toContain('Replace with a service')
+            ->not->toContain($definition->demoFacts['service_one'])
+            // The demo's tagline and phone are not the owner's either: blank
+            // columns, and the onboarding checklist points at them.
+            ->and($business->tagline)->toBeNull()
             ->and($business->contact_phone)->toBeNull();
     });
 });
@@ -139,7 +178,7 @@ it('attaches an existing account instead of claiming it', function (): void {
     // password and simply gains a second site.
     $existing = User::factory()->create(['email' => 'owner@jadepearl.test', 'password' => Hash::make('their-own-password')]);
 
-    $tenant = provisionFromTemplate(SiteTemplate::PizzaShop);
+    $tenant = provisionFromTemplate(SiteTemplate::NailSalon);
 
     expect(User::query()->count())->toBe(1)
         ->and(Hash::check('their-own-password', $existing->refresh()->password))->toBeTrue()
@@ -150,7 +189,7 @@ it('attaches an existing account instead of claiming it', function (): void {
 it('refuses a subdomain that is taken, and leaves nothing behind', function (): void {
     Tenant::factory()->withDomain('jade-pearl')->create();
 
-    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::BurgerJoint))
+    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::NailSalon))
         ->toThrow(ValidationException::class, 'already taken')
         // Validated before the first write, so there is no half-built tenant.
         ->and(Tenant::query()->count())->toBe(1)
@@ -177,7 +216,7 @@ it('rolls the whole signup back when the host is lost to a race', function (): v
         }
     });
 
-    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::BubbleTea))->toThrow(DomainOccupiedByOtherTenantException::class)
+    expect(fn (): Tenant => provisionFromTemplate(SiteTemplate::NailSalon))->toThrow(DomainOccupiedByOtherTenantException::class)
         ->and(User::query()->where('email', 'owner@jadepearl.test')->exists())->toBeFalse();
 
     Queue::assertNothingPushed();

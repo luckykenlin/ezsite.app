@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 use App\Actions\Templates\FillTemplatePlaceholders;
 use App\Ai\SiteDraftValidator;
-use App\Design\DesignTokens;
 use App\Site\Blocks\BlockShape;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
 use App\Templates\PhotoQuery;
+use App\Templates\PlaceholderSubstitution;
 use App\Templates\SiteTemplate;
 use App\Templates\TemplateDefinition;
 use App\Templates\TemplateField;
-use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
 use App\Themes\Scheme;
-use App\Themes\Theme;
 
 /**
  * Every template, by name — the dataset every structural assertion below runs
@@ -30,26 +27,14 @@ dataset('templates', fn (): array => array_reduce(
 ));
 
 /**
- * Bind the template's own theme as the current one: the validator, the
- * vocabulary and every variant check read the theme through CurrentTheme, and
- * a template on a vertical theme names block types and layouts the default
- * theme does not draw.
- */
-function bindTemplateTheme(SiteTemplate $template): void
-{
-    app()->instance(CurrentTheme::class, new CurrentTheme($template->definition()->theme->definition()));
-}
-
-/**
  * The filled template run through the same door the AI path uses, under the
- * template's own theme.
+ * fallback theme.
  *
  * @return array{scheme: Scheme, pages: non-empty-list<array{slug: string, title: string, metaDescription: string|null, blocks: list<array{type: string, data: array<string, mixed>}>}>}
  */
 function validateTemplate(SiteTemplate $template): array
 {
     config(['stock-photos.enabled' => true]);
-    bindTemplateTheme($template);
 
     $definition = $template->definition();
     $filled = resolve(FillTemplatePlaceholders::class)->handle($definition);
@@ -65,9 +50,9 @@ it('survives the site draft validator with no page and no block dropped', functi
     $validated = validateTemplate($template);
 
     expect($validated['scheme']->slug)->toBe($definition->scheme)
-        ->and($validated['pages'])->toHaveSameSize($definition->pages);
+        ->and($validated['pages'])->toHaveSameSize($definition->pages());
 
-    foreach ($definition->pages as $index => $authored) {
+    foreach ($definition->pages() as $index => $authored) {
         expect($validated['pages'][$index]['slug'])->toBe($authored['slug'])
             ->and($validated['pages'][$index]['blocks'])->toHaveSameSize($authored['blocks']);
     }
@@ -83,7 +68,7 @@ it('keeps every authored field, layout variant and appearance axis', function (S
     $axes = array_column(LayoutAxis::cases(), 'value');
     $lost = [];
 
-    foreach ($definition->pages as $pageIndex => $authored) {
+    foreach ($definition->pages() as $pageIndex => $authored) {
         foreach ($authored['blocks'] as $blockIndex => $block) {
             $landed = $validated['pages'][$pageIndex]['blocks'][$blockIndex]['data'];
             $where = $authored['slug'].' block '.$blockIndex.' ('.$block['type'].')';
@@ -114,7 +99,7 @@ it('keeps every authored field, layout variant and appearance axis', function (S
 })->with('templates');
 
 it('opens on a home page that leads with a hero', function (SiteTemplate $template): void {
-    $pages = $template->definition()->pages;
+    $pages = $template->definition()->pages();
     $home = $pages[0];
 
     expect($home['slug'])->toBe('/')
@@ -135,11 +120,7 @@ it('declares three brand hexes and a category the photo searches can use', funct
 
     expect([$definition->brandPrimary, $definition->brandSecondary, $definition->brandAccent])
         ->each->toMatch('/^#[0-9a-fA-F]{6}$/')
-        ->and($definition->category)->not->toBeEmpty()
-        // The tokens the business row is stamped with keep the scheme marker,
-        // so the design panel and StampSchemeDefaults still know which
-        // scheme's per-block opinions apply after an override.
-        ->and($definition->tokens()->scheme)->toBe($definition->scheme);
+        ->and($definition->category)->not->toBeEmpty();
 })->with('templates');
 
 it('pre-warms the library with photo searches, and asks a short answerable set of questions', function (SiteTemplate $template): void {
@@ -162,8 +143,7 @@ it('pre-warms the library with photo searches, and asks a short answerable set o
     expect($keys)->toBe(array_unique($keys));
 
     foreach ($definition->extraFields as $field) {
-        // The example IS the skip-path content, so an empty one would leave a
-        // literal placeholder on a published page.
+        // The example text in the input is the demo's value for the same token.
         //
         // The question itself is translated, so it is asked of the template
         // rather than the field: a field only knows its key, and `service_one`
@@ -171,7 +151,7 @@ it('pre-warms the library with photo searches, and asks a short answerable set o
         // missing key would render as the key path, not as nothing.
         $help = $template->fieldHelp($field);
 
-        expect($field->example)->not->toBeEmpty()
+        expect($definition->demoFacts[$field->key] ?? '')->not->toBeEmpty()
             ->and($template->fieldLabel($field))->not->toBeEmpty()
             ->and($template->fieldLabel($field))->not->toStartWith('marketing.');
 
@@ -184,10 +164,9 @@ it('pre-warms the library with photo searches, and asks a short answerable set o
 })->with('templates');
 
 it('names header and footer chrome that renders', function (SiteTemplate $template): void {
-    bindTemplateTheme($template);
 
     $vocabulary = resolve(BlockVocabulary::class);
-    $chrome = $template->definition()->chrome;
+    $chrome = $template->definition()->chrome();
 
     expect(array_column($chrome, 'type'))->toBe(['header', 'footer']);
 
@@ -215,7 +194,7 @@ it('gives every template its own demo subdomain, label and gallery copy', functi
 });
 
 /*
- * A template names its scheme by slug, and `TemplateDefinition::tokens()`
+ * A template names its scheme by slug, and `TemplateDefinition::resolvedScheme()`
  * throws on one its theme does not offer — so a mistyped slug is caught the
  * first time anything builds the template, which this makes every run.
  */
@@ -223,39 +202,70 @@ it('names a scheme its theme offers', function (SiteTemplate $template): void {
     $definition = $template->definition();
 
     expect($definition->theme->definition()->scheme($definition->scheme))->toBeInstanceOf(Scheme::class)
-        ->and($definition->tokens()->scheme)->toBe($definition->scheme);
+        ->and($definition->resolvedScheme()->slug)->toBe($definition->scheme)
+        // The business row is stamped with the slug alone.
+        ->and($definition->businessAttributes()['scheme'])->toBe($definition->scheme);
 })->with('templates');
 
-it('refuses to build tokens for a scheme its theme does not offer', function (): void {
+it('refuses to resolve a scheme its theme does not offer', function (): void {
     $definition = SiteTemplate::cases()[0]->definition();
     $broken = new TemplateDefinition(
+        theme: $definition->theme,
         scheme: 'no-such-scheme',
         brandPrimary: $definition->brandPrimary,
         brandSecondary: $definition->brandSecondary,
         brandAccent: $definition->brandAccent,
         category: $definition->category,
-        chrome: $definition->chrome,
-        pages: $definition->pages,
+        pageKeys: $definition->pageKeys,
         photoQueries: $definition->photoQueries,
         demoProfile: $definition->demoProfile,
     );
 
-    expect(fn (): DesignTokens => $broken->tokens())
-        ->toThrow(InvalidArgumentException::class, 'The default theme has no "no-such-scheme" scheme.');
+    expect(fn (): Scheme => $broken->resolvedScheme())
+        ->toThrow(InvalidArgumentException::class, 'The nail-luxe theme has no "no-such-scheme" scheme.');
 });
 
-it('leaves only the two schemes of the default theme without a template unshowcased', function (): void {
-    // The gallery is the design system's shop window: a scheme no template
-    // reaches for is a scheme no visitor ever sees. Two are unshowcased on
-    // purpose — their only templates (the designer portfolio on BoldEditorial,
-    // the personal resume on ProfessionalMinimal) were retired — and listing
-    // them here keeps the gap deliberate: a third orphan, or a template that
-    // picks one of these up, both show here.
-    $used = array_map(fn (SiteTemplate $t): string => $t->definition()->scheme, SiteTemplate::cases());
-    $unused = array_values(array_filter(
-        array_keys(Theme::Default->definition()->schemes),
-        fn (string $slug): bool => ! in_array($slug, $used, true),
-    ));
+it('answers every fact token its pages use, and only tokens the theme declares', function (SiteTemplate $template): void {
+    $definition = $template->definition();
+    $catalog = array_keys($definition->theme->definition()->placeholders);
+    $profile = array_keys(PlaceholderSubstitution::PROFILE_FALLBACKS);
 
-    expect($unused)->toBe([DefaultTheme::PROFESSIONAL_MINIMAL, DefaultTheme::BOLD_EDITORIAL]);
+    $used = [];
+
+    foreach ([$definition->pages(), $definition->chrome()] as $tree) {
+        array_walk_recursive($tree, function (mixed $value) use (&$used): void {
+            if (is_string($value)) {
+                preg_match_all('/\{([a-z_]+)}/', $value, $matches);
+                $used = [...$used, ...$matches[1]];
+            }
+        });
+    }
+
+    $facts = array_values(array_diff(array_unique($used), $profile));
+
+    expect(array_diff($facts, $catalog))->toBeEmpty()
+        // The demo says something at every fact its pages leave open, and
+        // nothing at a token its pages never use.
+        ->and(array_diff($facts, array_keys($definition->demoFacts)))->toBeEmpty()
+        ->and(array_diff(array_keys($definition->demoFacts), $facts))->toBeEmpty()
+        // A signup field fills a declared fact the pages use.
+        ->and(array_diff(array_column($definition->extraFields, 'key'), $facts))->toBeEmpty();
+})->with('templates');
+
+it('refuses to build a page its theme does not design', function (): void {
+    $definition = SiteTemplate::NailSalon->definition();
+    $broken = new TemplateDefinition(
+        theme: $definition->theme,
+        scheme: $definition->scheme,
+        brandPrimary: $definition->brandPrimary,
+        brandSecondary: $definition->brandSecondary,
+        brandAccent: $definition->brandAccent,
+        category: $definition->category,
+        pageKeys: ['home', 'no-such-page'],
+        photoQueries: $definition->photoQueries,
+        demoProfile: $definition->demoProfile,
+    );
+
+    expect(fn (): array => $broken->pages())
+        ->toThrow(InvalidArgumentException::class, 'The nail-luxe theme has no "no-such-page" page.');
 });

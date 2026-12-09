@@ -24,12 +24,6 @@
 @php
     $localeUrls = resolve(LocaleUrls::class);
     $gallery = resolve(TemplateGallery::class);
-
-    // The footer's two template columns, grouped by trade — a purely visual
-    // grouping (no category routes exist), labels straight from
-    // marketing.templates.*.label via SiteTemplate::label().
-    $footerFood = [SiteTemplate::ChineseRestaurant, SiteTemplate::DimSumHouse, SiteTemplate::PizzaShop, SiteTemplate::BurgerJoint, SiteTemplate::BubbleTea, SiteTemplate::FineDining, SiteTemplate::SushiBar, SiteTemplate::CafeBrunch, SiteTemplate::FamilyBistro];
-    $footerServices = [SiteTemplate::NailSalon, SiteTemplate::HairStudio, SiteTemplate::MassageSpa];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $localeUrls->locale()->htmlLang() }}">
@@ -77,7 +71,7 @@
     <main>{{ $slot }}</main>
 
     <footer class="border-ink/10 border-t">
-        <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-3">
             <div class="flex flex-col items-start gap-4">
                 <a
                     href="{{ route('central.home') }}"
@@ -112,29 +106,19 @@
                 >{{ __('marketing.actions.start') }}</a>
             </nav>
 
-            <nav class="flex flex-col items-start gap-3 text-sm" aria-label="{{ __('marketing.footer.food') }}">
-                <h2 class="central-eyebrow">{{ __('marketing.footer.food') }}</h2>
-                @foreach ($footerFood as $template)
+            <nav class="flex flex-col items-start gap-3 text-sm" aria-label="{{ __('marketing.nav.templates') }}">
+                <h2 class="central-eyebrow">{{ __('marketing.nav.templates') }}</h2>
+                @foreach (SiteTemplate::cases() as $template)
                     <a
                         href="{{ route('central.templates.show', $template) }}"
                         class="opacity-70 hover:opacity-100"
                     >{{ $template->label() }}</a>
-                @endforeach
-                <a
-                    href="{{ $gallery->demoUrl(SiteTemplate::ChineseRestaurant) }}"
-                    target="_blank"
-                    rel="noopener"
-                    class="font-mono text-xs opacity-50 hover:opacity-100"
-                >{{ parse_url($gallery->demoUrl(SiteTemplate::ChineseRestaurant), PHP_URL_HOST) }}</a>
-            </nav>
-
-            <nav class="flex flex-col items-start gap-3 text-sm" aria-label="{{ __('marketing.footer.services') }}">
-                <h2 class="central-eyebrow">{{ __('marketing.footer.services') }}</h2>
-                @foreach ($footerServices as $template)
                     <a
-                        href="{{ route('central.templates.show', $template) }}"
-                        class="opacity-70 hover:opacity-100"
-                    >{{ $template->label() }}</a>
+                        href="{{ $gallery->demoUrl($template) }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="font-mono text-xs opacity-50 hover:opacity-100"
+                    >{{ parse_url($gallery->demoUrl($template), PHP_URL_HOST) }}</a>
                 @endforeach
             </nav>
         </div>

@@ -19,13 +19,13 @@ function updateTool(PageDraft $draft): UpdateBlockContent
     );
 }
 
-function heroDraft(array $data = ['variant' => 'centered-minimal', 'heading' => 'Old headline']): PageDraft
+function heroDraft(array $data = ['variant' => 'arch', 'heading' => 'Old headline']): PageDraft
 {
     return new PageDraft([['key' => 'k1', 'type' => 'hero', 'data' => $data]]);
 }
 
 it('merges the given fields into the block and leaves the rest alone', function (): void {
-    $draft = heroDraft(['variant' => 'centered-minimal', 'heading' => 'Old', 'subheading' => 'Keep me']);
+    $draft = heroDraft(['variant' => 'arch', 'heading' => 'Old', 'subheading' => 'Keep me']);
 
     $result = updateTool($draft)->handle(new Request([
         'key' => 'k1',
@@ -33,7 +33,7 @@ it('merges the given fields into the block and leaves the rest alone', function 
     ]));
 
     expect($draft->blocks()[0]['data'])->toBe([
-        'variant' => 'centered-minimal',
+        'variant' => 'arch',
         'heading' => 'New headline',
         'subheading' => 'Keep me',
     ])->and($result)->toContain('Updated the hero block (heading)');
@@ -42,15 +42,15 @@ it('merges the given fields into the block and leaves the rest alone', function 
 it('never lets the model change the layout variant or bind target', function (): void {
     Log::spy();
 
-    $draft = heroDraft(['variant' => 'centered-minimal', 'heading' => 'Old']);
+    $draft = heroDraft(['variant' => 'arch', 'heading' => 'Old']);
 
     updateTool($draft)->handle(new Request([
         'key' => 'k1',
-        'content' => ['heading' => 'New', 'variant' => 'full-bleed-overlay'],
+        'content' => ['heading' => 'New', 'variant' => 'editorial'],
     ]));
 
     // Layout is the operator's choice through the Design/variant controls.
-    expect($draft->blocks()[0]['data']['variant'])->toBe('centered-minimal')
+    expect($draft->blocks()[0]['data']['variant'])->toBe('arch')
         ->and($draft->blocks()[0]['data']['heading'])->toBe('New');
 });
 

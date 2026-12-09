@@ -64,17 +64,17 @@ it('offers the preset cards in the new page modal and creates from one', functio
     $page->click('New page')
         ->assertSee('Add a page')
         ->assertSee('Blank')
-        ->assertSee('Portfolio')
-        // Nine cards: eight designed layouts plus Blank, radios grouped under
+        ->assertSee('Artists')
+        // Six cards: five designed layouts plus Blank, radios grouped under
         // one name so arrow keys walk them.
-        ->assertScript('document.querySelectorAll(".pc-preset-card").length', 9)
+        ->assertScript('document.querySelectorAll(".pc-preset-card").length', 6)
         ->assertScript('document.querySelectorAll(".pc-preset-radio:checked").length', 1);
 
-    $page->click('.pc-preset-card:has([value=about])')
+    $page->click('.pc-preset-card:has([value=artists])')
         ->click('Create page')
         // The card lands on the canvas without a reload — Livewire re-renders
         // and the Alpine canvas picks the new page up from the markup.
-        ->assertSee('About')
+        ->assertSee('Artists')
         ->assertScript('document.querySelectorAll(".pc-card").length', 4)
         ->assertNoJavaScriptErrors();
 });

@@ -11,7 +11,7 @@ namespace App\Site;
  * Several forms can now share a page, and each needs its own identity for
  * three things that would otherwise collide: the `#lead-…` anchor a redirect
  * lands on, the session flag that decides which form shows its thank-you, and
- * the validation error bag. Without it, submitting the popup would paint
+ * the validation error bag. Without it, submitting the signup form would paint
  * "Thanks!" on the contact form too.
  *
  * The id round-trips through visitor-controlled markup — rendered into the
@@ -44,11 +44,6 @@ final class LeadFormIds
     public const string SUBMITTED_SESSION_KEY = 'lead_submitted';
 
     /**
-     * @var array<string, int>
-     */
-    private array $counts = [];
-
-    /**
      * A posted form id, reduced to the character set the anchor and the bag
      * name are built from — both end up in markup, and a bag name is not
      * escaped by Blade.
@@ -68,18 +63,5 @@ final class LeadFormIds
     public static function anchor(string $formId): string
     {
         return 'lead-'.$formId;
-    }
-
-    /**
-     * The next id for a surface, e.g. `signup-1`, `signup-2`.
-     *
-     * The site-wide surfaces pass their own fixed id instead — there is only
-     * ever one popup, and `contact` is an anchor with links pointing at it.
-     */
-    public function next(string $prefix): string
-    {
-        $this->counts[$prefix] = ($this->counts[$prefix] ?? 0) + 1;
-
-        return $prefix.'-'.$this->counts[$prefix];
     }
 }

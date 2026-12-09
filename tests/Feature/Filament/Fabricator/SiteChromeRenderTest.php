@@ -12,15 +12,15 @@ it('wraps every page in default chrome as soon as the tenant has a business and 
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe'], 1);
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
         ->assertOk()
         ->assertSee('Welcome')
-        ->assertSee('class="site-nav ', false) // default header (simple variant)
-        ->assertSee('site-footer-columns', false) // default footer (columns variant)
-        ->assertSeeInOrder(['site-nav', 'Welcome', 'site-footer-columns'], false);
+        ->assertSee('site-nav-studio', false) // default header (studio variant)
+        ->assertSee('site-footer-card', false) // default footer (card variant)
+        ->assertSeeInOrder(['site-nav', 'Welcome', 'site-footer-card'], false);
 });
 
 it('renders the saved chrome configuration instead of the defaults', function (): void {
@@ -31,44 +31,14 @@ it('renders the saved chrome configuration instead of the defaults', function ()
         ->withFooter()
         ->create(['tenant_id' => $tenant->id]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
         ->assertOk()
         ->assertSee('Saved nav link') // saved header (centered variant)
-        ->assertDontSee('class="site-nav ', false)
-        ->assertSee('Saved footer note') // saved footer (minimal variant)
-        ->assertDontSee('site-footer-columns');
-});
-
-it('renders the inverted header and soft footer chrome variants', function (): void {
-    $tenant = Tenant::factory()->withDomain('acme')->create();
-    $this->createTenantBusiness($tenant, ['name' => 'Corner Cafe'], 1);
-    $this->runInTenant($tenant, fn (): SiteSetting => SiteSetting::factory()->create([
-        'tenant_id' => $tenant->id,
-        'header' => [[
-            'type' => 'header',
-            'data' => [
-                'variant' => 'inverted',
-                'nav_links' => [['label' => 'Saved nav link', 'url' => '/about']],
-            ],
-        ]],
-        'footer' => [[
-            'type' => 'footer',
-            'data' => ['variant' => 'soft', 'note' => 'Saved footer note'],
-        ]],
-    ]));
-    $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
-    ]);
-
-    $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
-        ->assertOk()
-        ->assertSee('Saved nav link')
-        ->assertSee('bg-neutral', false) // inverted header wrapper
-        ->assertSee('Saved footer note')
-        ->assertSee('bg-base-200', false); // soft footer wrapper
+        ->assertDontSee('site-nav-studio', false)
+        ->assertSee('Saved footer note'); // saved footer (card variant)
 });
 
 /*
@@ -85,7 +55,7 @@ it('resolves the chrome for both slots from a single settings query', function (
         ->withFooter()
         ->create(['tenant_id' => $tenant->id]));
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $settingQueries = 0;
@@ -108,7 +78,7 @@ it('renders no chrome and logs nothing for a tenant without a business', functio
 
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Welcome']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Welcome']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))

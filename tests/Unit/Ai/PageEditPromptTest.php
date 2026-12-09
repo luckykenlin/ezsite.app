@@ -11,14 +11,14 @@ use App\Models\Page;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\SiteContext;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 
 function editPrompt(PageDraft $draft, ?Business $business = null, string $message = 'Shorten the headline'): string
 {
     $page = Page::factory()->make(['title' => 'Home', 'slug' => '/', 'status' => 'draft']);
 
-    return (string) new PageEditPrompt($page, $draft, resolve(BlockVocabulary::class)->all(), $business, $message, Theme::Default->definition());
+    return (string) new PageEditPrompt($page, $draft, resolve(BlockVocabulary::class)->all(), $business, $message, Theme::NailLuxe->definition());
 }
 
 function heroPageDraft(): PageDraft
@@ -37,7 +37,7 @@ it('states which page is open and whether it is live', function (): void {
 it('marks a published page as published', function (): void {
     $page = Page::factory()->make(['title' => 'Home', 'slug' => '/', 'status' => 'published']);
 
-    expect((string) new PageEditPrompt($page, heroPageDraft(), resolve(BlockVocabulary::class)->all(), null, 'hi', Theme::Default->definition()))
+    expect((string) new PageEditPrompt($page, heroPageDraft(), resolve(BlockVocabulary::class)->all(), null, 'hi', Theme::NailLuxe->definition()))
         ->toContain('Status: published');
 });
 
@@ -58,7 +58,7 @@ it('names the selected section as the referent for unaddressed requests', functi
         resolve(BlockVocabulary::class)->all(),
         null,
         'Make it shorter',
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
         selectedBlockKey: 'k1',
     );
 
@@ -77,7 +77,7 @@ it('drops a selection that no longer resolves to a block', function (?string $ke
         resolve(BlockVocabulary::class)->all(),
         null,
         'Make it shorter',
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
         selectedBlockKey: $key,
     );
 
@@ -138,7 +138,7 @@ it('announces this message attachments right above the request', function (): vo
         resolve(BlockVocabulary::class)->all(),
         null,
         'Use this as the hero image',
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
         attachments: [
             new ChatAttachment('image', 'kitchen.jpg', [], mediaId: 42, width: 1600, height: 900),
             new ChatAttachment('document', 'menu.pdf', []),
@@ -233,7 +233,7 @@ it('ends with the operator request', function (): void {
  */
 it('lists the layouts the types on this page can switch to', function (): void {
     expect(editPrompt(heroPageDraft()))
-        ->toContain('layouts: centered-minimal, left-text-right-image, full-bleed-overlay');
+        ->toContain('layouts: arch, editorial');
 });
 
 /*
@@ -261,13 +261,13 @@ it('publishes the style menu and where the site currently stands', function (): 
         resolve(BlockVocabulary::class)->all(),
         null,
         'make it premium',
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
         null,
-        new SiteStyleDraft(defaultScheme(DefaultTheme::CALM_COASTAL)->tokens),
+        new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE)),
     );
 
     expect($prompt)->toContain('## Site style')
-        ->toContain('currently uses: calm-coastal')
+        ->toContain('currently uses: cream-sage')
         ->toContain('Changing this affects every page')
         // The adjectives are the grounding for "premium"; without them the model
         // is choosing among six opaque slugs.
@@ -292,7 +292,7 @@ it('tells the model which page addresses actually exist', function (): void {
         resolve(BlockVocabulary::class)->all(),
         null,
         'link to the contact page',
-        Theme::Default->definition(),
+        Theme::NailLuxe->definition(),
         new SiteContext,
     );
 
@@ -319,12 +319,11 @@ it('offers nothing to add when the page already uses every section type', functi
     expect(editPrompt(new PageDraft($blocks)))->not->toContain('Sections you can add');
 });
 
-it('lists the layout axes of the types on the page, names only', function (): void {
+it('offers the model only background and spacing, and sends structure to the layout variant', function (): void {
     $prompt = editPrompt(heroPageDraft());
 
-    // Names only — the values and their guidance live once, in the restyle
-    // tool's schema, not in every prompt.
-    expect($prompt)->toContain('axes: tone, spacing, width, align, image_shape')
-        ->toContain('"Two columns", "left-align the heading", "drop the cards" are axis changes')
+    expect($prompt)->not->toContain('axes: ')
+        ->toContain('Columns, width, header alignment and card or plain items are not settable')
+        ->toContain('switching its layout with SetBlockVariant')
         ->not->toContain('narrow is');
 });

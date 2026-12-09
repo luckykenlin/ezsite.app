@@ -10,7 +10,7 @@ use App\Models\User;
 
 function revisionBlocks(string $heading = 'Welcome'): array
 {
-    return [['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => $heading]]];
+    return [['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => $heading]]];
 }
 
 function recordRevision(Tenant $tenant, Page $page, array $blocks, ?User $user = null): ?PageRevision

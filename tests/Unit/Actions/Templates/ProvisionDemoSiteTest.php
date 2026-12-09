@@ -36,20 +36,18 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
         expect($business->name)->toBe($definition->demoProfile->name)
             ->and($business->category)->toBe($definition->category)
             ->and($business->brand_primary)->toBe($definition->brandPrimary)
-            // The MERGED tokens, so a template that overrides one axis of its
-            // preset keeps the override — and keeps the preset marker with it.
-            ->and($business->design_tokens->toArray())->toBe($definition->tokens()->toArray())
+            ->and($business->scheme)->toBe($definition->scheme)
             ->and(Location::query()->sole()->city)->toBe($definition->demoProfile->city)
-            ->and($pages)->toHaveSameSize($definition->pages)
+            ->and($pages)->toHaveSameSize($definition->pages())
             ->and($pages->pluck('status')->unique()->all())->toBe([PageStatus::Published])
-            ->and($pages->pluck('slug')->all())->toBe(array_column($definition->pages, 'slug'));
+            ->and($pages->pluck('slug')->all())->toBe(array_column($definition->pages(), 'slug'));
 
         // The template's own navigation labels survive: ApplySiteDraft only
         // stamps a generated nav when the tenant has none, and the chrome is
         // saved first.
         $header = SiteSetting::query()->sole()->header;
 
-        expect($header[0]['data']['nav_links'])->toBe($definition->chrome[0]['data']['nav_links']);
+        expect($header[0]['data']['nav_links'])->toBe($definition->chrome()[0]['data']['nav_links']);
 
         // Every page is real content, not a placeholder scaffold.
         foreach ($pages as $page) {
@@ -57,7 +55,18 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
                 ->and(json_encode($page->blocks))->not->toContain('{business_name}');
         }
 
-        expect($template->demoSubdomain())->toStartWith('demo-');
+        // The demo is the one place the template's invented facts live: its
+        // figures, its menu and its voices are all present, and none of the
+        // theme's replace-me prompts is.
+        $encode = static fn (mixed $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $copy = $encode($pages->pluck('blocks'));
+
+        foreach (['figure_one', 'figure_one_label', 'service_one', 'review_one', 'review_two_author', 'founder_name', 'walk_ins_answer'] as $fact) {
+            expect($copy)->toContain(mb_trim($encode($definition->demoFacts[$fact]), '"'));
+        }
+
+        expect($copy)->not->toContain('Replace ')
+            ->and($template->demoSubdomain())->toStartWith('demo-');
     });
 })->with(fn (): array => array_map(
     fn (SiteTemplate $template): array => [$template],
@@ -65,7 +74,7 @@ it('publishes a complete site for every template', function (SiteTemplate $templ
 ));
 
 it('re-runs onto the same tenant, replacing last deploy s published pages', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
 
     $first = provisionDemo($template);
 
@@ -81,7 +90,7 @@ it('re-runs onto the same tenant, replacing last deploy s published pages', func
     $this->runInTenant($second, function () use ($template): void {
         expect(Business::query()->count())->toBe(1)
             ->and(Location::query()->count())->toBe(1)
-            ->and(Page::query()->count())->toBe(count($template->definition()->pages))
+            ->and(Page::query()->count())->toBe(count($template->definition()->pages()))
             // Published pages are overwritten here, unlike on the AI path —
             // nobody hand-edits a demo site, and the deploy is the source of
             // truth for what it says.
@@ -97,7 +106,7 @@ it('re-runs onto the same tenant, replacing last deploy s published pages', func
  * directly.
  */
 it('re-points a re-provisioned demo at the template s theme', function (): void {
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $first = provisionDemo($template);
 
     DB::table('tenants')->where('id', $first->getKey())->update(['theme' => 'retired-theme']);
@@ -113,7 +122,7 @@ it('pre-warms the shared library and lands real photographs on the pages', funct
     $this->app->instance(StockPhotoProvider::class, $provider);
     Http::fake(['images.pexels.com/*' => Http::response('jpeg-bytes')]);
 
-    $template = SiteTemplate::ChineseRestaurant;
+    $template = SiteTemplate::NailSalon;
     $tenant = provisionDemo($template, skipPhotos: false);
 
     expect($provider->searches)->not->toBeEmpty()
@@ -139,7 +148,7 @@ it('still publishes a site when the photo provider finds nothing', function (): 
     // The no-key path, which every local machine and CI runner is on: the
     // NullProvider search is empty, nothing imports, and the pages ship
     // photo-less rather than not at all.
-    $tenant = provisionDemo(SiteTemplate::MassageSpa, skipPhotos: false);
+    $tenant = provisionDemo(SiteTemplate::NailSalon, skipPhotos: false);
 
     expect(LibraryPhoto::query()->count())->toBe(0);
 
@@ -153,7 +162,7 @@ it('renders the header above the page and the footer below it, once each', funct
     // pairing has to survive provisioning. It did not: the whole chrome list
     // went into the header argument, so every demo site opened with its own
     // footer stacked under the navigation.
-    $tenant = provisionDemo(SiteTemplate::ChineseRestaurant);
+    $tenant = provisionDemo(SiteTemplate::NailSalon);
 
     $this->runInTenant($tenant, function (): void {
         $settings = SiteSetting::query()->sole();

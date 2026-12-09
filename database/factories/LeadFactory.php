@@ -35,7 +35,7 @@ final class LeadFactory extends Factory
     }
 
     /**
-     * A lead from one of the low-friction surfaces: an email and nothing else.
+     * A lead that left an email and nothing else.
      */
     public function anonymous(): self
     {
@@ -43,35 +43,6 @@ final class LeadFactory extends Factory
             'name' => null,
             'phone' => null,
             'message' => null,
-            'source' => LeadSource::Popup,
-        ]);
-    }
-
-    /**
-     * A table-booking request: the three reservation facts plus the
-     * name-and-phone pair the reservation form always collects.
-     */
-    public function reservation(): self
-    {
-        return $this->state(fn (): array => [
-            'source' => LeadSource::Reservation,
-            'reserved_date' => now()->addDays(3)->toDateString(),
-            'reserved_time' => '19:00',
-            'party_size' => 4,
-        ]);
-    }
-
-    /**
-     * A lead that arrived carrying first-touch campaign data.
-     */
-    public function attributed(): self
-    {
-        return $this->state(fn (): array => [
-            'utm_source' => 'google',
-            'utm_medium' => 'cpc',
-            'utm_campaign' => 'spring-offer',
-            'referrer' => 'https://www.google.com/',
-            'landing_path' => '/?utm_source=google',
         ]);
     }
 

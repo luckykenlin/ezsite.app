@@ -38,17 +38,21 @@ it('agrees with the BlockShape key constants on the storage key names', function
 it('resolves stored values through tryFrom and refuses everything else', function (): void {
     expect(LayoutAxis::Tone->resolve('inverted'))->toBe(SectionTone::Inverted)
         ->and(LayoutAxis::Spacing->resolve('tall'))->toBe(SectionSpacing::Tall)
-        ->and(LayoutAxis::Columns->resolve('five'))->toBeNull()
-        ->and(LayoutAxis::Width->resolve(['wide']))->toBeNull()
-        ->and(LayoutAxis::Align->resolve(null))->toBeNull();
+        ->and(LayoutAxis::Tone->resolve('five'))->toBeNull()
+        ->and(LayoutAxis::Spacing->resolve(['tall']))->toBeNull()
+        ->and(LayoutAxis::Tone->resolve(null))->toBeNull()
+        ->and(LayoutAxis::Tone->label())->toBe('Background')
+        ->and(LayoutAxis::Spacing->label())->toBe('Vertical space')
+        ->and(LayoutAxis::Spacing->values())->toBe(['flush', 'tight', 'normal', 'airy', 'tall'])
+        ->and(LayoutAxis::Tone->options())->toHaveKey('inverted');
 });
 
-it('lists exactly the five parametric axes as the extension set', function (): void {
-    expect(LayoutAxis::extended())->toBe([
-        LayoutAxis::Width,
-        LayoutAxis::Align,
-        LayoutAxis::Columns,
-        LayoutAxis::ItemStyle,
-        LayoutAxis::ImageShape,
-    ]);
+it('refuses to edit, offer or resolve a structural axis', function (LayoutAxis $axis): void {
+    expect(fn (): mixed => $axis->resolve('wide'))
+        ->toThrow(LogicException::class, 'belongs to the theme')
+        ->and(fn (): string => $axis->label())->toThrow(LogicException::class);
+})->with([LayoutAxis::Width, LayoutAxis::Align, LayoutAxis::Columns, LayoutAxis::ItemStyle]);
+
+it('stores exactly tone and spacing; the other five axes belong to the theme', function (): void {
+    expect(LayoutAxis::stored())->toBe([LayoutAxis::Tone, LayoutAxis::Spacing]);
 });

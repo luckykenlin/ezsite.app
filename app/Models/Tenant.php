@@ -46,7 +46,7 @@ final class Tenant extends BaseTenant implements TenantWithDatabase
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'theme' => 'default',
+        'theme' => Theme::FALLBACK->value,
     ];
 
     /**

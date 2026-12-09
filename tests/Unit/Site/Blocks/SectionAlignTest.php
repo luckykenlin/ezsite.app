@@ -16,7 +16,7 @@ it('gives every alignment both class treatments', function (SectionAlign $align)
         ->toContain('max-w-2xl')
         ->toContain('site-dim')
         ->not->toContain('text-base-content')
-        // classes() is the five-method contract's alias for the heading half.
+        // classes() is the shared shape's alias for the heading half.
         ->and($align->classes())->toBe($align->headingClasses());
 })->with(SectionAlign::cases());
 

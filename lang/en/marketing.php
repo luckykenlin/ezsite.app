@@ -55,8 +55,6 @@ return [
     'footer' => [
         'tagline' => 'Good websites for small businesses.',
         'product' => 'Product',
-        'food' => 'Food & drink',
-        'services' => 'Services & portfolios',
         'looks' => 'Looks',
         'faq' => 'FAQ',
     ],
@@ -87,7 +85,7 @@ return [
 
         /*
          * What the site DOES, one verb per card — scoped strictly to shipped
-         * features (pages, posts, leads, locations, SEO, domains). Nothing
+         * features (pages, leads, locations, SEO, domains). Nothing
          * here may promise selling, payments or bookings.
          */
         'jobs' => [
@@ -105,10 +103,6 @@ return [
                 'find' => [
                     'title' => 'Help people find you',
                     'body' => 'Address, hours and phone, bound to your real location.',
-                ],
-                'posts' => [
-                    'title' => 'Post news and specials',
-                    'body' => 'New dishes, events, holiday hours — posted in a minute.',
                 ],
                 'seo' => [
                     'title' => 'Get found on search',
@@ -314,7 +308,7 @@ return [
 
         'questions' => [
             'title' => 'What we’ll ask you',
-            'note' => 'All optional — skip them and the example copy stays.',
+            'note' => 'All optional — skip them and the page keeps a “replace this” prompt.',
         ],
 
         'mobile' => [
@@ -353,8 +347,8 @@ return [
         'city' => 'Town or city',
         'phone' => 'Phone',
 
-        'content_intro' => 'These go straight onto your pages. Leave any of them blank — or skip the lot — and the template’s example content stays until you change it in the editor.',
-        'skip' => 'Skip — use example content, edit later',
+        'content_intro' => 'These go straight onto your pages. Leave any of them blank — or skip the lot — and the page keeps a “replace this” prompt until you fill it in the editor.',
+        'skip' => 'Skip — fill these in later in the editor',
 
         'account_intro' => 'Last step. This is the account you’ll sign in with to edit your site.',
         'email' => 'Email',
@@ -416,199 +410,13 @@ return [
      * @see \App\Templates\SiteTemplate::fieldLabel()
      */
     'templates' => [
-        'chinese-restaurant' => [
-            'label' => 'Chinese restaurant',
-            'description' => 'A menu, a story and a map. Built for a family kitchen that fills up on Friday nights.',
-            'highlights' => [
-                'A priced menu section you fill in during signup',
-                'Address, hours and phone bound to your real location',
-                'A story page that is already written',
-            ],
-            'fields' => [
-                'dish_one' => ['label' => 'Your signature dish'],
-                'dish_one_price' => ['label' => 'Its price'],
-                'dish_two' => ['label' => 'A second favourite'],
-                'dish_two_price' => ['label' => 'Its price'],
-                'dish_three' => ['label' => 'One more'],
-                'dish_three_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'dim-sum-house' => [
-            'label' => 'Dim sum house',
-            'description' => 'A gilt-edged menu card with course tabs and a duck in the spotlight. Built for a tea house whose menu is the whole point.',
-            'highlights' => [
-                'A framed, filterable menu card with spicy, vegetarian and gluten-free marks',
-                'A chef\'s-recommendation spotlight for the dish you are known for',
-                'Table bookings with party size, built in',
-            ],
-            'fields' => [
-                'dish_one' => ['label' => 'Your signature dim sum'],
-                'dish_one_price' => ['label' => 'Its price'],
-                'dish_two' => ['label' => 'A second favourite'],
-                'dish_two_price' => ['label' => 'Its price'],
-                'dish_three' => [
-                    'label' => 'The dish worth featuring',
-                    'help' => 'This one gets the spotlight at the top of the menu, photo and all.',
-                ],
-                'dish_three_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'pizza-shop' => [
-            'label' => 'Pizza shop',
-            'description' => 'Warm, loud and hungry. The neighbourhood pizzeria that people order from twice a week.',
-            'highlights' => [
-                'Three signature pizzas with prices, straight from the form',
-                'A call-to-order banner on every page',
-                'Photography chosen for wood-fired warmth',
-            ],
-            'fields' => [
-                'pizza_one' => [
-                    'label' => 'The pizza you are known for',
-                    'help' => 'It leads the menu section, so pick the one you would want a first-timer to order.',
-                ],
-                'pizza_one_price' => ['label' => 'Its price'],
-                'pizza_two' => ['label' => 'A second pizza'],
-                'pizza_two_price' => ['label' => 'Its price'],
-                'pizza_three' => ['label' => 'One more'],
-                'pizza_three_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'burger-joint' => [
-            'label' => 'Burger joint',
-            'description' => 'Big type, big photographs, no fuss. For a counter with a queue out the door.',
-            'highlights' => [
-                'Headline type sized for a photograph, not a paragraph',
-                'A menu block you can extend to the full board',
-                'Loud, casual copy you can keep as written',
-            ],
-            'fields' => [
-                'burger_one' => [
-                    'label' => 'Your house burger',
-                    'help' => 'The one people say the name of when they walk in.',
-                ],
-                'burger_one_price' => ['label' => 'Its price'],
-                'burger_two' => ['label' => 'A second burger'],
-                'burger_two_price' => ['label' => 'Its price'],
-                'burger_three' => ['label' => 'One more'],
-                'burger_three_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'bubble-tea' => [
-            'label' => 'Bubble tea shop',
-            'description' => 'Bright and product-forward, with room for a seasonal menu that changes every month.',
-            'highlights' => [
-                'A seasonal-specials section built to be swapped monthly',
-                'Pastel product photography from the shared library',
-                'A clean geometric grid that survives long drink names',
-            ],
-            'fields' => [
-                'drink_one' => [
-                    'label' => 'Your signature drink',
-                    'help' => 'The one you would put in the window. It leads the menu.',
-                ],
-                'drink_one_price' => ['label' => 'Its price'],
-                'drink_two' => ['label' => 'A second favourite'],
-                'drink_two_price' => ['label' => 'Its price'],
-                'seasonal_drink' => ['label' => 'What is on special right now'],
-                'seasonal_drink_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'fine-dining' => [
-            'label' => 'Fine dining',
-            'description' => 'Dark, quiet and reservation-first. For the dining room people book a week ahead.',
-            'highlights' => [
-                'A table-request form with date, time and party size',
-                'A three-act menu with course headings and prices',
-                'An embedded map and live opening hours on every visit section',
-            ],
-            'fields' => [
-                'starter_dish' => [
-                    'label' => 'A starter you are known for',
-                    'help' => 'It opens the menu section, so pick the plate regulars will not let you retire.',
-                ],
-                'starter_dish_price' => ['label' => 'Its price'],
-                'main_dish' => ['label' => 'The main event'],
-                'main_dish_price' => ['label' => 'Its price'],
-                'dessert_dish' => ['label' => 'The dessert to finish on'],
-                'dessert_dish_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'sushi-bar' => [
-            'label' => 'Sushi bar',
-            'description' => 'Restrained and precise, with room to breathe. Built for a counter that seats twelve.',
-            'highlights' => [
-                'A seat-request form sized for an omakase counter',
-                'A grouped menu for omakase, nigiri and rolls',
-                'Quiet reveal animations that match the pace of the room',
-            ],
-            'fields' => [
-                'omakase_name' => [
-                    'label' => 'Your omakase, as the menu names it',
-                    'help' => 'The set the counter is known for — it leads the menu.',
-                ],
-                'omakase_price' => ['label' => 'Its price per person'],
-                'nigiri_one' => ['label' => 'A nigiri you are proud of'],
-                'nigiri_one_price' => ['label' => 'Its price'],
-                'roll_one' => ['label' => 'A roll people come back for'],
-                'roll_one_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'cafe-brunch' => [
-            'label' => 'Café & brunch',
-            'description' => 'Bright, warm and morning-shaped. Walk-ins on weekdays, booked-out brunch on weekends.',
-            'highlights' => [
-                'A weekend-brunch booking form with date, time and party size',
-                'A grouped menu for brunch, bakes and coffee',
-                'A mid-page signup block for the loyalty offer',
-            ],
-            'fields' => [
-                'brunch_one' => [
-                    'label' => 'The brunch plate you are known for',
-                    'help' => 'It leads the menu — the dish people photograph before they eat.',
-                ],
-                'brunch_one_price' => ['label' => 'Its price'],
-                'brunch_two' => ['label' => 'A second brunch favourite'],
-                'brunch_two_price' => ['label' => 'Its price'],
-                'signature_coffee' => ['label' => 'The coffee to order'],
-                'signature_coffee_price' => ['label' => 'Its price'],
-            ],
-        ],
-
-        'family-bistro' => [
-            'label' => 'Family bistro',
-            'description' => 'Warm, generous and unfussy — the neighbourhood table booked for birthdays and Sunday lunch.',
-            'highlights' => [
-                'A table-booking form sized for big family groups',
-                'A menu with a kids section built in',
-                'Copy written for birthdays, regulars and Sunday lunch',
-            ],
-            'fields' => [
-                'main_one' => [
-                    'label' => 'The main everyone orders',
-                    'help' => 'It leads the menu — the plate the table shares stories about.',
-                ],
-                'main_one_price' => ['label' => 'Its price'],
-                'main_two' => ['label' => 'A second favourite'],
-                'main_two_price' => ['label' => 'Its price'],
-                'kids_meal' => ['label' => 'What the kids get'],
-                'kids_meal_price' => ['label' => 'Its price'],
-            ],
-        ],
-
         'nail-salon' => [
             'label' => 'Nail salon',
-            'description' => 'A dark room, gold accents and a gallery of your work directly under the fold.',
+            'description' => 'Arched photographs, a serif headline and a price list set like a printed card.',
             'highlights' => [
-                'A nail-art gallery immediately under the hero',
+                'Arched photo frames and a headline with one phrase in italic',
                 'A priced service menu, filled in during signup',
-                'The one dark preset in the library, with gold accents',
+                'Three looks to choose from: blush and plum, cream and sage, ivory and noir',
             ],
             'fields' => [
                 'service_one' => [
@@ -623,51 +431,10 @@ return [
             ],
         ],
 
-        'hair-studio' => [
-            'label' => 'Hair studio',
-            'description' => 'A screenful of type before a single photograph. For a studio whose waiting list is the pitch.',
-            'highlights' => [
-                'A full-screen opening in type alone — no stock photograph above the fold',
-                'A cutting and colour menu with real times and prices',
-                'The one look in the library whose sections arrive as you scroll',
-            ],
-            'fields' => [
-                'service_one' => ['label' => 'Your most-booked service'],
-                'service_one_price' => [
-                    'label' => 'How long it runs and what it costs',
-                    'help' => 'Length first, then price — it reads as one line on the menu.',
-                ],
-                'service_two' => ['label' => 'A second service'],
-                'service_two_price' => ['label' => 'Its length and price'],
-                'service_three' => ['label' => 'One more'],
-                'service_three_price' => ['label' => 'Its length and price'],
-            ],
-        ],
-
-        'massage-spa' => [
-            'label' => 'Massage & spa',
-            'description' => 'Airy and unhurried, with one calm way to book. Nothing on the page raises its voice.',
-            'highlights' => [
-                'A tall, quiet hero with a single call to action',
-                'A treatment menu with durations and prices',
-                'Spacing tuned so nothing on the page hurries you',
-            ],
-            'fields' => [
-                'treatment_one' => ['label' => 'Your most-booked treatment'],
-                'treatment_one_price' => [
-                    'label' => 'How long it runs and what it costs',
-                    'help' => 'Length first, then price — it reads as one line on the menu.',
-                ],
-                'treatment_two' => ['label' => 'A second treatment'],
-                'treatment_two_price' => ['label' => 'Its length and price'],
-                'treatment_three' => ['label' => 'One more'],
-                'treatment_three_price' => ['label' => 'Its length and price'],
-            ],
-        ],
     ],
 
     /*
-     * The default theme's schemes as the MARKETING site describes them, keyed
+     * The schemes as the MARKETING site describes them, keyed
      * by Scheme::$slug. The group keeps its `presets` name: these are lang keys,
      * not code, and renaming them buys nothing.
      *
@@ -679,42 +446,10 @@ return [
      * which scheme it picks, so the marketing surface gets its own copy instead and
      * the prompt keeps the English it was tuned against.
      *
-     * @see \App\Themes\Definitions\DefaultTheme
+     * @see \App\Themes\Definitions\NailLuxe
      * @see \App\Ai\Prompts\SiteDraftPrompt::schemesSection()
      */
     'presets' => [
-        'warm-craft' => [
-            'label' => 'Warm craft',
-            'description' => 'Earthy tones, elegant serifs and generous spacing — for artisan and hospitality businesses.',
-        ],
-        'professional-minimal' => [
-            'label' => 'Professional minimal',
-            'description' => 'Monochrome, tight and typographic — for services that sell trust.',
-        ],
-        'fresh-modern' => [
-            'label' => 'Fresh modern',
-            'description' => 'Green-tinted, geometric and energetic — for modern brands.',
-        ],
-        'bold-editorial' => [
-            'label' => 'Bold editorial',
-            'description' => 'High-contrast plum, sharp corners and magazine typography.',
-        ],
-        'calm-coastal' => [
-            'label' => 'Calm coastal',
-            'description' => 'Cool blues, soft corners and airy spacing — for wellness and care.',
-        ],
-        'playful-friendly' => [
-            'label' => 'Playful friendly',
-            'description' => 'Sunset colors, round shapes and a friendly voice.',
-        ],
-        'night-lounge' => [
-            'label' => 'Night lounge',
-            'description' => 'Near-black and gold, heavy type on a dark room — the one dark-site preset.',
-        ],
-        'quiet-luxe' => [
-            'label' => 'Quiet luxe',
-            'description' => 'Warm stone, hairline serifs set very large, square corners and sections that arrive as you scroll.',
-        ],
         'blush-plum' => [
             'label' => 'Blush & plum',
             'description' => 'Blush walls, deep plum ink and a condensed serif — the signature boutique studio.',

@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace App\Site\Blocks;
 
+use LogicException;
+
 /**
- * The registry of every per-section layout axis — the one list that tool,
- * validator, inspector and preset code iterate instead of naming tone,
- * spacing and the five parametric axes one by one.
+ * The registry of every layout axis a section renders with.
  *
- * Each case's VALUE is also the axis's storage key inside `data.appearance`
- * — this enum is the single source of those key names ({@see BlockShape}'s
- * TONE_KEY/SPACING_KEY remain for existing call sites and are pinned equal
- * by test). Declaration order is load-bearing: {@see SectionLayout::store()}
- * emits keys in this order so repeated edits never reorder the stored JSON
- * and manufacture a revision (`pages.blocks` is `json`, and
- * {@see \App\Actions\Pages\RecordPageRevision} compares with `===`).
+ * Two kinds, and the split is the point. Tone and spacing are per-block
+ * choices: stored in `data.appearance`, editable in the panel, settable by the
+ * AI ({@see self::stored()}). The other four — width, align, columns and item
+ * style — are STRUCTURE, and the theme owns structure: they are
+ * never stored, never offered to an editor or a model, and resolve at render
+ * from the active scheme's entry, then the theme's per-variant overrides, then
+ * the block type's defaults ({@see SectionLayout::resolve()},
+ * {@see BlockType::axisDefault()}).
+ *
+ * Each case's VALUE is also the axis's key — in `data.appearance` for the
+ * stored two, in {@see BlockType::$axes} for all of them. Declaration order is
+ * load-bearing: {@see SectionLayout::store()} emits keys in this order so
+ * repeated edits never reorder the stored JSON and manufacture a revision
+ * (`pages.blocks` is `json`, and {@see \App\Actions\Pages\RecordPageRevision}
+ * compares with `===`).
  */
 enum LayoutAxis: string
 {
@@ -31,23 +39,21 @@ enum LayoutAxis: string
 
     case ItemStyle = 'item_style';
 
-    case ImageShape = 'image_shape';
-
     /**
-     * The five parametric axes this feature added — tone and spacing keep
-     * their dedicated flows everywhere they already exist.
+     * The axes a block may carry in `data.appearance` — the only ones an
+     * editor or the AI can change. The rest are theme constants.
      *
      * @return list<self>
      */
-    public static function extended(): array
+    public static function stored(): array
     {
-        return [self::Width, self::Align, self::Columns, self::ItemStyle, self::ImageShape];
+        return [self::Tone, self::Spacing];
     }
 
     /**
      * The value enum behind this axis.
      *
-     * @return class-string<SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>
+     * @return class-string<SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>
      */
     public function enumClass(): string
     {
@@ -58,7 +64,22 @@ enum LayoutAxis: string
             self::Align => SectionAlign::class,
             self::Columns => SectionColumns::class,
             self::ItemStyle => SectionItemStyle::class,
-            self::ImageShape => SectionImageShape::class,
+        };
+    }
+
+    /**
+     * The value enum of a stored axis. Asking a structural axis is a bug, not
+     * tenant data: nothing may edit, offer or store one, so it throws rather
+     * than answering with an enum that nothing downstream can use.
+     *
+     * @return class-string<SectionSpacing|SectionTone>
+     */
+    public function storedEnum(): string
+    {
+        return match ($this) {
+            self::Tone => SectionTone::class,
+            self::Spacing => SectionSpacing::class,
+            default => throw new LogicException(sprintf('The %s axis belongs to the theme, not to a block.', $this->value)),
         };
     }
 
@@ -67,24 +88,24 @@ enum LayoutAxis: string
      */
     public function label(): string
     {
-        return match ($this) {
-            self::Tone => 'Background',
-            self::Spacing => 'Vertical space',
-            self::Width => 'Content width',
-            self::Align => 'Header alignment',
-            self::Columns => 'Columns',
-            self::ItemStyle => 'Item style',
-            self::ImageShape => 'Image shape',
-        };
+        return $this->storedEnum() === SectionTone::class ? 'Background' : 'Vertical space';
     }
 
     /**
      * The stored value's case for this axis, or null — the tryFrom half of
      * the safety boundary, spelled once.
      */
-    public function resolve(mixed $value): SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth|null
+    public function resolve(mixed $value): SectionSpacing|SectionTone|null
     {
-        return is_string($value) ? $this->enumClass()::tryFrom($value) : null;
+        return is_string($value) ? $this->storedEnum()::tryFrom($value) : null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function options(): array
+    {
+        return $this->storedEnum()::options();
     }
 
     /**
@@ -92,6 +113,6 @@ enum LayoutAxis: string
      */
     public function values(): array
     {
-        return $this->enumClass()::values();
+        return $this->storedEnum()::values();
     }
 }

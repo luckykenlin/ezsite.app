@@ -74,8 +74,8 @@ an unchanged tree finishes in seconds.
 `php artisan make:test --pest {name}` — `{name}` must **not** repeat the suite
 directory, or it nests:
 
-- Wrong: `make:test --pest Feature/PostResourceTest` → `tests/Feature/Feature/…`
-- Right: `make:test --pest PostResourceTest` → `tests/Feature/PostResourceTest.php`
+- Wrong: `make:test --pest Feature/LeadResourceTest` → `tests/Feature/Feature/…`
+- Right: `make:test --pest LeadResourceTest` → `tests/Feature/LeadResourceTest.php`
 - Right: `make:test --pest --unit BusinessTest` → `tests/Unit/BusinessTest.php`
 
 Then move it into the correct concern subfolder (see the taxonomy below); the
@@ -150,7 +150,7 @@ exercise RLS.
 
 > **Hard requirement (load-bearing):** the test DB role MUST be a SUPERUSER or
 > have BYPASSRLS. Non-tenancy tests create rows in RLS-protected tables
-> (posts/pages/locations) without initializing tenancy and depend on bypassing
+> (pages/locations) without initializing tenancy and depend on bypassing
 > RLS; a non-privileged role makes them fail with opaque policy violations.
 > `Feature/Tenancy/DatabaseRoleTest` asserts this invariant so the failure is
 > loud and self-explaining instead of mysterious.
@@ -193,14 +193,14 @@ DB setup (arch expectations need no app/DB).
 
 ## Naming
 
-- **One subject under test (SUT) per file, named after it**: `PostResource.php`
-  → `PostResourceTest.php`; `Business.php` → `BusinessTest.php`.
+- **One subject under test (SUT) per file, named after it**: `LeadResource.php`
+  → `LeadResourceTest.php`; `Business.php` → `BusinessTest.php`.
 - **Cross-cutting behavior with no single SUT → name by the concern, not the
   models involved**: `RlsIsolationTest`, `DomainIdentificationTest`,
   `PanelAccessTest`. Never bundle models into an `XAndYTest`.
 - **`test()`/`it()` descriptions state behavior, not method names**: CRUD reads
   `can <verb> a <noun>`; rules read `<subject> <present-tense behavior>` (e.g.
-  `a tenant sees only its own posts`). Don't restate the class name.
+  `a tenant sees only its own pages`). Don't restate the class name.
 - **Match the surrounding file's choice of `test()` vs `it()`** rather than
   switching styles mid-directory.
 
@@ -362,8 +362,8 @@ while the contract lives under the primitive's own name.
 `expect(AddBlock::types())->toBe(array_values(array_diff(array_keys(
 BlockRegistry::vocabulary()), ['header', 'footer'])))` restates the method body,
 so it passes by construction and can never fail. Write what the answer *is*
-(`->toContain('hero', 'features')->not->toContain('header')`) or an invariant
-that survives a rewrite (`->toHaveSameSize(Theme::Default->definition()->schemes)`). The
+(`->toContain('hero', 'offerings')->not->toContain('header')`) or an invariant
+that survives a rewrite (`->toHaveSameSize(Theme::NailLuxe->definition()->schemes)`). The
 same rule kills `->and($tool->description())->not->toBeEmpty()`: a description
 exists to carry ONE load-bearing instruction to the model — pin that clause
 (`->toContain('Send only the fields you want to change')`), not its length.

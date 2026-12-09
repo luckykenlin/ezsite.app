@@ -13,7 +13,8 @@ namespace App\Templates;
  * required" a matter of reading all three.
  *
  * {@see $answers} is deliberately loose: its keys are the template's own
- * {@see TemplateField} keys, which differ per template, and nothing outside
+ * {@see TemplateField} keys — tokens of its theme's placeholder catalog — which
+ * differ per template, and nothing outside
  * {@see \App\Actions\Templates\FillTemplatePlaceholders} interprets them.
  */
 final readonly class SignupDetails
@@ -41,7 +42,7 @@ final readonly class SignupDetails
      * merged with the industry answers.
      *
      * Blank values are simply absent rather than empty strings, because the
-     * filler treats blank as unanswered anyway — keeping that rule in one
+     * substitution treats blank as unanswered anyway — keeping that rule in one
      * place rather than two.
      *
      * @return array<string, string>

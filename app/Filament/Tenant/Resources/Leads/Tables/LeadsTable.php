@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Tenant\Resources\Leads\Tables;
 
-use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
 use Filament\Actions\Action;
@@ -30,7 +29,7 @@ final class LeadsTable
                     ->dateTimeTooltip()
                     ->sortable(),
                 TextColumn::make('name')
-                    // The low-friction surfaces don't ask for a name, so the
+                    // A visitor may leave only an email, so the
                     // column shows whatever identifies the person best.
                     ->state(fn (Lead $record): string => $record->displayName())
                     ->searchable()
@@ -43,15 +42,8 @@ final class LeadsTable
                     ->limit(60)
                     ->tooltip(fn (Lead $record): ?string => $record->message)
                     ->searchable(),
-                // The requested table, for reservation leads only — the row's
-                // actionable fact, so it sits beside the message rather than
-                // hiding in the detail view.
-                TextColumn::make('reservation')
-                    ->label('Reservation')
-                    ->state(fn (Lead $record): ?string => $record->reservationLine())
-                    ->placeholder('—'),
-                // Which surface earned it — the column that answers "is the
-                // popup worth the interruption?".
+                // Which surface earned it — the column that answers "which
+                // form earns the most?".
                 TextColumn::make('source')
                     ->badge(),
                 TextColumn::make('location.label')
@@ -64,8 +56,6 @@ final class LeadsTable
             ->filters([
                 SelectFilter::make('status')
                     ->options(LeadStatus::class),
-                SelectFilter::make('source')
-                    ->options(LeadSource::class),
             ])
             ->emptyStateHeading('No enquiries yet')
             ->emptyStateDescription("Enquiries from your site's contact form land here.")

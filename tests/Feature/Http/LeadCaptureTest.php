@@ -192,3 +192,29 @@ it('rate limits a flood of submissions from one address', function (): void {
 
     expect(Lead::query()->count())->toBe(5);
 });
+
+it('answers an enhanced submit with JSON instead of a redirect', function (): void {
+    // What lets the thank-you swap in without a reload.
+    tenantWithContactForm();
+
+    $this->postJson(sprintf('http://acme.%s/_leads', $this->centralDomain()), [
+        'form_id' => 'contact',
+        'email' => 'mei@example.com',
+    ])
+        ->assertOk()
+        ->assertExactJson(['ok' => true, 'form_id' => 'contact']);
+
+    expect(Lead::query()->count())->toBe(1);
+});
+
+it('answers an invalid enhanced submit with field errors', function (): void {
+    tenantWithContactForm();
+
+    $this->postJson(sprintf('http://acme.%s/_leads', $this->centralDomain()), [
+        'form_id' => 'contact',
+    ])
+        ->assertStatus(422)
+        ->assertJsonStructure(['message', 'errors' => ['email', 'phone']]);
+
+    expect(Lead::query()->count())->toBe(0);
+});

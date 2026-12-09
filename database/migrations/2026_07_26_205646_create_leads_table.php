@@ -29,9 +29,8 @@ return new class extends Migration
                 ->constrained(config()->string('filament-fabricator.table_name', 'pages'))
                 ->nullOnDelete();
 
-            // Nullable: the low-friction surfaces (popup, inline signup) trade
-            // a name for a higher completion rate and ask only for a reply
-            // channel. The real invariant — at least one of email/phone — is
+            // Nullable: a visitor may leave only a reply channel. The real
+            // invariant — at least one of email/phone — is
             // enforced in the request, not here, because either column alone
             // is legitimately null.
             $table->string('name')->nullable();
@@ -41,19 +40,6 @@ return new class extends Migration
 
             // Which capture surface produced it — see App\Enums\LeadSource.
             $table->string('source')->default('contact_form');
-
-            // First-touch attribution, captured on the landing request and
-            // carried in the session until the visitor actually submits (see
-            // App\Http\Middleware\RememberLeadAttribution). Without it the
-            // operator can count leads but never tell which ad or which
-            // surface earned them.
-            $table->string('utm_source')->nullable();
-            $table->string('utm_medium')->nullable();
-            $table->string('utm_campaign')->nullable();
-            $table->string('utm_term')->nullable();
-            $table->string('utm_content')->nullable();
-            $table->string('referrer')->nullable();
-            $table->string('landing_path')->nullable();
 
             $table->string('status')->default('new')->index();
             $table->timestamp('read_at')->nullable();

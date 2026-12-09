@@ -30,10 +30,10 @@ it('lands on a page that says what the product is and offers every template', fu
             ->assertSee(localeRoute('central.templates.show', Locale::English, ['template' => $template]));
     }
 
-    // The design system is the pitch, so every scheme of the default theme is
+    // The design system is the pitch, so every scheme of the fallback theme is
     // on the page — named from lang/*/marketing.php, NOT from Scheme::$description,
     // which stays English because two AI prompts reason over it.
-    foreach (Theme::Default->definition()->schemes as $slug => $scheme) {
+    foreach (Theme::NailLuxe->definition()->schemes as $slug => $scheme) {
         $response->assertSee(__('marketing.presets.'.$slug.'.label'));
     }
 });
@@ -65,19 +65,8 @@ it('points the made-with wall at the real running demos', function (): void {
     $gallery = resolve(TemplateGallery::class);
     $response = $this->get(localeUrl(Locale::English))->assertOk();
 
-    foreach ([SiteTemplate::ChineseRestaurant, SiteTemplate::NailSalon, SiteTemplate::MassageSpa] as $template) {
-        $response->assertSee($gallery->demoUrl($template));
-    }
-});
-
-it('reaches every template from the footer of any page', function (): void {
-    // The detail page's own body links only its one template, so every other
-    // link this asserts can come only from the footer columns — which is what
-    // keeps them from drifting when a template ships.
-    $response = $this->get(localeUrl(Locale::English, '/templates/pizza-shop'))->assertOk();
-
     foreach (SiteTemplate::cases() as $template) {
-        $response->assertSee(localeRoute('central.templates.show', Locale::English, ['template' => $template]));
+        $response->assertSee($gallery->demoUrl($template));
     }
 });
 
@@ -114,7 +103,7 @@ it('counts the library correctly wherever the copy counts it', function (string 
 it('counts the schemes in the copy that counts them', function (): void {
     $this->get(localeUrl(Locale::English))
         ->assertOk()
-        ->assertSee(count(Theme::Default->definition()->schemes).' looks')
+        ->assertSee(count(Theme::NailLuxe->definition()->schemes).' looks')
         ->assertDontSee('Seven looks');
 });
 
@@ -203,7 +192,7 @@ it('falls back to a brand-coloured panel when a template has no screenshot', fun
     // runs — or a fresh clone of a branch that adds one — has none. The
     // gallery must not be broken by an asset nobody has generated yet.
     $gallery = resolve(TemplateGallery::class);
-    $template = SiteTemplate::BubbleTea;
+    $template = SiteTemplate::NailSalon;
     $path = public_path($gallery->screenshotPath($template));
     $stashed = $path.'.stashed';
 
@@ -223,8 +212,8 @@ it('falls back to a brand-coloured panel when a template has no screenshot', fun
 it('builds a demo url on the reserved subdomain without touching the database', function (): void {
     // Composed from the app URL, so the gallery renders before demo:seed has
     // ever run — which is exactly what a fresh clone looks like.
-    expect(resolve(TemplateGallery::class)->demoUrl(SiteTemplate::PizzaShop))
-        ->toBe('http://demo-pizza-shop.'.$this->centralDomain().'/')
+    expect(resolve(TemplateGallery::class)->demoUrl(SiteTemplate::NailSalon))
+        ->toBe('http://demo-nail-salon.'.$this->centralDomain().'/')
         ->and(Tenant::query()->count())->toBe(0);
 });
 
@@ -239,13 +228,13 @@ it('builds a demo url on the reserved subdomain without touching the database', 
 it('frames the demo over the scheme the page itself arrived on', function (): void {
     $gallery = resolve(TemplateGallery::class);
 
-    expect($gallery->demoUrl(SiteTemplate::PizzaShop))->toStartWith('http://');
+    expect($gallery->demoUrl(SiteTemplate::NailSalon))->toStartWith('http://');
 
     // The same call inside a secure request.
-    $this->get(str_replace('http://', 'https://', localeUrl(Locale::English, '/templates/pizza-shop')))
+    $this->get(str_replace('http://', 'https://', localeUrl(Locale::English, '/templates/nail-salon')))
         ->assertOk()
-        ->assertSee('https://demo-pizza-shop.'.$this->centralDomain().'/')
-        ->assertDontSee('http://demo-pizza-shop.'.$this->centralDomain().'/');
+        ->assertSee('https://demo-nail-salon.'.$this->centralDomain().'/')
+        ->assertDontSee('http://demo-nail-salon.'.$this->centralDomain().'/');
 });
 
 it('never downgrades a secure app url when there is no request to read', function (): void {
@@ -253,7 +242,7 @@ it('never downgrades a secure app url when there is no request to read', functio
     // "http" for a job on an HTTPS installation.
     config(['app.url' => 'https://'.$this->centralDomain()]);
 
-    expect(resolve(TemplateGallery::class)->demoUrl(SiteTemplate::PizzaShop))
+    expect(resolve(TemplateGallery::class)->demoUrl(SiteTemplate::NailSalon))
         ->toStartWith('https://');
 });
 
@@ -276,7 +265,7 @@ it('serves the committed screenshot for every template', function (): void {
 it('serves the apply wizard on the central domain, on step one', function (): void {
     // Full-page Livewire outside a panel: this is the smoke test that the
     // component, its layout and the central route actually compose.
-    $template = SiteTemplate::HairStudio;
+    $template = SiteTemplate::NailSalon;
 
     $this->get(localeUrl(Locale::English, '/start/'.$template->value))
         ->assertOk()
@@ -293,7 +282,7 @@ it('serves the cards a card-sized webp and the detail hero a jpeg', function ():
     // bigger waste of the two. And the desktop shot stays JPEG because it is
     // the og:image, where WebP support among social crawlers is still uneven.
     $gallery = resolve(TemplateGallery::class);
-    $template = SiteTemplate::PizzaShop;
+    $template = SiteTemplate::NailSalon;
 
     expect($gallery->extension(TemplateGallery::CARD_WIDTH))->toBe('webp')
         ->and($gallery->extension(TemplateGallery::MOBILE_WIDTH))->toBe('webp')

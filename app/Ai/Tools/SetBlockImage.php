@@ -41,7 +41,7 @@ final readonly class SetBlockImage implements Tool
     public function description(): string
     {
         return 'Place an image from the media library into a block: the main image of a hero or cta, '
-            .'or one item of a gallery, features, offerings, team, or testimonials block '
+            .'or one item of a gallery, offerings, team, or testimonials block '
             .'(pass item_index for those). Use only media ids announced in this conversation — '
             .'attached images are announced with their media id. Never invent a media id. '
             .'For a photographic background, set the image here and switch the layout with the '
@@ -61,7 +61,7 @@ final readonly class SetBlockImage implements Tool
                 ->description('The media library id of the image, exactly as announced in this conversation.')
                 ->required(),
             'item_index' => $schema->integer()
-                ->description('For blocks whose images live on repeater items (gallery, features, offerings, team, testimonials): the zero-based index of the item to change.'),
+                ->description('For blocks whose images live on repeater items (gallery, offerings, team, testimonials): the zero-based index of the item to change.'),
             'alt' => $schema->string()
                 ->description('Alt text for the image, when the slot supports it (gallery items). A short description of what the photo shows.'),
         ];

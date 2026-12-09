@@ -97,10 +97,9 @@ Design rationale and the worked threat model: `docs/tenant-write-context.md`.
   `BelongsToTenant` trait, no global scope — isolation is enforced entirely by
   RLS, not app code — and it is `tenant_id` plus three json columns, so it will
   not grow out of the role. Follow this pattern for new tenant-owned models
-  unless there's a reason to scope in PHP as well. `Post`, `Page`, `Business`,
+  unless there's a reason to scope in PHP as well. `Page`, `Business`,
   and `Location` are the same: all RLS-only, each with its own direct
-  `tenant_id` (see the single-hop rule under RLS conventions above). `Post` used
-  to hold this role while it was a two-column stub; it is now the updates model.
+  `tenant_id` (see the single-hop rule under RLS conventions above).
 
 ## Authorization
 Panel access is a separate concern from RLS — RLS only scopes rows, not

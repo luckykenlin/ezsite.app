@@ -52,7 +52,7 @@ final class SiteSettingFactory extends Factory
             'footer' => [[
                 'type' => 'footer',
                 'data' => [
-                    'variant' => 'minimal',
+                    'variant' => 'card',
                     'note' => 'Saved footer note',
                 ],
             ]],

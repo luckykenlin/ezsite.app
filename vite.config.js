@@ -34,7 +34,7 @@ export default defineConfig({
             },
         ],
         sortTailwindcss: {
-            stylesheet: 'resources/themes/default/theme.css',
+            stylesheet: 'resources/themes/nail-luxe/theme.css',
         },
         sortImports: {
             groups: [
@@ -70,28 +70,16 @@ export default defineConfig({
                 // must be bundled here, and nothing else may be — both
                 // directions are asserted by FontPairTest, which parses THIS
                 // list rather than mirroring it. Names must match
-                // viteAliases() exactly.
+                // viteAliases() exactly. The one exception is Schibsted
+                // Grotesk, the central marketing site's own face.
 
-                // Signage. Archivo Black ships one cut, and that cut is the
-                // look — a heading style asking for 700 or 800 snaps down to
-                // it, which is the right answer rather than a near miss.
-                bunny('Archivo Black', {
-                    weights: [400],
-                }),
-                bunny('Archivo', {
-                    weights: [400, 500, 600, 700],
-                }),
-
-                // Warm editorial. The one face bundled below 500:
-                // TypeStyle::Serene sets its display at 300, and a
-                // high-contrast serif snapped up to 500 is not a softer
-                // version of that look but a different one.
-                // Italic too: the nail-luxe theme sets one phrase of every
+                // Warm editorial.
+                // Italic: the nail-luxe theme sets one phrase of every
                 // headline in italic, and a synthesised slant on a
                 // high-contrast serif is the cheapest-looking thing a
                 // browser can draw. Same for the two faces below.
                 bunny('Newsreader', {
-                    weights: [300, 400, 500, 600, 700],
+                    weights: [400, 500, 600, 700],
                     styles: ['normal', 'italic'],
                 }),
                 bunny('Figtree', {
@@ -107,28 +95,13 @@ export default defineConfig({
                     weights: [400, 500, 600],
                 }),
 
-                // Neo-grotesque (the default) and contemporary, which share a
-                // body face — one download covers both.
+                // The central marketing site's own face (resources/css/central.css).
                 bunny('Schibsted Grotesk', {
                     weights: [400, 500, 600, 700, 800],
                 }),
-                bunny('Bricolage Grotesque', {
-                    weights: [500, 600, 700, 800],
-                }),
-                bunny('Public Sans', {
-                    weights: [400, 500, 600],
-                }),
-
-                // Soft.
-                bunny('Gabarito', {
-                    weights: [500, 600, 700, 800],
-                }),
-                bunny('Onest', {
-                    weights: [400, 500, 600],
-                }),
 
                 // Quiet serif. Instrument Serif is a single-weight display
-                // face by design, same argument as Archivo Black.
+                // face by design: it ships one cut.
                 bunny('Instrument Serif', {
                     weights: [400],
                     styles: ['normal', 'italic'],

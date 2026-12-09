@@ -16,10 +16,7 @@ use Throwable;
  * and until now this site answered it only with a seven-row table at the bottom
  * of a contact form — a visitor had to find the table, find today, and read a
  * clock. The `visit` block asks this instead, so the page says "Open now, until
- * 21:00" before anyone has to work it out. {@see PostFeed} answers the
- * neighbouring question (an ANNOUNCED closure, "shut Monday for the holiday")
- * through the notice bar; the two are deliberately separate, because a
- * one-off closure is editorial and this is arithmetic.
+ * 21:00" before anyone has to work it out.
  *
  * A value object rather than a method on Location for the reason the app's
  * rules give: it is derived vocabulary, not persistence, and putting three

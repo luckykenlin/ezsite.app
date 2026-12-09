@@ -39,7 +39,7 @@ final class FilamentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // The site's only script: progressive enhancement for the capture
-        // forms and the offer popup, shared by every theme. Skipped in the
+        // forms, shared by every theme. Skipped in the
         // console: registerScripts evaluates Vite eagerly at boot and there is
         // no build manifest during artisan commands (tests, `package:discover`
         // in CI, queue workers) — and the front-end is never served from the
@@ -85,10 +85,12 @@ final class FilamentServiceProvider extends ServiceProvider
                 return new HtmlString($stylesheet);
             }
 
+            $tokens = resolve(CurrentTheme::class)->definition()->schemeFor([], $business->scheme)->tokens;
+
             return new HtmlString(
                 $stylesheet
-                .resolve(Vite::class)->fonts($business->design_tokens->fontPair->viteAliases())
-                .ThemeVariables::style($business)->toHtml()
+                .resolve(Vite::class)->fonts($tokens->fontPair->viteAliases())
+                .ThemeVariables::styleFor($tokens, $business)->toHtml()
                 .Favicon::links($business)->toHtml(),
             );
         });

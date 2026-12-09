@@ -10,7 +10,6 @@ use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -46,19 +45,12 @@ use Filament\Support\Icons\Heroicon;
  * speculation about what someone might want later, they are the two shapes this
  * block was asked for. A menu wants name-to-price with no photographs; a
  * product or package wants the photo to lead.
- *
- * The `menu-card` variant is the third shape, and it earns a variant rather
- * than another item_style because it changes the anatomy, not the styling: the
- * whole menu becomes one framed card, groups become filterable courses, and a
- * featured item gets a photographic spotlight. Dietary flags (`spicy`,
- * `vegetarian`, `gluten_free`) live on the item because they are facts about
- * the dish, not about the layout — every variant renders them.
  */
 final class Offerings extends Block
 {
     protected static string $name = 'offerings';
 
-    protected static string $description = 'Things the business sells, with prices — menu dishes, salon or clinic services, packages, products. Use this whenever an item has a price; for reasons to choose the business, with no price, use features instead. Optionally group items (e.g. "Starters", "Colour") and they render under those headings. Items may carry dietary flags (spicy, vegetarian, gluten_free — booleans) and is_featured, which the menu-card variant renders as a photographic spotlight; the menu-card variant draws the whole menu as one framed card with course tabs, made for restaurants.';
+    protected static string $description = 'Things the business sells, with prices — menu dishes, salon or clinic services, packages, products. Use this whenever an item has a price. Optionally group items (e.g. "Manicures", "Colour") and they render under those headings.';
 
     protected static ?Heroicon $icon = Heroicon::OutlinedTag;
 
@@ -85,7 +77,6 @@ final class Offerings extends Block
         'align' => 'center',
         'columns' => 'three',
         'item_style' => 'card',
-        'image_shape' => 'wide',
     ];
 
     /**
@@ -115,12 +106,6 @@ final class Offerings extends Block
                         ->maxLength(80)
                         ->helperText('Optional — items sharing a group render under one heading, e.g. "Starters".'),
                     ImageInput::make('image_id'),
-                    Toggle::make('spicy'),
-                    Toggle::make('vegetarian'),
-                    Toggle::make('gluten_free'),
-                    Toggle::make('is_featured')
-                        ->label('Feature this item')
-                        ->helperText('The menu card spotlights one featured item with its photo — only the first one carries.'),
                 ])
                 ->addActionLabel('Add item'),
         ];

@@ -34,11 +34,7 @@ it('emits the full deterministic --type-* variable set for every style', functio
         ->and((float) $variables['--type-display-scale'])->toBeGreaterThanOrEqual(0.9)->toBeLessThanOrEqual(1.5);
 
     foreach (['--type-display-weight', '--type-heading-weight', '--type-subheading-weight', '--type-eyebrow-weight'] as $weight) {
-        // The floor is 300 rather than 500 because Serene sets a hairline
-        // display face there on purpose. Which pairs may go under 500 is a
-        // separate rule with its own guard in FontPairTest — a light weight on
-        // a face that has no light cut snaps back up and loses the whole look.
-        expect((int) $variables[$weight])->toBeGreaterThanOrEqual(300)->toBeLessThanOrEqual(800);
+        expect((int) $variables[$weight])->toBeGreaterThanOrEqual(500)->toBeLessThanOrEqual(800);
     }
 
     foreach (['--type-heading-case', '--type-eyebrow-case'] as $case) {

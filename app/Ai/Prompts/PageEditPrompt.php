@@ -13,7 +13,6 @@ use App\Enums\ChromeSlot;
 use App\Models\Business;
 use App\Models\Page;
 use App\Site\Blocks\BlockType;
-use App\Site\Blocks\LayoutAxis;
 use App\Site\SiteContext;
 use App\Themes\Scheme;
 use App\Themes\ThemeDefinition;
@@ -159,7 +158,7 @@ final readonly class PageEditPrompt implements Stringable
             }
 
             $lines[] = sprintf(
-                '- %s — %s%s%s%s%s',
+                '- %s — %s%s%s%s',
                 $type,
                 $contract->description,
                 "\n  fields: ".($contract->fields === [] ? '(none)' : implode(', ', $contract->fields)),
@@ -167,13 +166,6 @@ final readonly class PageEditPrompt implements Stringable
                 // lookup tool: "make the hero full-width" must not cost a round
                 // trip, and it is ~5 tokens per type actually on the page.
                 $contract->variants === [] ? '' : ' — layouts: '.implode(', ', $contract->variants),
-                // Axis NAMES only (~8 tokens/type): the values and their
-                // guidance live once, in SetBlockAppearance's schema — the
-                // same division of labour as the appearance paragraph below.
-                $contract->axes === [] ? '' : ' — axes: '.implode(', ', array_map(
-                    static fn (LayoutAxis $axis): string => $axis->value,
-                    $contract->supportedAxes(),
-                )),
                 $contract->bind instanceof BindType
                     ? ' — also shows live '.$contract->bind->value.' details automatically; write only its narrative fields'
                     : '',
@@ -186,20 +178,21 @@ final readonly class PageEditPrompt implements Stringable
             ."\"variant\", \"bind\", \"appearance\" or a layout name as if it were a content field.\n"
             .($lines === [] ? '(nothing on the page yet)' : implode("\n", $lines))
             .$this->addableSection($present)
-            ."\nList fields (features, testimonials, images, nav_links) take an array of flat "
-            .'objects, e.g. features: [{icon, title, description}]. For links use relative paths '
+            ."\nList fields (testimonials, images, nav_links) take an array of flat "
+            .'objects, e.g. testimonials: [{quote, author, role}]. For links use relative paths '
             .'like "/contact" or anchors like "#contact".'
             // Every type supports appearance, so it is stated once here rather
             // than repeated on each vocabulary line. The outline names it only
             // for blocks that have one stored — silence there means the block
             // renders whatever its own layout was designed to do, NOT that it is
             // unstyled and waiting to be fixed.
-            ."\nEvery section also has layout axes — its background, vertical spacing, and the "
-            .'axes listed on its vocabulary line (content width, header alignment, columns, item '
-            .'style, image shape) — all set with SetBlockAppearance. "Two columns", "left-align '
-            .'the heading", "drop the cards" are axis changes, not layout switches. The page '
-            .'outline names axes only where they have been set; a section without them uses what '
-            .'its layout was designed to do, which is usually right.';
+            ."\nEvery section also has a background and vertical spacing, set with "
+            .'SetBlockAppearance. Columns, width, header alignment and card or plain items '
+            .'are not settable: they come with the section\'s layout, so "two columns" or '
+            .'"drop the cards" means switching its layout with SetBlockVariant, or saying the '
+            .'theme does not offer it. The page outline names a background or spacing only where '
+            .'one has been set; a section without them uses what its layout was designed to do, '
+            .'which is usually right.';
     }
 
     /**

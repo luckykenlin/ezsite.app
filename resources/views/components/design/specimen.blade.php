@@ -6,7 +6,7 @@
     instead of by reading "Refined" and guessing how it differs from "Serene".
 
     Everything below styles itself from the CSS custom properties this element
-    carries — `--font-heading` IS the face, `--accent-surface` IS the button's
+    carries — `--font-heading` IS the face, `--color-primary` IS the button's
     background — so nothing here restates a value the token enums already own.
     The rule to keep: markup and `.pe-specimen-*` may read variable names,
     never hardcode what a variable resolves to. Change a token's `variables()`
@@ -21,7 +21,7 @@
 --}}
 
 @props([
-    // App\Design\DesignTokens — the look this specimen draws.
+    // App\Design\DesignTokens — a scheme's tokens, the look this specimen draws.
     'tokens',
     // App\Models\Business|null — only the Brand palette needs it, for its hexes.
     'business' => null,

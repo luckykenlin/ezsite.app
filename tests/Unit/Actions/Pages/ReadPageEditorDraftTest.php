@@ -33,7 +33,7 @@ it('reads back what was written', function (): void {
         'sample_hint_shown' => true,
         'chat_edit_awaiting_save' => true,
         'chat_turn' => ['token' => 'tok', 'started_at' => 1_700_000_000],
-        'design' => ['scheme' => 'warm-craft', 'brand_primary' => '#1A2B3C', 'palette' => 'warm-sand'],
+        'design' => ['scheme' => 'blush-plum', 'brand_primary' => '#1A2B3C', 'palette' => 'warm-sand'],
     ]);
 
     $draft = resolve(ReadPageEditorDraft::class)->handle(Page::query()->findOrFail($page->getKey()));
@@ -48,7 +48,7 @@ it('reads back what was written', function (): void {
         ->and($draft['chat_edit_awaiting_save'])->toBeTrue()
         ->and($draft['chat_turn'])->toBe(['token' => 'tok', 'started_at' => 1_700_000_000])
         // Normalised on the way in: the slug and a valid hex, never an axis.
-        ->and($draft['design'])->toBe(['scheme' => 'warm-craft', 'brand_primary' => '#1a2b3c'])
+        ->and($draft['design'])->toBe(['scheme' => 'blush-plum', 'brand_primary' => '#1a2b3c'])
         ->and($draft['saved_at'])->not->toBeNull();
 });
 

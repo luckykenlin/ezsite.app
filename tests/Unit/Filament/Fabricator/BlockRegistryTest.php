@@ -12,7 +12,7 @@ use App\Site\Blocks\BlockIntent;
 use App\Site\Blocks\BlockType;
 use App\Site\Blocks\BlockVocabulary;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
@@ -21,12 +21,11 @@ it('enumerates every block contract in the vocabulary', function (): void {
     $vocabulary = resolve(BlockVocabulary::class)->all();
 
     expect($vocabulary)->toHaveKeys([
-        'hero', 'heading', 'header', 'features', 'testimonials', 'gallery', 'cta', 'contact', 'visit', 'signup', 'reservation', 'footer',
+        'hero', 'heading', 'header', 'offerings', 'testimonials', 'gallery', 'cta', 'contact', 'visit', 'footer',
     ])
-        ->and($vocabulary['signup']->variants)->toBe(['banner', 'stacked'])
-        ->and($vocabulary['signup']->bind)->toBeNull()
-        ->and($vocabulary['signup']->intent)->toBe(BlockIntent::Convert)
-        ->and($vocabulary['hero']->variants)->toBe(['centered-minimal', 'left-text-right-image', 'full-bleed-overlay', 'full-viewport-quiet'])
+        ->and($vocabulary['cta']->bind)->toBeNull()
+        ->and($vocabulary['cta']->intent)->toBe(BlockIntent::Convert)
+        ->and($vocabulary['hero']->variants)->toBe(['arch', 'editorial'])
         ->and($vocabulary['hero']->bind)->toBeNull()
         ->and($vocabulary['hero']->icon)->toBe('o-sparkles')
         ->and($vocabulary['hero']->fields)
@@ -35,7 +34,7 @@ it('enumerates every block contract in the vocabulary', function (): void {
         // Every block declares an editor icon.
         ->and(array_filter($vocabulary, fn (BlockType $contract): bool => $contract->icon === null))->toBeEmpty()
         // …and says what it is FOR. Without it the assistant separates
-        // look-alike containers (features / testimonials / offerings are all
+        // look-alike containers (offerings / testimonials / team are all
         // "heading + repeater of titled items") by name alone and quietly picks
         // wrong — a failure that shows up nowhere else, which is why it is
         // asserted rather than reviewed.
@@ -50,11 +49,10 @@ it('enumerates every block contract in the vocabulary', function (): void {
         ->and($vocabulary['contact']->bind)->toBe(BindType::Location)
         ->and($vocabulary['header']->bind)->toBe(BindType::Business)
         ->and($vocabulary['footer']->bind)->toBe(BindType::Location)
-        ->and($vocabulary['reservation']->bind)->toBe(BindType::Location)
         // The factual blocks above are the ONLY bound ones; every other block
         // is content-only and must declare no bind.
         ->and(array_keys(array_filter($vocabulary, fn (BlockType $contract): bool => $contract->bind instanceof BindType)))
-        ->toEqualCanonicalizing(['header', 'contact', 'visit', 'reservation', 'footer']);
+        ->toEqualCanonicalizing(['header', 'contact', 'visit', 'footer']);
 });
 
 /*
@@ -79,17 +77,23 @@ it('keeps every contract of every theme complete', function (Theme $theme): void
 
 /*
  * A theme-exclusive block is an ordinary registered class that one theme
- * names: credentials is in the nail studio's vocabulary and absent from the
- * default theme's, block library, AI tools and validator alike.
+ * names: credentials is in the nail studio's vocabulary and absent from any
+ * theme that does not list it — block library, AI tools and validator alike.
  */
-it('offers the credentials block to the nail theme only', function (Theme $theme, bool $offered): void {
-    app()->instance(CurrentTheme::class, new CurrentTheme($theme->definition()));
+it('offers a block only to a theme that lists it', function (): void {
+    $nail = Theme::NailLuxe->definition();
 
-    expect(new BlockVocabulary(BlockRegistry::contracts())->has('credentials'))->toBe($offered);
-})->with([
-    'default' => [Theme::Default, false],
-    'nail-luxe' => [Theme::NailLuxe, true],
-]);
+    app()->instance(CurrentTheme::class, new CurrentTheme($nail));
+    expect(new BlockVocabulary(BlockRegistry::contracts())->has('credentials'))->toBeTrue();
+
+    app()->instance(CurrentTheme::class, new CurrentTheme(new ThemeDefinition(
+        label: 'Without credentials',
+        blocks: ['hero' => $nail->blocks['hero'], 'heading' => $nail->blocks['heading']],
+        stylesheet: $nail->stylesheet,
+        schemes: [NailLuxe::BLUSH_PLUM => themeScheme(NailLuxe::BLUSH_PLUM)],
+    )));
+    expect(new BlockVocabulary(BlockRegistry::contracts())->has('credentials'))->toBeFalse();
+});
 
 /*
  * The library groups by intent, and a page type without one is silently
@@ -137,8 +141,8 @@ it('offers only the block types the current theme draws, with the variants it dr
             'hero' => new ThemeBlock(variants: ['poster' => 'Poster', 'quiet' => 'Quiet']),
             'heading' => new ThemeBlock,
         ],
-        stylesheet: 'resources/themes/default/theme.css',
-        schemes: [DefaultTheme::WARM_CRAFT => defaultScheme(DefaultTheme::WARM_CRAFT)],
+        stylesheet: 'resources/themes/nail-luxe/theme.css',
+        schemes: [NailLuxe::BLUSH_PLUM => themeScheme(NailLuxe::BLUSH_PLUM)],
     )));
 
     $vocabulary = new BlockVocabulary(BlockRegistry::contracts());
@@ -148,24 +152,24 @@ it('offers only the block types the current theme draws, with the variants it dr
         ->and($vocabulary->get('hero')?->variantLabels)->toBe(['poster' => 'Poster', 'quiet' => 'Quiet'])
         ->and($vocabulary->get('heading')?->variants)->toBe([])
         ->and(BlockRegistry::resolveView(['type' => 'hero', 'data' => ['variant' => 'quiet']]))
-        ->toBe('themes::default.blocks.hero.quiet')
-        // The old default-theme layout is unknown under this theme.
-        ->and(BlockRegistry::resolveView(['type' => 'hero', 'data' => ['variant' => 'centered-minimal']]))
+        ->toBe('themes::nail-luxe.blocks.hero.quiet')
+        // A layout this theme does not list is unknown under it.
+        ->and(BlockRegistry::resolveView(['type' => 'hero', 'data' => ['variant' => 'arch']]))
         ->toBeNull();
 });
 
 it('resolves a valid variant to its component', function (): void {
     expect(BlockRegistry::resolveView([
         'type' => 'hero',
-        'data' => ['variant' => 'left-text-right-image'],
-    ]))->toBe('themes::default.blocks.hero.left-text-right-image');
+        'data' => ['variant' => 'editorial'],
+    ]))->toBe('themes::nail-luxe.blocks.hero.editorial');
 });
 
 it('falls back to the default variant when none is stored', function (): void {
     expect(BlockRegistry::resolveView([
         'type' => 'hero',
         'data' => ['heading' => 'Hi'],
-    ]))->toBe('themes::default.blocks.hero.centered-minimal');
+    ]))->toBe('themes::nail-luxe.blocks.hero.arch');
 });
 
 it('rejects an unrecognised variant', function (): void {
@@ -179,7 +183,7 @@ it('resolves a no-variant block to its bare component', function (): void {
     expect(BlockRegistry::resolveView([
         'type' => 'heading',
         'data' => ['content' => 'Hi'],
-    ]))->toBe('themes::default.blocks.heading');
+    ]))->toBe('themes::nail-luxe.blocks.heading');
 });
 
 it('returns null for an unknown or malformed type', function (array $block): void {
@@ -194,14 +198,14 @@ it('normalizes data: backfills the default variant', function (): void {
     expect(BlockRegistry::normalizeData([
         'type' => 'hero',
         'data' => ['heading' => 'Hi'],
-    ]))->toBe(['heading' => 'Hi', 'variant' => 'centered-minimal']);
+    ]))->toBe(['heading' => 'Hi', 'variant' => 'arch']);
 });
 
 it('normalizes data: tolerates a non-array data payload', function (): void {
     expect(BlockRegistry::normalizeData([
         'type' => 'hero',
         'data' => 'oops',
-    ]))->toBe(['variant' => 'centered-minimal']);
+    ]))->toBe(['variant' => 'arch']);
 });
 
 it('returns no bind attributes for a block without a bind declaration', function (): void {
@@ -294,8 +298,8 @@ it('derives where every image-bearing type keeps its media ids', function (): vo
         ->all();
 
     expect($slots)->toBe([
+        'credentials' => ['image_id', null, null],
         'cta' => ['image_id', null, null],
-        'features' => [null, 'features', 'image_id'],
         'gallery' => [null, 'images', 'media_id'],
         'hero' => ['image_id', null, null],
         'offerings' => [null, 'items', 'image_id'],

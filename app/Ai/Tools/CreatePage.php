@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Ai\Tools;
 
 use App\Actions\Pages\CreatePageFromName;
-use App\Actions\Pages\StampSchemeDefaults;
-use App\Site\Blocks\BlockShape;
 use App\Site\Blocks\BlockType;
 use App\Site\Blocks\BlockVocabulary;
-use App\Themes\Scheme;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -42,17 +39,15 @@ use Laravel\Ai\Tools\Request;
  * The optional `sections` skeleton is what stops this producing a blank page the
  * assistant then cannot fill — the block tools all address the OPEN page, so a new
  * page is out of their reach until the operator switches to it. Each requested
- * section arrives with its sample copy and, when the site is on a scheme, that
- * scheme's own layouts and section rhythm — so the new page looks like it belongs
- * to the site before anyone has typed a word into it.
+ * section arrives with its sample copy and nothing else: layout and section
+ * rhythm are the site's scheme's, decided when the page renders, so the new page
+ * looks like it belongs to the site before anyone has typed a word into it.
  */
 final readonly class CreatePage implements Tool
 {
     public function __construct(
         private CreatePageFromName $create,
         private BlockVocabulary $vocabulary,
-        private StampSchemeDefaults $stamp,
-        private ?Scheme $scheme,
     ) {
         //
     }
@@ -124,9 +119,9 @@ final readonly class CreatePage implements Tool
     }
 
     /**
-     * The requested sections as stored blocks — sample copy, then the site's own
-     * layouts and section rhythm when it is on a scheme — alongside any name that
-     * is not a section at all.
+     * The requested sections as stored blocks — sample copy only, the layout and
+     * rhythm being the scheme's to decide at render — alongside any name that is
+     * not a section at all.
      *
      * Validating and building in ONE pass, deliberately: checking the names
      * against the vocabulary first and then looking each one up again meant the
@@ -157,26 +152,9 @@ final readonly class CreatePage implements Tool
                 continue;
             }
 
-            $data = $contract->sample;
-            $variant = $contract->defaultVariant();
-
-            // The default variant first, so key order matches what AddPageBlock
-            // writes and a later Save cannot manufacture a revision out of a
-            // reordered array — see RecordPageRevision's `===` comparison.
-            if ($variant !== null) {
-                $data = [BlockShape::VARIANT_KEY => $variant] + $data;
-            }
-
-            $blocks[] = ['type' => $type, 'data' => $data];
+            $blocks[] = ['type' => $type, 'data' => $contract->sample];
         }
 
-        // A site on a custom palette has no scheme to follow, and the defaults
-        // stamped above are then exactly right.
-        return [
-            'blocks' => $this->scheme instanceof Scheme
-                ? $this->stamp->handle($blocks, $this->scheme)
-                : $blocks,
-            'unknown' => $unknown,
-        ];
+        return ['blocks' => $blocks, 'unknown' => $unknown];
     }
 }

@@ -21,8 +21,8 @@ use Filament\Support\Icons\Heroicon;
  * other theme's vocabulary. It exists because a boutique studio's proof is
  * not a wall of customer quotes (that is `testimonials`) but two or three
  * numbers it can stand behind and the owner's own voice; folding the figures
- * into `testimonials` or `features` would have meant a field neither of them
- * draws.
+ * into `testimonials` would have meant a field it
+ * does not draw.
  *
  * The figures are the operator's to state, never the AI's: the description
  * says so, because an invented "4.9 average rating" is a fabricated fact on a

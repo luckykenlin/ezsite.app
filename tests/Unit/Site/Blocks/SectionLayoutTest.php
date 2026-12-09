@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use App\Site\Blocks\SectionLayout;
+use App\Site\Blocks\SectionSpacing;
 
 it('resolves a section to its contract defaults when nothing is stored', function (mixed $stored): void {
-    $layout = SectionLayout::for('features', 'grid')->resolve($stored);
+    $layout = SectionLayout::for('offerings', 'category-cards')->resolve($stored);
 
     expect($layout->container())->toBe('mx-auto px-6 max-w-7xl')
         ->and($layout->heading())->toBe('site-h2 text-center')
         ->and($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
         ->and($layout->item())->toBe('site-card bg-base-200')
         ->and($layout->isCard())->toBeTrue()
-        ->and($layout->image())->toBe('aspect-video')
         ->and($layout->toneDefault())->toBe('base')
         ->and($layout->spacingDefault())->toBe('normal');
 })->with([
@@ -22,34 +22,42 @@ it('resolves a section to its contract defaults when nothing is stored', functio
     'malformed values' => [['columns' => ['three'], 'width' => 'gigantic', 'item_style' => 99]],
 ]);
 
-it('resolves each axis independently, so one stored choice keeps the other defaults', function (): void {
-    $layout = SectionLayout::for('features', 'grid')->resolve(['columns' => 'two', 'item_style' => 'plain']);
+it('resolves tone and spacing from storage but never lets storage restructure a section', function (): void {
+    $layout = SectionLayout::for('offerings', 'category-cards')->resolve([
+        'tone' => 'muted',
+        'spacing' => 'tall',
+        'columns' => 'two',
+        'item_style' => 'plain',
+        'width' => 'narrow',
+        'align' => 'start',
+    ]);
 
-    expect($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2')
-        ->and($layout->item())->toBeEmpty()
-        ->and($layout->isCard())->toBeFalse()
-        // Untouched axes stay on the contract defaults.
-        ->and($layout->container())->toContain('max-w-7xl')
-        ->and($layout->heading())->toContain('text-center');
+    expect($layout->item())->toBe('site-card bg-base-100')
+        // Structure is the type's and the variant's: every stored value above is ignored.
+        ->and($layout->grid())->toBe('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
+        ->and($layout->isCard())->toBeTrue()
+        ->and($layout->container())->toBe('mx-auto px-6 max-w-7xl')
+        ->and($layout->heading())->toBe('site-h2 text-center')
+        ->and($layout->headerGap())->toBe(SectionSpacing::Tall->headerGap());
 });
 
 it('applies variant overrides over the type defaults', function (): void {
-    $heroDefault = SectionLayout::for('hero', 'centered-minimal')->resolve(null);
-    $heroBleed = SectionLayout::for('hero', 'full-bleed-overlay')->resolve(null);
+    $arch = SectionLayout::for('hero', 'arch')->resolve(null);
+    $editorial = SectionLayout::for('hero', 'editorial')->resolve(null);
 
-    expect($heroDefault->toneDefault())->toBe('base')
-        ->and($heroDefault->spacingDefault())->toBe('airy')
-        ->and($heroDefault->container())->toContain('max-w-3xl')
-        ->and($heroBleed->toneDefault())->toBe('inverted')
-        ->and($heroBleed->spacingDefault())->toBe('tall')
-        ->and($heroBleed->container())->toContain('max-w-5xl');
+    expect($arch->toneDefault())->toBe('base')
+        ->and($arch->spacingDefault())->toBe('normal')
+        ->and($arch->container())->toContain('max-w-7xl')
+        ->and($editorial->toneDefault())->toBe('base')
+        ->and($editorial->spacingDefault())->toBe('airy')
+        ->and($editorial->container())->toContain('max-w-5xl');
 });
 
 it('chooses card surfaces against the resolved tone, not in a vacuum', function (): void {
     // The latent bug the axes fix: cards on a muted band must not paint the
     // band's own bg-base-200.
-    $onMuted = SectionLayout::for('features', 'grid')->resolve(['tone' => 'muted']);
-    $onDark = SectionLayout::for('features', 'grid')->resolve(['tone' => 'inverted']);
+    $onMuted = SectionLayout::for('offerings', 'category-cards')->resolve(['tone' => 'muted']);
+    $onDark = SectionLayout::for('offerings', 'category-cards')->resolve(['tone' => 'inverted']);
 
     expect($onMuted->item())->toBe('site-card bg-base-100')
         ->and($onDark->item())->toBe('site-card bg-base-100 text-base-content');
@@ -58,13 +66,13 @@ it('chooses card surfaces against the resolved tone, not in a vacuum', function 
 it('chooses a call-to-action against the resolved tone too', function (): void {
     // Same argument as the card surfaces above, one step further in: a button
     // filled with the brand colour disappears on a band that IS the brand
-    // colour, which is `signup`'s own tone default.
-    $onSignup = SectionLayout::for('signup', 'stacked')->resolve(null);
-    $offAccent = SectionLayout::for('signup', 'stacked')->resolve(['tone' => 'muted']);
+    // colour, which is `cta`'s own tone default.
+    $onCta = SectionLayout::for('cta', 'offer')->resolve(null);
+    $offAccent = SectionLayout::for('cta', 'offer')->resolve(['tone' => 'muted']);
 
-    expect($onSignup->toneDefault())->toBe('accent')
-        ->and($onSignup->button())->toContain('site-btn-on-accent')
-        ->and($onSignup->button())->not->toContain('btn-primary')
+    expect($onCta->toneDefault())->toBe('accent')
+        ->and($onCta->button())->toContain('site-btn-on-accent')
+        ->and($onCta->button())->not->toContain('btn-primary')
         // …and the same block moved onto a pale band gets the loud one back.
         ->and($offAccent->button())->toBe('site-btn site-btn-primary');
 });
@@ -78,33 +86,24 @@ it('throws on a type or variant a view could only name by typo', function (): vo
 
 it('throws when a view asks for an axis its type never declared', function (): void {
     // gallery declares no align axis — its heading treatment is its own.
-    expect(fn (): string => SectionLayout::for('gallery', 'grid')->resolve(null)->heading())
+    expect(fn (): string => SectionLayout::for('gallery', 'arch-grid')->resolve(null)->heading())
         ->toThrow(InvalidArgumentException::class, "A 'gallery' block declares no align axis.");
 });
 
-it('stores only chosen axes, in declaration order, and null when none were', function (): void {
-    expect(SectionLayout::store(['columns' => 'two', 'tone' => 'muted', 'bogus' => 'x', 'align' => null]))
-        // tone before columns — LayoutAxis order, regardless of input order.
-        ->toBe(['tone' => 'muted', 'columns' => 'two'])
+it('stores only tone and spacing, in declaration order, and null when neither was chosen', function (): void {
+    expect(SectionLayout::store(['spacing' => 'tall', 'tone' => 'muted', 'columns' => 'two', 'width' => 'wide', 'bogus' => 'x']))
+        // tone before spacing — LayoutAxis order, regardless of input order; structure never stored.
+        ->toBe(['tone' => 'muted', 'spacing' => 'tall'])
         ->and(SectionLayout::store([]))->toBeNull()
-        ->and(SectionLayout::store(['width' => '', 'align' => null]))->toBeNull();
+        ->and(SectionLayout::store(['columns' => 'two', 'tone' => '', 'spacing' => null]))->toBeNull();
 });
 
-it('describes only what is stored, axes as name=value and tone/spacing bare', function (): void {
+it('describes only the stored tone and spacing, bare', function (): void {
     expect(SectionLayout::describeStored(['tone' => 'inverted', 'spacing' => 'tall', 'columns' => 'two', 'align' => 'start']))
-        ->toBe('inverted, tall, align=start, columns=two')
+        ->toBe('inverted, tall')
         // Invalid values vanish rather than describing garbage.
-        ->and(SectionLayout::describeStored(['tone' => 'neon', 'columns' => 'two']))->toBe('columns=two')
+        ->and(SectionLayout::describeStored(['tone' => 'neon', 'spacing' => 'tall']))->toBe('tall')
+        ->and(SectionLayout::describeStored(['columns' => 'two']))->toBeNull()
         ->and(SectionLayout::describeStored([]))->toBeNull()
         ->and(SectionLayout::describeStored('tall'))->toBeNull();
 });
-
-/*
- * The consolidation receipt, kept as documentation: every layout knob the old
- * hard-coded views had maps to an axis value (columns=one/two/three for the
- * grid shapes, width=narrow/wide for the reading/full columns, align for the
- * header, item_style=card/plain for the wrappers, image_shape for the
- * wide/circle/portrait media). The mapping itself is exercised above and in
- * the per-axis Section*Test files; a test asserting this table would pass by
- * construction, so it lives here as prose instead.
- */

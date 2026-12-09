@@ -82,9 +82,9 @@ test('to array', function (): void {
         ]);
 });
 
-test('a tenant renders through the default theme unless told otherwise', function (): void {
+test('a tenant renders through the fallback theme unless told otherwise', function (): void {
     $tenant = Tenant::factory()->create();
     $tenant = Tenant::query()->findOrFail($tenant->getKey());
 
-    expect($tenant->theme)->toBe(Theme::Default);
+    expect($tenant->theme)->toBe(Theme::NailLuxe);
 });

@@ -34,7 +34,7 @@ final readonly class UniquePageSlug
     public function handle(string $base, ?string $tenantId = null, ?int $parentId = null): string
     {
         // Sidestep a slug a route already owns before looking for collisions:
-        // `/updates` is a real route, so a page slugged `updates` would save fine
+        // `/sitemap.xml` is a real route, so a page slugged `sitemap.xml` would save fine
         // and then be unreachable. See App\Site\ReservedSlugs.
         $base = ReservedSlugs::avoid($this->normalise($base), $parentId);
         $slug = $base;

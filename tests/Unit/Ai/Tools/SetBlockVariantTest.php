@@ -17,7 +17,7 @@ function variantTool(PageDraft $draft): SetBlockVariant
 function variantDraft(): PageDraft
 {
     return new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hello']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hello']],
         ['key' => 'k2', 'type' => 'heading', 'data' => ['content' => 'A section']],
     ]);
 }
@@ -25,13 +25,13 @@ function variantDraft(): PageDraft
 it('switches a block to another layout its type offers', function (): void {
     $draft = variantDraft();
 
-    $result = variantTool($draft)->handle(new Request(['key' => 'k1', 'variant' => 'full-bleed-overlay']));
+    $result = variantTool($draft)->handle(new Request(['key' => 'k1', 'variant' => 'editorial']));
 
-    expect($draft->blocks()[0]['data']['variant'])->toBe('full-bleed-overlay')
+    expect($draft->blocks()[0]['data']['variant'])->toBe('editorial')
         // Content is untouched: variants are per type, and every view of a type
         // reads the same props.
         ->and($draft->blocks()[0]['data']['heading'])->toBe('Hello')
-        ->and($result)->toContain('Set the hero block layout to full-bleed-overlay');
+        ->and($result)->toContain('Set the hero block layout to editorial');
 });
 
 /*
@@ -45,7 +45,7 @@ it('preserves the stored key order of the block data', function (): void {
     $draft = variantDraft();
     $before = array_keys($draft->blocks()[0]['data']);
 
-    variantTool($draft)->handle(new Request(['key' => 'k1', 'variant' => 'left-text-right-image']));
+    variantTool($draft)->handle(new Request(['key' => 'k1', 'variant' => 'editorial']));
 
     expect(array_keys($draft->blocks()[0]['data']))->toBe($before);
 });
@@ -57,7 +57,7 @@ it('rejects a layout the block type does not offer, and lists the real ones', fu
 
     expect($draft->blocks())->toBe(variantDraft()->blocks())
         ->and($result)->toContain('A hero block has no such layout')
-        ->and($result)->toContain('centered-minimal')
+        ->and($result)->toContain('arch')
         ->and($result)->toContain('Current page blocks:');
 });
 
@@ -68,7 +68,7 @@ it('rejects a layout the block type does not offer, and lists the real ones', fu
 it('says so when the block type has a single fixed layout', function (): void {
     $draft = variantDraft();
 
-    $result = variantTool($draft)->handle(new Request(['key' => 'k2', 'variant' => 'grid']));
+    $result = variantTool($draft)->handle(new Request(['key' => 'k2', 'variant' => 'arch']));
 
     expect($draft->blocks())->toBe(variantDraft()->blocks())
         ->and($result)->toContain('single fixed layout');
@@ -77,7 +77,7 @@ it('says so when the block type has a single fixed layout', function (): void {
 it('rejects a key that is not on the page', function (mixed $key): void {
     $draft = variantDraft();
 
-    $result = variantTool($draft)->handle(new Request(['key' => $key, 'variant' => 'centered-minimal']));
+    $result = variantTool($draft)->handle(new Request(['key' => $key, 'variant' => 'arch']));
 
     expect($draft->blocks())->toBe(variantDraft()->blocks())
         ->and($result)->toContain('no block with that key');
@@ -95,7 +95,7 @@ it('offers every known layout in its schema and says what it does not touch', fu
     expect($serialized['variant']['enum'])
         // The union across types — a JSON Schema cannot make one field's options
         // depend on another's, so handle() re-checks against this block's type.
-        ->toContain('centered-minimal', 'grid', 'masonry')
+        ->toContain('arch', 'editorial', 'mosaic')
         ->and($serialized['key']['type'])->toBe('string')
         // The load-bearing clause: the model must know this leaves copy alone,
         // or it pairs every layout switch with a needless rewrite.

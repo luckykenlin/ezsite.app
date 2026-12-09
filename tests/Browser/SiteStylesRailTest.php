@@ -6,7 +6,7 @@ use App\Filament\Tenant\Resources\PageResource;
 use App\Models\Business;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 
 /**
@@ -24,7 +24,7 @@ function stylesRailUrl(): string
     ]);
 
     test()->runInTenant($tenant, fn (): Business => Business::factory()
-        ->themed(DefaultTheme::PROFESSIONAL_MINIMAL)
+        ->themed(NailLuxe::CREAM_SAGE)
         ->create(['tenant_id' => $tenant->id]));
 
     tenancy()->initialize($tenant);
@@ -47,7 +47,7 @@ it('loads the real font faces the specimens are drawn in', function (): void {
     // The rail is open by default (the URL's tenant has a Business), and it is
     // one level: the schemes are right there, no group to open first.
     $browser = visit(stylesRailUrl())
-        ->assertSee(defaultScheme(DefaultTheme::WARM_CRAFT)->label)
+        ->assertSee(themeScheme(NailLuxe::BLUSH_PLUM)->label)
         // The stylesheet is a <link>, so its faces register on load rather than
         // with the markup. script() does not await, so the wait is here.
         ->wait(1);
@@ -56,9 +56,9 @@ it('loads the real font faces the specimens are drawn in', function (): void {
 
     // Every family a pair can resolve to, registered from one linked sheet. An
     // empty set is what a 404 or a wrong build path looks like.
-    // One display serif, one poster grotesque and one text sans: three
-    // different files from three different FontPair cases.
-    expect($families)->toContain('Bodoni Moda', 'Archivo Black', 'Public Sans');
+    // One high-contrast display serif, one single-cut quiet serif and one text
+    // sans: files from three different FontPair cases.
+    expect($families)->toContain('Bodoni Moda', 'Instrument Serif', 'Karla');
 
     $browser->assertNoJavaScriptErrors();
 });
@@ -71,14 +71,14 @@ it('loads the real font faces the specimens are drawn in', function (): void {
  */
 it('draws each scheme in its own heading face, not the current one', function (): void {
     $families = visit(stylesRailUrl())
-        ->assertSee(defaultScheme(DefaultTheme::WARM_CRAFT)->label)
+        ->assertSee(themeScheme(NailLuxe::BLUSH_PLUM)->label)
         ->script(<<<'JS'
             Array.from(document.querySelectorAll('.pe-specimen .pe-specimen-aa'))
                 .map((el) => getComputedStyle(el).fontFamily)
         JS);
 
     // One specimen per scheme, and they must not all resolve to the same stack.
-    expect($families)->toHaveSameSize(Theme::Default->definition()->schemes)
+    expect($families)->toHaveSameSize(Theme::NailLuxe->definition()->schemes)
         ->and(array_unique($families))->not->toHaveCount(1);
 });
 
@@ -91,7 +91,7 @@ it('repaints the canvas when a scheme is clicked, without saving', function (): 
     $browser = visit(stylesRailUrl())
         // The scheme's own label, not a copy of it: a literal that drifts does
         // not fail here, it hangs — Playwright waits for a match forever.
-        ->click(defaultScheme(DefaultTheme::NIGHT_LOUNGE)->label)
+        ->click(themeScheme(NailLuxe::IVORY_NOIR)->label)
         // The footer appearing proves the click staged; the canvas catching up
         // is a separate, asynchronous step — the iframe reloads on its own.
         ->assertSee('Apply to site')
@@ -105,8 +105,8 @@ it('repaints the canvas when a scheme is clicked, without saving', function (): 
         ).getPropertyValue('--color-base-100').trim()
     JS);
 
-    expect($palette)->toBe(defaultScheme(DefaultTheme::NIGHT_LOUNGE)->tokens->palette->colors()['--color-base-100'])
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBe(DefaultTheme::PROFESSIONAL_MINIMAL);
+    expect($palette)->toBe(themeScheme(NailLuxe::IVORY_NOIR)->tokens->palette->colors()['--color-base-100'])
+        ->and(Business::query()->sole()->scheme)->toBe(NailLuxe::CREAM_SAGE);
 
     $browser->assertNoJavaScriptErrors();
 });

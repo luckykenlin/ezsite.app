@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Actions\Pages\ChatEditPage;
 use App\Actions\SaveSiteChrome;
 use App\Ai\Agents\PageEditorAgent;
-use App\Design\DesignTokens;
 use App\Enums\ChatRole;
 use App\Enums\PageStatus;
 use App\Models\Business;
@@ -15,9 +14,8 @@ use App\Models\PageChatMessage;
 use App\Models\SiteSetting;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Templates\SiteTemplate;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use Illuminate\Support\Facades\Log;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Ai\Responses\Data\ToolCall;
@@ -37,7 +35,7 @@ beforeEach(function (): void {
 function chatBlocks(): array
 {
     return [
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Old headline']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Old headline']],
         ['key' => 'k2', 'type' => 'cta', 'data' => ['heading' => 'Come by']],
     ];
 }
@@ -144,14 +142,14 @@ it('counts an answer that changed nothing as no edit', function (): void {
 
 it('counts added and removed blocks', function (): void {
     PageEditorAgent::fake([
-        toolCall('AddBlock', ['type' => 'features']),
+        toolCall('AddBlock', ['type' => 'testimonials']),
         toolCall('RemoveBlock', ['key' => 'k2']),
-        'Added a features section and removed the call to action.',
+        'Added a testimonials section and removed the call to action.',
     ]);
 
-    $result = chatTurn(chatBlocks(), 'Swap the CTA for a features section');
+    $result = chatTurn(chatBlocks(), 'Swap the CTA for a testimonials section');
 
-    expect(array_column($result['blocks'], 'type'))->toBe(['hero', 'features'])
+    expect(array_column($result['blocks'], 'type'))->toBe(['hero', 'testimonials'])
         ->and(PageChatMessage::query()->where('role', ChatRole::Assistant)->sole()->changed_blocks)->toBe(2);
 });
 
@@ -187,7 +185,7 @@ it('falls back to a stand-in reply when the model returns no prose', function ()
  * untouched and the failure is visible in the transcript.
  */
 it('keeps the page unchanged and apologizes when the provider fails', function (): void {
-    PageEditorAgent::fake(fn () => throw new RuntimeException('provider exploded'));
+    PageEditorAgent::fake(fn (): never => throw new RuntimeException('provider exploded'));
 
     Log::spy();
 
@@ -411,16 +409,16 @@ it('shows only as much transcript as the assistant remembers, oldest first', fun
 
 /*
  * The safety property of the whole design feature: a turn that restyles the site
- * must NOT write it. Tokens are site-scoped and ThemeVariables::style() reads the
- * saved ones on every public render, so a write here would repaint a live website
+ * must NOT write it. The scheme is site-scoped and the page render reads the
+ * saved one on every public request, so a write here would repaint a live website
  * while its owner was still reading the reply. The turn hands back a staged style
  * and the operator applies it themselves.
  */
 it('stages a site style without writing it to the business', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
-        toolCall('SetSiteStyle', ['scheme' => 'warm-craft']),
+        toolCall('SetSiteStyle', ['scheme' => 'blush-plum']),
         'Warmed the whole site up.',
     ])->preventStrayPrompts();
 
@@ -428,21 +426,20 @@ it('stages a site style without writing it to the business', function (): void {
 
     // A selection, not tokens: the picked slug alone, which every reader
     // resolves through the current theme.
-    expect($result['design'])->toBe(['scheme' => DefaultTheme::WARM_CRAFT])
+    expect($result['design'])->toBe(['scheme' => NailLuxe::BLUSH_PLUM])
         // Untouched on disk — the "Apply to site" click is what writes it.
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        ->and(Business::query()->sole()->scheme)->toBeNull();
 });
 
 /*
  * "把主色换成深蓝" end to end: a named colour becomes a staged brand hex — and
  * still nothing on disk until "Apply to site". The look itself does not move,
  * and no scheme rides along: the draft is the hex alone, so applying it cannot
- * re-apply a scheme over the template's own palette (DimSumHouse: WarmCraft's
- * marker on the Brand palette).
+ * switch the scheme the site is on.
  */
 it('stages an exact brand colour the operator named, unwritten, on a brand-palette look', function (): void {
-    $provisioned = SiteTemplate::DimSumHouse->definition()->tokens();
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => $provisioned, 'brand_primary' => null], 0);
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
+    $this->createTenantBusiness($this->tenant, ['scheme' => 'house-colours', 'brand_primary' => null], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -453,7 +450,7 @@ it('stages an exact brand colour the operator named, unwritten, on a brand-palet
 
     expect($result['design'])->toBe(['brand_primary' => '#16305e'])
         ->and(Business::query()->sole()->brand_primary)->toBeNull()
-        ->and(Business::query()->sole()->design_tokens->toArray())->toBe($provisioned->toArray());
+        ->and(Business::query()->sole()->scheme)->toBe('house-colours');
 });
 
 /*
@@ -462,7 +459,7 @@ it('stages an exact brand colour the operator named, unwritten, on a brand-palet
  * stages nothing — the operator is not offered an Apply that changes nothing.
  */
 it('stages nothing for a brand colour on a look that does not use brand colours', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default(), 'brand_primary' => null], 0);
+    $this->createTenantBusiness($this->tenant, ['brand_primary' => null], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -487,13 +484,13 @@ it('reports no staged style when the turn only edited content', function (): voi
  * Cross-turn continuity: "and make the main colour navy" after an unapplied
  * "make it bold" must refine the bold preview the operator is looking at — the
  * turn seeds from the editor's chat-staged draft, resolving its slug through
- * the theme, instead of restarting from the saved tokens.
+ * the theme, instead of restarting from the saved scheme.
  */
 it('refines a still-unapplied style from an earlier turn instead of restarting', function (): void {
     // The seeded scheme has to be on the Brand palette for a brand hex to
-    // land on it; the default theme has none, so the test theme adds one.
+    // land on it; nail-luxe has none, so the test theme adds one.
     app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
         toolCall('SetSiteStyle', ['brand_primary' => '#16305e']),
@@ -534,14 +531,14 @@ it('does not re-stage a seeded style the turn left alone', function (): void {
         $this->page,
         chatBlocks(),
         'rewrite the headline',
-        designDraft: ['scheme' => DefaultTheme::BOLD_EDITORIAL],
+        designDraft: ['scheme' => NailLuxe::IVORY_NOIR],
     ));
 
     expect($result['design'])->toBeNull();
 });
 
 /*
- * Without a Business row there is nowhere for tokens to live, so the tool is not
+ * Without a Business row there is nowhere for a style to live, so the tool is not
  * offered at all — mirroring DesignAction::visible(hasBusinessProfile()). A call
  * the model cannot diagnose is worse than a verb it never sees.
  */
@@ -557,7 +554,7 @@ it('withholds the site-style tool when the tenant has no business profile', func
  * returns the blocks unchanged.
  */
 it('discards a half-chosen style when the turn fails', function (): void {
-    $this->createTenantBusiness($this->tenant, ['design_tokens' => DesignTokens::default()], 0);
+    $this->createTenantBusiness($this->tenant, [], 0);
 
     Log::spy();
 
@@ -570,39 +567,40 @@ it('discards a half-chosen style when the turn fails', function (): void {
     expect($result['failed'])->toBeTrue()
         ->and($result['design'])->toBeNull()
         ->and($result['blocks'])->toBe(chatBlocks())
-        ->and(Business::query()->sole()->design_tokens->scheme)->toBeNull();
+        ->and(Business::query()->sole()->scheme)->toBeNull();
 });
 
 /*
  * A restyle that aligns layouts changes BLOCKS as well as tokens, in one call —
  * which is what keeps a broad restyle inside MaxSteps(12) and the turn budget.
  */
-it('re-lays the page in the same call that stages the style', function (): void {
+it('hands the page back to the scheme in the same call that stages the style', function (): void {
     $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
-        toolCall('SetSiteStyle', ['scheme' => 'bold-editorial', 'align_layouts' => true]),
+        toolCall('SetSiteStyle', ['scheme' => 'ivory-noir', 'align_layouts' => true]),
         'Went bold, and re-laid the sections to match.',
     ])->preventStrayPrompts();
 
     $result = chatTurn(chatBlocks(), 'make it dramatic');
 
-    expect($result['blocks'][0]['data']['variant'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockVariantDefaults['hero'])
-        ->and($result['design']['scheme'])->toBe('bold-editorial');
+    // The hero's chosen layout is dropped rather than overwritten with the
+    // scheme's: the scheme decides it at render.
+    expect($result['blocks'][0]['data'])->toBe(['heading' => 'Old headline'])
+        ->and($result['design']['scheme'])->toBe('ivory-noir');
 });
 
 it('switches one section layout without touching the site style', function (): void {
     $this->createTenantBusiness($this->tenant, [], 0);
 
     PageEditorAgent::fake([
-        toolCall('SetBlockVariant', ['key' => 'k1', 'variant' => 'full-bleed-overlay']),
+        toolCall('SetBlockVariant', ['key' => 'k1', 'variant' => 'editorial']),
         'Made the hero full-bleed.',
     ])->preventStrayPrompts();
 
     $result = chatTurn(chatBlocks(), 'put the photo behind the hero text');
 
-    expect($result['blocks'][0]['data']['variant'])->toBe('full-bleed-overlay')
+    expect($result['blocks'][0]['data']['variant'])->toBe('editorial')
         ->and($result['blocks'][0]['data']['heading'])->toBe('Old headline')
         ->and($result['design'])->toBeNull();
 });
@@ -803,7 +801,7 @@ it('copies the open page as a draft, from the working blocks', function (): void
 
     // The draft carries an edit the stored page does not have.
     $blocks = [
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Only in the draft']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Only in the draft']],
     ];
 
     chatTurn($blocks, 'make another page like this');

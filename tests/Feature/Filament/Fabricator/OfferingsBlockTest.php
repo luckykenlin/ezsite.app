@@ -6,11 +6,9 @@ use App\Models\Tenant;
 use Illuminate\Testing\TestResponse;
 
 /**
- * The offerings block's own view logic, almost all of it the `menu-card`
- * variant's: the single featured spotlight, the strict booleans an AI-written
- * flag must clear, the legend that only lists marks the menu uses, and the
- * course tabs that stay server-hidden so a visitor without JavaScript never
- * sees dead chrome. Variant→view routing itself is BlockRenderTest's job.
+ * The offerings block's own view logic, in both of nail-luxe's variants: the
+ * price list's grouping and leaders, and the category cards' count, cover and
+ * name preview. Variant→view routing itself is BlockRenderTest's job.
  */
 function renderOfferings(array $data, string $subdomain = 'acme'): TestResponse
 {
@@ -20,100 +18,57 @@ function renderOfferings(array $data, string $subdomain = 'acme'): TestResponse
     return test()->get(sprintf('http://%s.%s/', $subdomain, test()->centralDomain()))->assertOk();
 }
 
-it('spotlights the first featured item without repeating it in its course', function (): void {
+it('titles each group of the price list and leaves ungrouped items under no heading', function (): void {
     $response = renderOfferings([
-        'variant' => 'menu-card',
+        'variant' => 'price-list',
         'items' => [
-            ['group' => 'Mains', 'name' => 'Peking Duck', 'price' => '$45', 'is_featured' => true],
-            ['group' => 'Mains', 'name' => 'Mapo Tofu', 'price' => '$16'],
+            ['name' => 'Gel manicure', 'price' => '$45', 'group' => 'Hands'],
+            ['name' => 'Spa pedicure', 'price' => '$60', 'group' => '   '],
         ],
     ]);
 
-    $response->assertSee('site-menu-feature', false)->assertSee('Mapo Tofu');
+    $response->assertSee('Hands')->assertSee('Gel manicure')->assertSee('Spa pedicure');
 
-    // Once in the spotlight, and NOT a second time in the course grid.
-    expect(mb_substr_count($response->getContent(), 'Peking Duck'))->toBe(1);
+    // The blank group is trimmed to nothing, so only "Hands" earns a label.
+    expect(mb_substr_count($response->getContent(), 'class="site-price-label"'))->toBe(1);
 });
 
-it('does not spotlight a featured flag that is not literally true', function (): void {
-    // The likely AI mistake: "true" as a string. Strict === true must read it
-    // as unflagged, leaving the dish in its course rather than promoting it.
+it('draws a price leader only for an item that has a price', function (): void {
     $response = renderOfferings([
-        'variant' => 'menu-card',
+        'variant' => 'price-list',
+        'items' => [['name' => 'Consultation']],
+    ]);
+
+    $response->assertSee('Consultation')->assertDontSee('site-price-leader', false);
+});
+
+it('counts a category s services and previews the first three names', function (): void {
+    $response = renderOfferings([
+        'variant' => 'category-cards',
         'items' => [
-            ['group' => 'Mains', 'name' => 'Peking Duck', 'price' => '$45', 'is_featured' => 'true'],
+            ['group' => 'Hands', 'name' => 'Gel manicure'],
+            ['group' => 'Hands', 'name' => 'Builder gel'],
+            ['group' => 'Hands', 'name' => 'Nail art'],
+            ['group' => 'Hands', 'name' => 'Repair'],
+            ['group' => 'Feet', 'name' => 'Spa pedicure'],
         ],
     ]);
 
-    $response->assertDontSee('site-menu-feature', false)->assertSee('Peking Duck');
+    $response->assertSee('4 services')
+        ->assertSee('1 service')
+        ->assertSee('Nail art')
+        ->assertDontSee('Repair');
 });
 
-it('marks dishes with the dietary flags they carry, in both variants', function (string $variant): void {
+it('puts ungrouped items under a Services card, covered by the first photographed item', function (): void {
     renderOfferings([
-        'variant' => $variant,
+        'variant' => 'category-cards',
         'items' => [
-            ['name' => 'Mapo Tofu', 'price' => '$16', 'spicy' => true, 'gluten_free' => true],
+            ['name' => 'Gel manicure'],
+            ['name' => 'Spa pedicure', 'image_url' => 'https://example.com/pedi.jpg'],
         ],
     ])
-        ->assertSee('site-menu-flag--spicy', false)
-        ->assertSee('site-menu-flag--gluten-free', false)
-        ->assertDontSee('site-menu-flag--vegetarian', false);
-})->with(['simple', 'menu-card']);
-
-it('renders the legend only for the marks the menu actually uses', function (): void {
-    renderOfferings([
-        'variant' => 'menu-card',
-        'items' => [
-            ['name' => 'Scallion Pancakes', 'price' => '$6', 'vegetarian' => true],
-        ],
-    ])
-        ->assertSee('site-menu-legend', false)
-        ->assertSee('vegetarian')
-        ->assertDontSee('gluten free');
-});
-
-it('renders no legend on a menu with no marks at all', function (): void {
-    renderOfferings([
-        'variant' => 'menu-card',
-        'items' => [['name' => 'Wonton Soup', 'price' => '$10']],
-    ])->assertDontSee('site-menu-legend', false);
-});
-
-it('ships the course tabs server-hidden, one per course plus All', function (): void {
-    // JS (resources/js/site/menu-filter.ts) unhides them; without it the full
-    // menu below is the degradation, so the bar must arrive `hidden`.
-    renderOfferings([
-        'variant' => 'menu-card',
-        'items' => [
-            ['group' => 'Dim sum', 'name' => 'Har Gow', 'price' => '$8'],
-            ['group' => 'Soups', 'name' => 'Wonton Soup', 'price' => '$10'],
-        ],
-    ])
-        ->assertSee('data-menu-tabs hidden', false)
-        ->assertSee('data-menu-tab=""', false)
-        ->assertSee('data-menu-tab="Dim sum"', false)
-        ->assertSee('data-menu-tab="Soups"', false);
-});
-
-it('renders no tab bar when there is only one course to filter', function (): void {
-    renderOfferings([
-        'variant' => 'menu-card',
-        'items' => [
-            ['group' => 'Dim sum', 'name' => 'Har Gow', 'price' => '$8'],
-            ['group' => 'Dim sum', 'name' => 'Siu Mai', 'price' => '$8'],
-        ],
-    ])->assertDontSee('data-menu-tabs', false);
-});
-
-it('tags the unlabelled course with an empty group so the filter can hide it', function (): void {
-    // An item with no group renders in an anonymous section that belongs to
-    // "All" only — the hook must exist for menu-filter.ts to reach it.
-    renderOfferings([
-        'variant' => 'menu-card',
-        'items' => [
-            ['name' => 'House Tea', 'price' => '$4'],
-            ['group' => 'Dim sum', 'name' => 'Har Gow', 'price' => '$8'],
-            ['group' => 'Soups', 'name' => 'Wonton Soup', 'price' => '$10'],
-        ],
-    ])->assertSee('data-menu-group=""', false);
+        ->assertSee('Services')
+        ->assertSee('https://example.com/pedi.jpg', false)
+        ->assertDontSee('site-arch-empty', false);
 });

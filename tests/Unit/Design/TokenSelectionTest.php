@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Design\TokenSelection;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 
 /*
  * A selection is a scheme slug plus brand hexes, never axes: the eight axes on
@@ -11,9 +11,14 @@ use App\Themes\Definitions\DefaultTheme;
  * staged selection has nowhere to carry a single changed axis.
  */
 it('normalises a selection to the scheme alone, dropping the axes', function (): void {
-    $normalised = TokenSelection::normalise(defaultScheme(DefaultTheme::WARM_CRAFT)->tokens->toArray());
+    $normalised = TokenSelection::normalise([
+        'scheme' => NailLuxe::BLUSH_PLUM,
+        'palette' => 'warm-sand',
+        'font_pair' => 'warm-editorial',
+        'radius' => 'lg',
+    ]);
 
-    expect($normalised)->toBe(['scheme' => 'warm-craft']);
+    expect($normalised)->toBe(['scheme' => NailLuxe::BLUSH_PLUM]);
 });
 
 it('keeps the scheme key even when the selection is empty', function (): void {
@@ -43,17 +48,17 @@ it('drops unknown keys and non-string values', function (): void {
  */
 it('passes brand hexes through only when they are hexes', function (): void {
     $normalised = TokenSelection::normalise([
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'brand_primary' => '#1A2B3C',
         'brand_secondary' => 'not-a-colour',
         'brand_accent' => ['#123456'],
     ]);
 
-    expect($normalised)->toBe(['scheme' => 'warm-craft', 'brand_primary' => '#1a2b3c']);
+    expect($normalised)->toBe(['scheme' => 'blush-plum', 'brand_primary' => '#1a2b3c']);
 });
 
 it('emits no brand keys for a selection without them', function (): void {
-    expect(TokenSelection::normalise(['scheme' => 'warm-craft']))
+    expect(TokenSelection::normalise(['scheme' => 'blush-plum']))
         ->not->toHaveKey('brand_primary')
         ->not->toHaveKey('brand_secondary')
         ->not->toHaveKey('brand_accent');
@@ -66,4 +71,4 @@ it('emits no brand keys for a selection without them', function (): void {
  */
 it('answers null only for input that is not an array', function (mixed $input): void {
     expect(TokenSelection::normalise($input))->toBeNull();
-})->with([null, 'warm-craft', 7, true]);
+})->with([null, 'blush-plum', 7, true]);

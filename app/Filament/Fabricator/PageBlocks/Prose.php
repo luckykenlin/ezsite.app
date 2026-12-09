@@ -17,7 +17,7 @@ use Filament\Support\Icons\Heroicon;
  * {@see Heading} holds a title and nothing else, and every other content block
  * is a LIST of short items, so until now "write a paragraph about our history"
  * had nowhere to land: the assistant either refused or squeezed prose into a
- * `features` description, where the view renders it as a card.
+ * `testimonials` quote.
  *
  * Paragraphs are a repeater of plain `Textarea`s rather than one rich-text
  * field, and that is the load-bearing decision. A rich-text editor stores HTML,

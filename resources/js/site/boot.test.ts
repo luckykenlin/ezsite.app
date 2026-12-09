@@ -15,8 +15,7 @@ function root(hasMarker: boolean): ParentNode {
 
 describe('isEditorCanvas', () => {
     it('recognises the marker the editor preview renders', () => {
-        // The canvas swallows every click in the capture phase, and a popup
-        // opened over the page being edited could not be dismissed — so the
+        // The canvas swallows every click in the capture phase, so the
         // site's whole behaviour stands down when it sees this.
         expect(isEditorCanvas(root(true))).toBe(true);
     });

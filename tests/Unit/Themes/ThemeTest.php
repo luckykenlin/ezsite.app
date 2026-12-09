@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Design\DesignTokens;
 use App\Filament\Fabricator\BlockRegistry;
 use App\Site\Blocks\BlockVocabulary;
 use App\Site\Blocks\LayoutAxis;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
@@ -59,7 +58,7 @@ test('a theme block defaults to its first variant, and to none when it has a sin
 });
 
 test('a theme definition answers which block types it supports', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
     expect($definition->types())->toContain('hero', 'offerings', 'header', 'footer')
         ->and($definition->supports('hero'))->toBeTrue()
@@ -69,22 +68,22 @@ test('a theme definition answers which block types it supports', function (): vo
 });
 
 test('a theme definition answers its schemes by slug, and the first is the default', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
-    expect($definition->scheme(DefaultTheme::NIGHT_LOUNGE)?->label)->toBe('Night lounge')
+    expect($definition->scheme(NailLuxe::IVORY_NOIR)?->label)->toBe('Ivory & noir')
         ->and($definition->scheme('no-such-scheme'))->toBeNull()
-        ->and($definition->defaultScheme()->slug)->toBe(DefaultTheme::WARM_CRAFT);
+        ->and($definition->defaultScheme()->slug)->toBe(NailLuxe::BLUSH_PLUM);
 });
 
 /*
  * The scheme map is keyed data, so three things the type system cannot say
- * have to be said here: the key and the scheme agree, the tokens point back at
- * the scheme they came from (that slug is what `businesses.design_tokens`
- * stores, and `ThemeDefinition::scheme()` is how it is read back), and there
+ * have to be said here: the key and the scheme agree, the slug is what
+ * `businesses.scheme` stores (`ThemeDefinition::scheme()` is how it is read
+ * back), and there
  * is at least one — every design surface lists them, and the validator's
  * fallback is the first.
  */
-test('every theme carries at least one complete, self-referencing scheme under its own slug', function (): void {
+test('every theme carries at least one complete scheme under its own slug', function (): void {
     foreach (Theme::cases() as $theme) {
         $schemes = $theme->definition()->schemes;
 
@@ -92,7 +91,6 @@ test('every theme carries at least one complete, self-referencing scheme under i
 
         foreach ($schemes as $slug => $scheme) {
             expect($scheme->slug)->toBe($slug)
-                ->and($scheme->tokens->scheme)->toBe($slug)
                 ->and($scheme->label)->not->toBeEmpty()
                 ->and($scheme->description)->not->toBeEmpty()
                 ->and($scheme->vibes)->not->toBeEmpty();
@@ -130,7 +128,7 @@ test('every theme grounds each scheme in adjectives that name no other scheme of
  * layout the theme actually draws for that type — a typo would otherwise fall
  * back to the first variant and nobody would see why. And every
  * variant-bearing type must HAVE an entry in every scheme: the fallback in
- * `StampSchemeDefaults::variantFor()` is silent, so adding a block type with
+ * `ActiveScheme::variant()` is silent, so adding a block type with
  * variants and forgetting the scheme defaults would lay the new section out
  * identically under every look, and "make it more premium" would leave it
  * untouched. Named rather than counted, so the failure says which to fix.
@@ -165,7 +163,8 @@ test('every scheme gives every variant-bearing block of its theme a default that
  * a considered default rather than a degradation. Totality here would force
  * eight opinions about every future block type, most of which should have
  * none. What IS required: every entry names a page type the theme draws, only
- * axes that type's contract declares, with values the axis enum resolves —
+ * axes that type's contract declares (every axis is read at render and
+ * none is copied into a block), with values the axis enum resolves —
  * a typo here would reach a class attribute.
  *
  * Two exemptions are pinned, because both are decisions rather than
@@ -198,7 +197,7 @@ test('every scheme only shapes page block types of its theme, never chrome, a he
                 foreach ($appearance as $key => $value) {
                     $axis = LayoutAxis::from($key);
 
-                    expect($axis->resolve($value))->not->toBeNull(sprintf('%s/%s %s.%s = %s is not a value of that axis', $theme->value, $slug, $type, $key, $value))
+                    expect($axis->enumClass()::tryFrom($value))->not->toBeNull(sprintf('%s/%s %s.%s = %s is not a value of that axis', $theme->value, $slug, $type, $key, $value))
                         ->and($contract?->supportsAxis($axis))->toBeTrue(sprintf('%s/%s sets %s on %s, which does not declare that axis', $theme->value, $slug, $key, $type));
                 }
             }
@@ -207,20 +206,25 @@ test('every scheme only shapes page block types of its theme, never chrome, a he
 });
 
 /*
- * A staged selection carries a slug and brand hexes, never axes, so every
- * reader that draws it resolves the slug here. The fallback is the SAVED
- * tokens, not the default scheme: a brand-only selection means "the look you
- * have, with these colours", and a retired slug keeps showing what is on disk.
+ * The one answer to "which scheme is current": a staged selection's slug, else
+ * the saved slug, else the theme's default. The tokens are `->tokens` on the
+ * answer, so a page's layout and its colours can never disagree. A brand-only
+ * selection keeps the saved look; a retired or unset slug lands on the default.
  */
-test('a theme definition resolves a staged selection to tokens, falling back to the saved look', function (): void {
-    $definition = Theme::Default->definition();
-    $saved = DesignTokens::default();
+test('a theme definition resolves the current scheme, staged draft first, then saved, then the default', function (): void {
+    $definition = Theme::NailLuxe->definition();
+    $saved = NailLuxe::CREAM_SAGE;
 
-    expect($definition->tokensFor(['scheme' => DefaultTheme::BOLD_EDITORIAL], $saved))
-        ->toBe($definition->scheme(DefaultTheme::BOLD_EDITORIAL)?->tokens)
-        ->and($definition->tokensFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($saved)
-        ->and($definition->tokensFor(['scheme' => 'retired-look'], $saved))->toBe($saved)
-        ->and($definition->tokensFor([], $saved))->toBe($saved);
+    expect($definition->schemeFor(['scheme' => NailLuxe::IVORY_NOIR], $saved))->toBe($definition->scheme(NailLuxe::IVORY_NOIR))
+        ->and($definition->schemeFor(['scheme' => null, 'brand_primary' => '#1a2b3c'], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor(['scheme' => 'retired-look'], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor([], $saved))->toBe($definition->scheme($saved))
+        ->and($definition->schemeFor([], 'retired-look'))->toBe($definition->defaultScheme())
+        ->and($definition->schemeFor([], null))->toBe($definition->defaultScheme());
+});
+
+test('a scheme describes itself in one line for the assistant', function (): void {
+    expect(themeScheme(NailLuxe::CREAM_SAGE)->describe())->toBe('cream-sage ('.themeScheme(NailLuxe::CREAM_SAGE)->label.')');
 });
 
 /*
@@ -253,15 +257,15 @@ test('every theme keys its pages by their own key and offers a well-formed draft
 });
 
 test('a theme definition answers its pages by key, and lists the draft slugs in page order', function (): void {
-    $definition = Theme::Default->definition();
+    $definition = Theme::NailLuxe->definition();
 
-    expect(array_keys($definition->pages))->toBe(['home', 'about', 'services', 'contact', 'team', 'faqs', 'gallery', 'portfolio'])
-        ->and($definition->page('about')?->title)->toBe('About')
+    expect(array_keys($definition->pages))->toBe(['home', 'services', 'artists', 'work', 'contact'])
+        ->and($definition->page('services')?->title)->toBe('Services')
         ->and($definition->page('blank'))->toBeNull()
-        ->and($definition->draftSlugs())->toBe(['/about', '/services', '/contact'])
+        ->and($definition->draftSlugs())->toBe(['/services', '/artists', '/work', '/contact'])
         // The pages behind that menu, in the same order — the one filter the
         // slug enum and the draft prompt's described menu both read.
-        ->and(array_map(fn (ThemePage $page): string => $page->key, $definition->draftPages()))->toBe(['about', 'services', 'contact']);
+        ->and(array_map(fn (ThemePage $page): string => $page->key, $definition->draftPages()))->toBe(['services', 'artists', 'work', 'contact']);
 });
 
 /*

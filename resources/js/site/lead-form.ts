@@ -3,8 +3,7 @@
  *
  * Every form works without this file — it posts, the server redirects back,
  * and the thank-you comes through the session. What the enhancement buys is
- * submitting WITHOUT a page reload, which the popup needs to exist at all (a
- * redirect would close it) and which stops every other surface throwing the
+ * submitting WITHOUT a page reload, which stops a surface throwing the
  * visitor back to the top of the page.
  *
  * The markup contract is `resources/views/components/lead-form.blade.php`:
@@ -18,13 +17,6 @@ type LeadResponse = { ok?: boolean; form_id?: string };
 const FORM = '[data-lead-form]';
 const SUCCESS = '[data-lead-success]';
 const ERROR_CLASS = 'text-sm text-error';
-
-/**
- * Set once a visitor converts, so the popup can stop interrupting someone who
- * has already done what it was asking for. Session-scoped rather than
- * localStorage: a returning visitor next week is a fresh prospect.
- */
-export const CONVERTED_KEY = 'ezsite:lead-submitted';
 
 export function initLeadForms(root: ParentNode = document): void {
     root.querySelectorAll<HTMLFormElement>(FORM).forEach(enhance);
@@ -103,24 +95,6 @@ function succeed(form: HTMLFormElement): void {
         // Announce it to a screen reader, which will not have noticed a
         // silent attribute change on a region it was not watching.
         success.setAttribute('role', 'status');
-    }
-
-    try {
-        sessionStorage.setItem(CONVERTED_KEY, '1');
-    } catch {
-        // Private browsing can refuse storage; converting still worked.
-    }
-
-    form.dispatchEvent(
-        new CustomEvent('ezsite:lead-captured', { bubbles: true }),
-    );
-}
-
-export function hasConverted(): boolean {
-    try {
-        return sessionStorage.getItem(CONVERTED_KEY) === '1';
-    } catch {
-        return false;
     }
 }
 

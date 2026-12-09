@@ -13,14 +13,14 @@ use App\Themes\Scheme;
 /**
  * Persists a design surface's raw selection: the brand hexes onto the
  * business row, and the chosen scheme — resolved through the tenant's current
- * theme — as the site's tokens.
+ * theme — as the site's scheme slug.
  *
  * There is no "custom" write path any more. A site's look is a scheme plus
  * brand colours, so a slug the current theme does not offer (another theme's,
  * a retired one, one the browser invented) is simply not a scheme here and is
  * ignored rather than stored or substituted; the brand hexes in the same
  * selection still land, because they are independent of which scheme is on.
- * No scheme at all leaves the tokens exactly as they were.
+ * No scheme at all leaves the saved scheme exactly as it was.
  *
  * Both design surfaces — the Design settings page and the page editor's style
  * rail — and the chat's "Apply" button pass their selection through here, so

@@ -109,12 +109,10 @@ final readonly class SiteDraftPrompt implements Stringable
             .json_encode($this->vocabularyEntries(), JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)
             ."\n\nField rules:\n"
             .'- Use the exact field names listed. Do NOT invent names like "items", "text", '
-            .'"cta_text" or "button_text" — e.g. hero uses cta_label/cta_url, features uses a '
-            ."\"features\" list, gallery uses an \"images\" list, testimonials uses a \"testimonials\" list.\n"
-            .'- List fields (features, testimonials, images, nav_links) take an array of flat '
-            ."objects whose keys are also exact field names (e.g. features: [{icon, title, description}]).\n"
-            .'- An "icon" is ONE emoji character (e.g. "✂️", "⭐"), never a word — a word renders '
-            ."as literal text where a pictogram belongs.\n"
+            .'"cta_text" or "button_text" — e.g. hero uses cta_label/cta_url, gallery uses an '
+            ."\"images\" list, testimonials uses a \"testimonials\" list.\n"
+            .'- List fields (testimonials, images, nav_links) take an array of flat '
+            ."objects whose keys are also exact field names (e.g. testimonials: [{quote, author, role}]).\n"
             .'- prose body copy goes in "paragraphs": a list of {text} objects. A prose block '
             ."with only a heading renders as an empty section — always include paragraphs.\n"
             ."- heading.level must be one of \"h1\"–\"h6\" (e.g. \"h2\"), never a bare number.\n"
@@ -137,7 +135,7 @@ final readonly class SiteDraftPrompt implements Stringable
             return '';
         }
 
-        return "\n".'- Blocks that show photographs (hero, gallery, offerings, features) may include '
+        return "\n".'- Blocks that show photographs (hero, gallery, offerings) may include '
             .'"image_query" in their data: 2–4 concrete ENGLISH nouns describing the ideal photo '
             .'(e.g. "barber shop interior"), whatever the copy language. Real photographs are '
             .'attached automatically from it — never write image URLs yourself.';

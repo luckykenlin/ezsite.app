@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Pages;
 
-use App\Site\Blocks\BlockShape;
 use App\Site\Blocks\BlockType;
 use App\Site\Blocks\BlockVocabulary;
 use Illuminate\Support\Str;
@@ -52,16 +51,12 @@ final readonly class AddPageBlock
         // A fresh block lands with its sample content: it renders presentable
         // immediately and passes its own validation — an empty required field
         // would otherwise block every next action.
-        $data = $blockType->sample;
-
-        if ($blockType->variants !== []) {
-            $data = [BlockShape::VARIANT_KEY => $blockType->defaultVariant()] + $data;
-        }
-
+        // Sample content only: the layout variant is the site scheme's to
+        // decide at render, so it is stored when someone picks one, not here.
         $block = [
             'key' => $key,
             'type' => $type,
-            'data' => $data,
+            'data' => $blockType->sample,
         ];
 
         $position = min(max($position ?? count($blocks), 0), count($blocks));

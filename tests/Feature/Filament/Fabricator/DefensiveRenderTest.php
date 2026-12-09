@@ -11,7 +11,7 @@ it('skips an unrenderable block with a warning while healthy siblings still rend
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
         $badBlock,
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Still here']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Still here']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))
@@ -34,7 +34,7 @@ it('tolerates non-array block data rather than skipping the block', function ():
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
         ['type' => 'hero', 'data' => 'oops'],
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Still here']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Still here']],
     ]);
 
     $this->get(sprintf('http://acme.%s/', $this->centralDomain()))

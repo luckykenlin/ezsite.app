@@ -29,7 +29,7 @@ test('a card carries the page identity, publication state and block summary', fu
         'slug' => 'services',
         'blocks' => [
             ['type' => 'hero', 'data' => []],
-            ['type' => 'features', 'data' => []],
+            ['type' => 'testimonials', 'data' => []],
         ],
     ]);
 
@@ -42,7 +42,7 @@ test('a card carries the page identity, publication state and block summary', fu
         ->and($cards[0]['isDraft'])->toBeFalse()
         ->and($cards[0]['blockCount'])->toBe(2)
         ->and($cards[0]['overflow'])->toBe(0)
-        ->and(array_column($cards[0]['icons'], 'label'))->toBe(['Hero', 'Features']);
+        ->and(array_column($cards[0]['icons'], 'label'))->toBe(['Hero', 'Testimonials']);
 });
 
 test('the icon strip is capped and reports how many blocks it left out', function (): void {
@@ -119,13 +119,13 @@ test('a blank page with no name lands as an untitled draft', function (): void {
 
 test('creating a page from a theme page seeds its designed blocks', function (): void {
     Livewire::test(PageCanvas::class)
-        ->callAction(TestAction::make('newPage'), ['page' => 'about', 'title' => null])
+        ->callAction(TestAction::make('newPage'), ['page' => 'artists', 'title' => null])
         ->assertHasNoFormErrors()
         ->assertDispatched('page-canvas:page-created');
 
-    $page = Page::query()->where('slug', 'about')->firstOrFail();
+    $page = Page::query()->where('slug', 'artists')->firstOrFail();
 
-    expect($page->title)->toBe('About')
+    expect($page->title)->toBe('Artists')
         ->and($page->status)->toBe(PageStatus::Draft)
         ->and(array_column($page->blocks, 'type'))->toContain('hero', 'prose', 'team');
 });

@@ -133,14 +133,14 @@
                                 wire:model="answers.{{ $field->key }}"
                                 rows="3"
                                 class="central-field"
-                                placeholder="{{ $field->example }}"
+                                placeholder="{{ $definition->demoFacts[$field->key] ?? '' }}"
                             ></textarea>
                         @else
                             <input
                                 type="text"
                                 wire:model="answers.{{ $field->key }}"
                                 class="central-field"
-                                placeholder="{{ $field->example }}"
+                                placeholder="{{ $definition->demoFacts[$field->key] ?? '' }}"
                             />
                         @endif
                         @if ($help)

@@ -18,7 +18,7 @@ use App\Models\Tenant;
 it('serves a published home page and hides it again once it goes back to draft', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Live home']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Live home']],
     ]);
     $this->createTenantPage($tenant, [
         ['type' => 'heading', 'data' => ['content' => 'About us']],
@@ -41,7 +41,7 @@ it('serves a published home page and hides it again once it goes back to draft',
 it('returns 404 for a draft subpage resolved by slug', function (): void {
     $tenant = Tenant::factory()->withDomain('acme')->create();
     $this->createTenantPage($tenant, [
-        ['type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Live home']],
+        ['type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Live home']],
     ]);
     $this->createTenantPage($tenant, [
         ['type' => 'heading', 'data' => ['content' => 'About us']],

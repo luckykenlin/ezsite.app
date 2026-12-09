@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Site\Blocks;
 
+use App\Themes\ActiveScheme;
 use InvalidArgumentException;
 
 /**
@@ -11,7 +12,7 @@ use InvalidArgumentException;
  * generalization of {@see SectionAppearance}, which stays untouched and keeps
  * owning the shell's two axes.
  *
- * A view opens with `SectionLayout::for('features', 'grid')->resolve($appearance)`
+ * A view opens with `SectionLayout::for('offerings', 'category-cards')->resolve($appearance)`
  * and reads ready class strings from the accessors; every literal class lives
  * in the `Section*` value enums (whose file names keep them inside the theme
  * stylesheet's `@source` glob, resources/themes/{theme}/theme.css), never here and never in the blade.
@@ -25,7 +26,7 @@ use InvalidArgumentException;
 final readonly class SectionLayout
 {
     /**
-     * @param  array<string, SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>  $resolved
+     * @param  array<string, SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth>  $resolved
      */
     private function __construct(
         private BlockType $type,
@@ -50,7 +51,8 @@ final readonly class SectionLayout
     }
 
     /**
-     * Store a set of chosen axis values: unknown keys dropped, keys emitted
+     * Store a set of chosen axis values: only {@see LayoutAxis::stored()}
+     * survives (structure is the theme's, never a block's), keys emitted
      * in {@see LayoutAxis} declaration order (repeated edits must never
      * reorder the JSON — `pages.blocks` is `json` and RecordPageRevision
      * compares with `===`), and null when nothing was chosen (an empty array
@@ -63,7 +65,7 @@ final readonly class SectionLayout
     {
         $stored = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $value = $axes[$axis->value] ?? null;
 
             if (is_string($value) && $value !== '') {
@@ -89,32 +91,36 @@ final readonly class SectionLayout
 
         $parts = [];
 
-        foreach (LayoutAxis::cases() as $axis) {
+        foreach (LayoutAxis::stored() as $axis) {
             $case = $axis->resolve($stored[$axis->value] ?? null);
 
-            if ($case === null) {
-                continue;
+            if ($case !== null) {
+                $parts[] = $case->value;
             }
-
-            $parts[] = in_array($axis, [LayoutAxis::Tone, LayoutAxis::Spacing], true)
-                ? $case->value
-                : $axis->value.'='.$case->value;
         }
 
         return $parts === [] ? null : implode(', ', $parts);
     }
 
     /**
-     * Merge the stored `data.appearance` over the contract defaults, axis by
-     * axis, independently — a stored tone keeps the contract's columns.
+     * Resolve every axis the type declares. Tone and spacing: the block's own
+     * stored choice, else the type's default. Structure: never the block's —
+     * the active scheme's entry for the type, else the theme's variant
+     * override, else the type's default, read now so a scheme switch (or a
+     * previewed draft) re-shapes every page without rewriting one.
      */
     public function resolve(mixed $stored): self
     {
         $values = is_array($stored) ? $stored : [];
+        $scheme = resolve(ActiveScheme::class);
         $resolved = [];
 
         foreach ($this->type->supportedAxes() as $axis) {
-            $resolved[$axis->value] = $axis->resolve($values[$axis->value] ?? null)
+            $chosen = in_array($axis, LayoutAxis::stored(), true)
+                ? $axis->resolve($values[$axis->value] ?? null)
+                : $axis->enumClass()::tryFrom((string) $scheme->axis($this->type->type, $axis->value));
+
+            $resolved[$axis->value] = $chosen
                 ?? $axis->enumClass()::from($this->type->axisDefault($axis, $this->variant));
         }
 
@@ -122,69 +128,12 @@ final readonly class SectionLayout
     }
 
     /**
-     * The section's inner container: centring is the frame every view shares,
-     * the measure is a choice, and the side padding follows the measure —
-     * {@see SectionWidth::Full} drops it, which is what makes that case bleed
-     * to the viewport rather than merely being wide.
+     * The section's inner container: centring and side padding are the frame
+     * every view shares, the measure is the theme's choice.
      */
     public function container(): string
     {
-        $width = $this->axis(LayoutAxis::Width);
-        $padding = $width instanceof SectionWidth && ! $width->padded() ? '' : 'px-6 ';
-
-        return 'mx-auto '.$padding.$width->classes();
-    }
-
-    /**
-     * The container for a bleeding section's WORDS.
-     *
-     * {@see SectionWidth::Full} takes the side padding off so photography can
-     * touch both edges of the screen — but a heading pinned to the left edge of
-     * a 1440px window is not a design, it is a missing margin. So the header
-     * keeps a normal padded measure while the media below it bleeds, and every
-     * other width returns the section's ordinary container unchanged.
-     */
-    public function headerContainer(): string
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return $width instanceof SectionWidth && ! $width->padded()
-            ? 'mx-auto px-6 max-w-7xl'
-            : $this->container();
-    }
-
-    /**
-     * Whether this section's container keeps the shared side padding.
-     *
-     * Asked by the one view that reaches OUTSIDE its container on purpose:
-     * the filmstrip gallery negative-margins itself by the padding so the
-     * scroller touches the viewport while its first frame still lines up under
-     * the heading. On {@see SectionWidth::Full} there is no padding to cancel,
-     * so the negative margin becomes 24px of horizontal page overflow — which
-     * is what it did on the burger-joint template the day that preset asked for
-     * a bleeding gallery.
-     */
-    public function isPadded(): bool
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return ! ($width instanceof SectionWidth) || $width->padded();
-    }
-
-    /**
-     * The clip wrapper around one photograph.
-     *
-     * Rounded normally, square when the section bleeds: a corner radius only
-     * reads as a radius against a margin, and at the viewport edge it turns
-     * into a sliver of background nobody asked for.
-     */
-    public function mediaFrame(): string
-    {
-        $width = $this->axis(LayoutAxis::Width);
-
-        return $width instanceof SectionWidth && ! $width->padded()
-            ? 'overflow-hidden'
-            : 'rounded-box overflow-hidden';
+        return 'mx-auto px-6 '.$this->axis(LayoutAxis::Width)->classes();
     }
 
     /**
@@ -277,11 +226,6 @@ final readonly class SectionLayout
         return $style instanceof SectionItemStyle && $style->isCard();
     }
 
-    public function image(): string
-    {
-        return $this->axis(LayoutAxis::ImageShape)->classes();
-    }
-
     /**
      * The contract's tone default (as its stored string), for the shell:
      * views pass `:tone="$layout->toneDefault()"` so the default leaves the
@@ -297,7 +241,7 @@ final readonly class SectionLayout
         return $this->type->axisDefault(LayoutAxis::Spacing, $this->variant);
     }
 
-    private function axis(LayoutAxis $axis): SectionAlign|SectionColumns|SectionImageShape|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth
+    private function axis(LayoutAxis $axis): SectionAlign|SectionColumns|SectionItemStyle|SectionSpacing|SectionTone|SectionWidth
     {
         return $this->resolved[$axis->value]
             ?? throw new InvalidArgumentException(

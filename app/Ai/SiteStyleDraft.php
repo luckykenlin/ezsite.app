@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace App\Ai;
 
-use App\Design\DesignTokens;
 use App\Themes\Scheme;
 
 /**
- * The turn-scoped working copy of the site's design tokens — the design-side
+ * The turn-scoped working copy of the site's look — the design-side
  * twin of {@see PageDraft}, and the reason giving the assistant design
  * authority does not let it repaint a live website.
  *
  * Blocks are safe to edit in a chat turn because nothing about them is
  * persisted: {@see \App\Actions\Pages\ChatEditPage} hands the edited list back
- * and the operator still has to press Save. Design tokens are not like that in
+ * and the operator still has to press Save. The site's scheme is not like that in
  * three ways. They are SITE-scoped, so they reach every page including
  * published ones. They are not part of the block list, so neither
  * {@see ChangedBlocks} nor the editor's undo snapshot can see them. And the
  * turn runs in a queue worker, where a tool calling
  * {@see \App\Actions\ApplyScheme} would write immediately —
- * {@see \App\Design\ThemeVariables::style()} reads saved tokens on every public
- * render, so the assistant would restyle the operator's live site while they
+ * the page render reads the saved scheme on every public
+ * request, so the assistant would restyle the operator's live site while they
  * were still reading its reply.
  *
  * So a tool mutates this instead, and nothing here touches the database. What
@@ -42,8 +41,8 @@ final class SiteStyleDraft
     /**
      * The scheme THIS turn applied, or null when it applied none. Null is what
      * lets a brand-only turn stage colours without staging a scheme — and a
-     * staged scheme is a "replace the look with this bundle" instruction, so
-     * inventing one from the saved slug would wipe a template's overrides.
+     * staged scheme is a "switch to this scheme" instruction, so a brand-only
+     * turn must not invent one from the saved slug.
      */
     private ?Scheme $applied = null;
 
@@ -67,14 +66,13 @@ final class SiteStyleDraft
     private array $stagedBrand = [];
 
     /**
-     * @param  DesignTokens  $saved  the tokens as they are on disk
+     * @param  Scheme  $saved  the scheme as it is on disk
      * @param  Scheme|null  $seeded  the scheme a previous turn staged that the
      *                               operator has not applied yet, carried back
      *                               in so "a bit darker" refines what the
      *                               operator is LOOKING AT rather than silently
-     *                               restarting from the saved tokens. A Scheme,
-     *                               not tokens: an unapplied draft only ever
-     *                               holds a slug, and re-emitting it is what
+     *                               restarting from the saved scheme. An
+     *                               unapplied draft only ever holds a slug, and re-emitting it is what
      *                               keeps it on the canvas after a brand-only
      *                               follow-up
      * @param  array<string, string>  $savedBrand  the business row's persisted brand
@@ -87,7 +85,7 @@ final class SiteStyleDraft
      *                                              preview
      */
     public function __construct(
-        private readonly DesignTokens $saved,
+        private readonly Scheme $saved,
         private readonly ?Scheme $seeded = null,
         private readonly array $savedBrand = [],
         private readonly array $seededBrand = [],
@@ -109,7 +107,7 @@ final class SiteStyleDraft
     /**
      * Stage validated brand hexes on top of whatever this turn holds. The look
      * is left exactly as it is — {@see current()} keeps answering the scheme
-     * staged so far, or the saved tokens — because the hexes are colours for
+     * staged so far, or the saved one — because the hexes are colours for
      * the brand palette, not a choice of look.
      *
      * @param  array<string, string>  $hexes
@@ -122,11 +120,11 @@ final class SiteStyleDraft
 
     /**
      * The look in force: this turn's scheme, then the seeded draft's, then the
-     * saved tokens — which a brand-only turn leaves untouched.
+     * saved one — which a brand-only turn leaves untouched.
      */
-    public function current(): DesignTokens
+    public function current(): Scheme
     {
-        return ($this->applied ?? $this->seeded)->tokens ?? $this->saved;
+        return $this->applied ?? $this->seeded ?? $this->saved;
     }
 
     /**
@@ -137,20 +135,6 @@ final class SiteStyleDraft
     public function seededPreview(): bool
     {
         return $this->seeded instanceof Scheme || $this->seededBrand !== [];
-    }
-
-    /**
-     * The tokens as they are ON DISK, ignoring anything this turn staged.
-     *
-     * Read by {@see Tools\CreatePage}, and the distinction matters there: a new
-     * page is WRITTEN to the database, so its block layouts should match the style
-     * the site actually has. Stamping this turn's staged scheme onto it would
-     * produce a page laid out for a look the operator may never apply — and
-     * nothing would later go back and fix it.
-     */
-    public function saved(): DesignTokens
-    {
-        return $this->saved;
     }
 
     public function touched(): bool
@@ -178,7 +162,7 @@ final class SiteStyleDraft
      *
      * `scheme` is present only when a scheme was actually picked — this turn
      * or the seeded draft — never the saved slug: every reader treats a staged
-     * scheme as "replace the look with this bundle", so a brand-only turn must
+     * scheme as "switch to this scheme", so a brand-only turn must
      * hand back only its hexes. No axes ride along; every reader resolves the
      * slug through the current theme. Brand hexes: this turn's staged ones,
      * plus the seeded draft's — the editor's draft is REPLACED by this array,

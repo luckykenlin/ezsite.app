@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use App\Filament\Fabricator\PageBlocks\Contact;
-use App\Filament\Fabricator\PageBlocks\Features;
 use App\Filament\Fabricator\PageBlocks\Header;
 use App\Filament\Fabricator\PageBlocks\Heading;
 use App\Filament\Fabricator\PageBlocks\Hero;
+use App\Filament\Fabricator\PageBlocks\Offerings;
 use App\Models\Location;
 use App\Models\Tenant;
 use App\Site\Blocks\BlockShape;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\ThemeBlock;
 use App\Themes\ThemeDefinition;
 use Filament\Forms\Components\Builder\Block;
@@ -59,7 +59,7 @@ it('auto-injects a location picker ahead of the content fields on Location-bound
         // Appearance goes after the content, not before it: an operator opens a
         // block to write words, and empty selects should not stand between
         // them and the headline.
-        ->toBe(['heading', 'intro', 'show_hours', 'show_form', 'success_message', 'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align', 'appearance.columns']);
+        ->toBe(['heading', 'intro', 'show_hours', 'show_form', 'success_message', 'appearance.tone', 'appearance.spacing']);
 
     // The auto-injected select is explicitly live WITHOUT a debounce, so
     // switching location refreshes the canvas immediately.
@@ -80,7 +80,7 @@ it('does not inject a location picker on Business-bound blocks', function (): vo
     expect($fieldNames)->toBe([BlockShape::VARIANT_KEY, 'nav_links', 'cta_label', 'cta_url']);
 });
 
-it("auto-injects a required variant selector ahead of a variant block's content fields", function (): void {
+it("auto-injects an optional variant selector ahead of a variant block's content fields", function (): void {
     $schema = Hero::getBlockSchema();
     $components = containerizedBlockComponents($schema);
 
@@ -93,17 +93,17 @@ it("auto-injects a required variant selector ahead of a variant block's content 
         // Literals rather than reading Hero's own $variants back, which would
         // restate the wiring under test and so pass however it is wired.
         ->and($variantSelect->getOptions())->toBe([
-            'centered-minimal' => 'Centered, minimal',
-            'left-text-right-image' => 'Left text, right image',
-            'full-bleed-overlay' => 'Full-bleed image with overlay',
-            'full-viewport-quiet' => 'Full viewport, type only — a quiet, unhurried opening',
+            'arch' => 'Headline left, one tall arched photo right',
+            'editorial' => 'Centered type-only headline with an ornament',
         ])
-        ->and($variantSelect->getDefaultState())->toBe('centered-minimal')
-        ->and($variantSelect->isRequired())->toBeTrue()
+        // Optional with no default: an unset layout is the site scheme's to
+        // decide at render, so opening a block must not pin one.
+        ->and($variantSelect->getDefaultState())->toBeNull()
+        ->and($variantSelect->isRequired())->toBeFalse()
         ->and(array_map(fn (Field $field): string => $field->getName(), array_slice($components, 1)))
         ->toBe([
             'eyebrow', 'heading', 'subheading', 'cta_label', 'cta_url', 'image_id', 'image_url',
-            'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align', 'appearance.image_shape',
+            'appearance.tone', 'appearance.spacing',
         ]);
 });
 
@@ -143,10 +143,10 @@ it("offers the current theme's variants in the selector, and none when the theme
         label: 'Reduced',
         blocks: [
             'hero' => new ThemeBlock(variants: ['poster' => 'Poster', 'quiet' => 'Quiet']),
-            'features' => new ThemeBlock,
+            'offerings' => new ThemeBlock,
         ],
-        stylesheet: 'resources/themes/default/theme.css',
-        schemes: [DefaultTheme::WARM_CRAFT => defaultScheme(DefaultTheme::WARM_CRAFT)],
+        stylesheet: 'resources/themes/nail-luxe/theme.css',
+        schemes: [NailLuxe::BLUSH_PLUM => themeScheme(NailLuxe::BLUSH_PLUM)],
     )));
 
     /** @var Select $variantSelect */
@@ -154,10 +154,9 @@ it("offers the current theme's variants in the selector, and none when the theme
 
     expect($variantSelect->getName())->toBe(BlockShape::VARIANT_KEY)
         ->and($variantSelect->getOptions())->toBe(['poster' => 'Poster', 'quiet' => 'Quiet'])
-        ->and($variantSelect->getDefaultState())->toBe('poster')
-        // Features has three layouts in the default theme; this theme draws it
+        // Offerings has two layouts in nail-luxe; this theme draws it
         // one way, so the selector is not composed at all.
-        ->and(array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents(Features::getBlockSchema())))
+        ->and(array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents(Offerings::getBlockSchema())))
         ->not->toContain(BlockShape::VARIANT_KEY);
 });
 
@@ -166,11 +165,11 @@ it('composes a no-variant block from its content fields only, without a variant 
     $fieldNames = array_map(fn (Field $field): string => $field->getName(), containerizedBlockComponents($schema));
 
     expect($schema->getName())->toBe('heading')
-        ->and($fieldNames)->toBe(['content', 'level', 'appearance.tone', 'appearance.spacing', 'appearance.width', 'appearance.align']);
+        ->and($fieldNames)->toBe(['content', 'level', 'appearance.tone', 'appearance.spacing']);
 });
 
-it('injects one select per contract axis, options straight off the axis enum', function (): void {
-    $components = containerizedBlockComponents(Features::getBlockSchema());
+it('injects a background and a vertical-space select only, options straight off the axis enum', function (): void {
+    $components = containerizedBlockComponents(Offerings::getBlockSchema());
 
     $selects = [];
 
@@ -180,8 +179,9 @@ it('injects one select per contract axis, options straight off the axis enum', f
         }
     }
 
-    // features declares the full roster, in LayoutAxis order.
-    expect(array_keys($selects))->toBe(['tone', 'spacing', 'width', 'align', 'columns', 'item_style', 'image_shape']);
+    // offerings declares the full roster of axes, but only tone and spacing are
+    // the block's to choose: structure belongs to the theme's layout variant.
+    expect(array_keys($selects))->toBe(['tone', 'spacing']);
 
     foreach ($selects as $select) {
         expect($select->isRequired())->toBeFalse()
@@ -197,10 +197,7 @@ it('injects one select per contract axis, options straight off the axis enum', f
     // One axis pinned to literals. `toBe($axis->enumClass()::options())` is
     // what appearanceFields() itself calls, so it would hold however the
     // options were wired — including wired wrong.
-    expect($selects['width']->getOptions())->toBe([
-        'narrow' => 'Narrow',
-        'normal' => 'Normal',
-        'wide' => 'Wide',
-        'full' => 'Edge to edge',
-    ]);
+    expect($selects['spacing']->getLabel())->toBe('Vertical space')
+        ->and($selects['tone']->getLabel())->toBe('Background')
+        ->and(array_keys($selects['spacing']->getOptions()))->toBe(['flush', 'tight', 'normal', 'airy', 'tall']);
 });

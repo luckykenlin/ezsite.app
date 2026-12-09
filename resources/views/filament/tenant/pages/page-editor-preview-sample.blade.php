@@ -10,5 +10,5 @@
 {{ $themeDraft }}
 
 <x-filament-fabricator::layouts.base :page="$page" :title="$page->title" :seo-data="null">
-    <x-filament-fabricator::page-blocks :blocks="$page->blocks" />
+    <x-filament-fabricator::page-blocks :blocks="resolve(\App\Actions\Pages\ResolveBlockStyles::class)->handle($page->blocks)" />
 </x-filament-fabricator::layouts.base>

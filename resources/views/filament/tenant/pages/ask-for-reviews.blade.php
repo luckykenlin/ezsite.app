@@ -1,5 +1,5 @@
 {{--
-    One card per branch: the tracked link, the QR to print, and — where the Google
+    One card per branch: the Google review link, the QR to print, and — where the Google
     place ID is missing — the one thing standing in the way.
 
     The compliance line at the bottom is not boilerplate. Review gating (asking only
@@ -36,14 +36,6 @@
 
                             <p class="mt-3 font-mono text-sm break-all text-gray-950 dark:text-white">
                                 {{ $card['url'] }}
-                            </p>
-
-                            <p class="mt-3 text-sm">
-                                @if ($card['clicked'])
-                                    <span class="text-success-600 dark:text-success-400 font-medium">{{ __('Somebody has used this one.') }}</span>
-                                @else
-                                    <span class="text-gray-500 dark:text-gray-400">{{ __('Nobody has opened it yet.') }}</span>
-                                @endif
                             </p>
                         </div>
                     </div>

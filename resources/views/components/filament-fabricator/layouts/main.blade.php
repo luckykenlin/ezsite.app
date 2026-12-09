@@ -1,9 +1,8 @@
 {{--
     The single page layout: a page's own blocks inside the shared public document.
 
-    `x-site.document` owns the base layout, the site chrome and the capture
-    surfaces, and is shared with `/updates` — so a change to the footer or the
-    popup is one edit rather than two that drift.
+    `x-site.document` owns the base layout, the site chrome and the call bar, so a
+    change to either is one edit in one place.
 
     `editorKeys`/`editorChrome` are only ever passed by the page editor's canvas
     preview: `editorKeys` flows to the page's own blocks (click-to-select), and
@@ -11,6 +10,10 @@
     renders selectable under the slot's pseudo key (see App\Enums\ChromeSlot; an
     empty slot renders a clickable dashed strip). Live-site renders pass neither
     and are unchanged.
+
+    The page's blocks are resolved against the active scheme here, over the whole
+    ordered list, because a section's tone depends on its neighbours. Nothing is
+    written back: the scheme decides what a block left unset.
 --}}
 @props(['page', 'editorKeys' => null, 'editorChrome' => null])
 @php
@@ -27,7 +30,7 @@
     :editor-chrome="$editorChrome"
 >
     <x-filament-fabricator::page-blocks
-        :blocks="$page->blocks"
+        :blocks="resolve(\App\Actions\Pages\ResolveBlockStyles::class)->handle($page->blocks)"
         :editor-keys="$editorKeys"
         :insertable="is_array($editorKeys)"
     />

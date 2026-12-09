@@ -10,8 +10,9 @@ use Filament\Support\Icons\Heroicon;
 /**
  * The price list: a type-only opening, the full menu grouped by category on
  * hairline rules, the questions asked before a first appointment, and the
- * offer. Every price is a `$00` placeholder — a page must never quote a
- * studio's prices for it.
+ * offer. Every service, price, description and answer is a `{token}` from
+ * {@see \App\Themes\Definitions\NailLuxe\Placeholders} — a page must never quote a studio's prices or policies
+ * for it.
  */
 final readonly class Services
 {
@@ -23,43 +24,44 @@ final readonly class Services
             description: 'The full price list grouped by category, with answers to the questions asked before booking.',
             icon: Heroicon::OutlinedTag,
             title: 'Services',
-            metaDescription: 'Manicures, pedicures, gel and nail art at {business_name} in {city} — the full price list.',
+            metaDescription: 'Manicures, pedicures and nail art at {business_name} in {city}, with prices and how long each appointment takes.',
             blocks: [
                 ['type' => 'hero', 'variant' => 'editorial', 'data' => [
                     'eyebrow' => 'Services & prices',
-                    'heading' => 'The *menu*',
-                    'subheading' => 'Replace this with a line about what every appointment includes.',
+                    'heading' => 'What a chair *gets you*',
+                    'subheading' => '{services_intro}',
                     'cta_label' => 'Book an appointment',
                     'cta_url' => '/contact',
                 ]],
                 ['type' => 'offerings', 'variant' => 'price-list', 'data' => [
-                    'heading' => 'Prices',
-                    'intro' => 'Replace every service and price below with your own.',
+                    'heading' => 'The *menu*',
+                    'intro' => '{services_menu_intro}',
                     'items' => [
-                        ['group' => 'Manicures', 'name' => 'Classic manicure', 'price' => '$00', 'description' => 'Shape, cuticle care and a polish of your choice.'],
-                        ['group' => 'Manicures', 'name' => 'Gel manicure', 'price' => '$00', 'description' => 'Replace with how long it lasts and what is included.'],
-                        ['group' => 'Manicures', 'name' => 'Builder gel overlay', 'price' => '$00'],
-                        ['group' => 'Manicures', 'name' => 'Removal', 'price' => '$00'],
-                        ['group' => 'Pedicures', 'name' => 'Classic pedicure', 'price' => '$00'],
-                        ['group' => 'Pedicures', 'name' => 'Spa pedicure', 'price' => '$00'],
-                        ['group' => 'Pedicures', 'name' => 'Gel pedicure', 'price' => '$00'],
-                        ['group' => 'Nail art', 'name' => 'Accent nails', 'price' => '$00'],
-                        ['group' => 'Nail art', 'name' => 'French or chrome', 'price' => '$00'],
-                        ['group' => 'Nail art', 'name' => 'Full hand-painted set', 'price' => 'Quoted'],
+                        ['group' => 'Manicures', 'name' => '{service_one}', 'price' => '{service_one_price}', 'description' => '{service_one_about}'],
+                        ['group' => 'Manicures', 'name' => '{classic_manicure}', 'price' => '{classic_manicure_price}'],
+                        ['group' => 'Manicures', 'name' => '{builder_gel}', 'price' => '{builder_gel_price}'],
+                        ['group' => 'Manicures', 'name' => '{removal}', 'price' => '{removal_price}'],
+                        ['group' => 'Pedicures', 'name' => '{service_three}', 'price' => '{service_three_price}', 'description' => '{service_three_about}'],
+                        ['group' => 'Pedicures', 'name' => '{gel_pedicure}', 'price' => '{gel_pedicure_price}'],
+                        ['group' => 'Nail art', 'name' => '{service_two}', 'price' => 'from {service_two_price}', 'description' => '{service_two_about}'],
+                        ['group' => 'Nail art', 'name' => '{chrome_or_foil}', 'price' => '{chrome_foil_price}'],
+                        ['group' => 'Nail art', 'name' => '{accent_nails}', 'price' => '{accent_nails_price}'],
+                        ['group' => 'Nail art', 'name' => '{french_tips}', 'price' => '{french_tips_price}'],
                     ],
                 ]],
                 ['type' => 'faq', 'data' => [
-                    'heading' => 'Before you *book*',
-                    'intro' => 'Replace these with the questions your clients actually ask.',
+                    'heading' => 'Asked at the *desk*',
+                    'intro' => 'The questions that come up before a first appointment.',
                     'questions' => [
-                        ['question' => 'How long does an appointment take?', 'answer' => 'Replace this with your own answer — a sentence or two is plenty.'],
-                        ['question' => 'Do you take walk-ins?', 'answer' => 'Replace this with your own answer, or call {phone} to ask.'],
-                        ['question' => 'What is your cancellation policy?', 'answer' => 'Replace this with your own answer.'],
+                        ['question' => 'Do you take walk-ins?', 'answer' => '{walk_ins_answer}'],
+                        ['question' => "Can you fill another salon's set?", 'answer' => '{fills_answer}'],
+                        ['question' => 'How long does a set actually last?', 'answer' => '{longevity_answer}'],
+                        ['question' => 'Do you use a drill?', 'answer' => '{drill_answer}'],
                     ],
                 ]],
                 ['type' => 'cta', 'variant' => 'offer', 'data' => [
-                    'heading' => 'Ready for *your* set?',
-                    'body' => 'Replace this with how to book — by phone, by message, or online.',
+                    'heading' => '{services_cta_heading}',
+                    'body' => '{services_cta_body}',
                     'cta_label' => 'Call {phone}',
                     'cta_url' => 'tel:{phone}',
                     'image_query' => 'nail polish bottles pastel',

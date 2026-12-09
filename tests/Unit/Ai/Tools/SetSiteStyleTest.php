@@ -2,43 +2,40 @@
 
 declare(strict_types=1);
 
-use App\Actions\Pages\StampSchemeDefaults;
 use App\Ai\PageDraft;
 use App\Ai\SiteStyleDraft;
 use App\Ai\Tools\SetSiteStyle;
-use App\Design\DesignTokens;
-use App\Templates\SiteTemplate;
 use App\Themes\CurrentTheme;
-use App\Themes\Definitions\DefaultTheme;
+use App\Themes\Definitions\NailLuxe;
 use App\Themes\Theme;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Laravel\Ai\Tools\Request;
 
 function styleDraft(): SiteStyleDraft
 {
-    return new SiteStyleDraft(DesignTokens::default());
+    return new SiteStyleDraft(themeScheme(NailLuxe::CREAM_SAGE));
 }
 
 function styleTool(SiteStyleDraft $style, PageDraft $draft): SetSiteStyle
 {
-    return new SetSiteStyle($style, $draft, resolve(StampSchemeDefaults::class), resolve(CurrentTheme::class));
+    return new SetSiteStyle($style, $draft, resolve(CurrentTheme::class));
 }
 
 function styleableDraft(): PageDraft
 {
     return new PageDraft([
-        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'centered-minimal', 'heading' => 'Hi']],
-        ['key' => 'k2', 'type' => 'features', 'data' => ['variant' => 'grid']],
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hi']],
+        ['key' => 'k2', 'type' => 'testimonials', 'data' => ['variant' => 'cards']],
     ]);
 }
 
 it('stages a scheme chosen by name', function (): void {
     $style = styleDraft();
 
-    $result = styleTool($style, styleableDraft())->handle(new Request(['scheme' => 'warm-craft']));
+    $result = styleTool($style, styleableDraft())->handle(new Request(['scheme' => 'blush-plum']));
 
-    expect($style->current()->scheme)->toBe(DefaultTheme::WARM_CRAFT)
-        ->and($style->toArray())->toBe(['scheme' => DefaultTheme::WARM_CRAFT])
+    expect($style->current()->slug)->toBe(NailLuxe::BLUSH_PLUM)
+        ->and($style->toArray())->toBe(['scheme' => NailLuxe::BLUSH_PLUM])
         // The model has to relay both facts, so the tool result states them.
         ->and($result)->toContain('affects every page')
         ->and($result)->toContain('staged on the canvas only');
@@ -47,58 +44,31 @@ it('stages a scheme chosen by name', function (): void {
 /*
  * The one-call restyle. Without align_layouts an eight-block page needs nine
  * tool calls against MaxSteps(12) and a 90-second budget enforced between stream
- * events — the difference between a broad restyle finishing and timing out. The
- * expansion is server-side and deterministic, not N model guesses.
+ * events — the difference between a broad restyle finishing and timing out. It
+ * hands every block back to the scheme, which decides both layout and background
+ * at render; nothing of the scheme is copied into the blocks.
  */
-it('re-lays the page to the scheme when asked to align layouts', function (): void {
-    $draft = styleableDraft();
-    $expected = defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockVariantDefaults;
+it('hands the page back to the scheme when asked to align layouts', function (): void {
+    $draft = new PageDraft([
+        ['key' => 'k1', 'type' => 'hero', 'data' => ['variant' => 'arch', 'heading' => 'Hi']],
+        ['key' => 'k2', 'type' => 'testimonials', 'data' => ['variant' => 'cards', 'appearance' => ['tone' => 'accent']]],
+    ]);
 
     $result = styleTool(styleDraft(), $draft)->handle(new Request([
-        'scheme' => 'bold-editorial',
+        'scheme' => 'ivory-noir',
         'align_layouts' => true,
     ]));
 
-    expect($draft->blocks()[0]['data']['variant'])->toBe($expected['hero'])
-        ->and($draft->blocks()[1]['data']['variant'])->toBe($expected['features'])
-        // Copy is never collateral damage of a restyle.
-        ->and($draft->blocks()[0]['data']['heading'])->toBe('Hi')
+    // Both halves of the earlier choices go; copy is never collateral damage.
+    expect($draft->blocks()[0]['data'])->toBe(['heading' => 'Hi'])
+        ->and($draft->blocks()[1]['data'])->toBeEmpty()
         ->and($result)->toContain('section layouts and backgrounds were aligned');
-});
-
-/*
- * A preset has two per-block halves, and aligning only one of them is the
- * failure this pins: layouts set to bold-editorial while the backgrounds still
- * say calm-coastal looks broken in a way neither setting explains.
- */
-it('aligns section backgrounds in the same call, and leaves the hero to its variant', function (): void {
-    $draft = styleableDraft();
-
-    styleTool(styleDraft(), $draft)->handle(new Request([
-        'scheme' => 'bold-editorial',
-        'align_layouts' => true,
-    ]));
-
-    expect($draft->blocks()[1]['data']['appearance'])
-        ->toBe(defaultScheme(DefaultTheme::BOLD_EDITORIAL)->blockAppearanceDefaults['features'])
-        // No preset says anything about a hero: its variant already decides its
-        // weight, and full-bleed-overlay is dark by construction.
-        ->and($draft->blocks()[0]['data'])->not->toHaveKey('appearance');
-});
-
-it('preserves the stored key order when it re-lays a block', function (): void {
-    $draft = styleableDraft();
-    $before = array_keys($draft->blocks()[0]['data']);
-
-    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'bold-editorial', 'align_layouts' => true]));
-
-    expect(array_keys($draft->blocks()[0]['data']))->toBe($before);
 });
 
 it('leaves layouts alone unless alignment was asked for', function (): void {
     $draft = styleableDraft();
 
-    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'bold-editorial']));
+    styleTool(styleDraft(), $draft)->handle(new Request(['scheme' => 'ivory-noir']));
 
     expect($draft->blocks())->toBe(styleableDraft()->blocks());
 });
@@ -115,7 +85,7 @@ it('rejects an unknown scheme and lists the real ones, changing nothing', functi
 
     expect($style->touched())->toBeFalse()
         ->and($result)->toContain("There is no 'apple' style")
-        ->and($result)->toContain('professional-minimal');
+        ->and($result)->toContain('cream-sage');
 });
 
 it('reports doing nothing when given nothing', function (): void {
@@ -144,14 +114,13 @@ it('refuses brand hexes on a look that does not use brand colours, naming none w
 });
 
 it('stages a brand hex on a brand-palette look without changing the look', function (): void {
-    // DimSumHouse: WarmCraft's marker on the Brand palette — the template
-    // override a staged scheme would have wiped.
-    $saved = SiteTemplate::DimSumHouse->definition()->tokens();
-    $style = new SiteStyleDraft($saved);
+    app()->instance(CurrentTheme::class, new CurrentTheme(brandSchemeTheme()));
+
+    $style = new SiteStyleDraft(brandSchemeTheme()->schemes['house-colours']);
 
     $result = styleTool($style, styleableDraft())->handle(new Request(['brand_primary' => '#1A2B3C']));
 
-    expect($style->current())->toBe($saved)
+    expect($style->current()->slug)->toBe('house-colours')
         // Lower-cased by the validity gate, like the businesses columns store
         // it — and no scheme: the look stays the one on disk.
         ->and($style->toArray())->toBe(['brand_primary' => '#1a2b3c'])
@@ -178,7 +147,7 @@ it('judges brand hexes against the scheme picked in the same call', function ():
 
     $refused = styleDraft();
     $result = styleTool($refused, styleableDraft())->handle(new Request([
-        'scheme' => DefaultTheme::WARM_CRAFT,
+        'scheme' => NailLuxe::BLUSH_PLUM,
         'brand_primary' => '#1a2b3c',
     ]));
 
@@ -190,7 +159,7 @@ it('rejects the whole call when a hex is not a colour', function (): void {
     $style = styleDraft();
 
     $result = styleTool($style, styleableDraft())->handle(new Request([
-        'scheme' => 'warm-craft',
+        'scheme' => 'blush-plum',
         'brand_primary' => 'deep blue',
     ]));
 
@@ -209,10 +178,10 @@ it('publishes the scheme vocabulary and the blast radius in its schema', functio
         $tool->schema(new JsonSchemaTypeFactory),
     )), associative: true);
 
-    expect($serialized['scheme']['enum'])->toHaveSameSize(Theme::Default->definition()->schemes)
+    expect($serialized['scheme']['enum'])->toHaveSameSize(Theme::NailLuxe->definition()->schemes)
         // The adjectives are the grounding — without them in the schema the
         // model is choosing among six opaque slugs.
-        ->and($serialized['scheme']['description'])->toContain('premium')
+        ->and($serialized['scheme']['description'])->toContain('couture')
         ->and($serialized['align_layouts']['type'])->toBe('boolean')
         // A scheme and the brand hexes are the whole surface: no per-axis field
         // for the model to reach for.

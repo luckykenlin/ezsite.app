@@ -27,30 +27,6 @@ enum SectionItemStyle: string
     case Outline = 'outline';
 
     /**
-     * `value => label` for a Filament Select.
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
-    {
-        $options = [];
-
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->label();
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
-
-    /**
      * The item wrapper's classes, tone-aware for the reason above.
      */
     public function classes(SectionTone $tone = SectionTone::Base): string
@@ -85,26 +61,5 @@ enum SectionItemStyle: string
     public function paintsSurface(): bool
     {
         return $this === self::Card;
-    }
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Plain => 'Plain',
-            self::Card => 'Cards',
-            self::Outline => 'Outlined',
-        };
-    }
-
-    /**
-     * When to reach for this presentation, addressed to the AI.
-     */
-    public function description(): string
-    {
-        return match ($this) {
-            self::Plain => 'no chrome around items — quiet, editorial',
-            self::Card => 'items on filled cards — the classic grid look',
-            self::Outline => 'items in thin-bordered cards — structure without weight',
-        };
     }
 }

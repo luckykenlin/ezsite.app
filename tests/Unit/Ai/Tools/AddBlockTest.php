@@ -25,14 +25,14 @@ function twoBlockDraft(): PageDraft
 it('appends a block with sample content and reports its new key', function (): void {
     $draft = twoBlockDraft();
 
-    $result = addTool($draft)->handle(new Request(['type' => 'features']));
+    $result = addTool($draft)->handle(new Request(['type' => 'testimonials']));
 
     $added = $draft->blocks()[2];
 
-    expect(array_column($draft->blocks(), 'type'))->toBe(['hero', 'cta', 'features'])
+    expect(array_column($draft->blocks(), 'type'))->toBe(['hero', 'cta', 'testimonials'])
         // Sample content means a half-finished turn still leaves a renderable page.
         ->and($added['data'])->not->toBeEmpty()
-        ->and($result)->toContain('Added a features block with key '.$added['key']);
+        ->and($result)->toContain('Added a testimonials block with key '.$added['key']);
 });
 
 it('inserts at an explicit position', function (): void {
@@ -82,7 +82,7 @@ it('enumerates the addable types in its schema, excluding chrome', function (): 
         addTool(twoBlockDraft())->schema(new JsonSchemaTypeFactory),
     )), associative: true);
 
-    expect($serialized['type']['enum'])->toContain('hero', 'features', 'cta')
+    expect($serialized['type']['enum'])->toContain('hero', 'testimonials', 'cta')
         ->and($serialized['type']['enum'])->not->toContain('header')
         ->and($serialized['type']['enum'])->not->toContain('footer')
         ->and($serialized['position']['type'])->toBe('integer')

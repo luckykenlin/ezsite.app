@@ -80,7 +80,7 @@ final class ChatEditPageJob extends TenantAware
      *                                                        CHAT-staged style, so "a bit
      *                                                        darker" refines what is on the
      *                                                        canvas instead of restarting
-     *                                                        from the saved tokens. Public
+     *                                                        from the saved scheme. Public
      *                                                        readonly for the same payload
      *                                                        assertions as the two above.
      * @param  array<string, array{type: string, data: array<string, mixed>}|null>|null  $chromeDraft  the editor's unsaved header/footer

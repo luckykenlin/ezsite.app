@@ -15,7 +15,7 @@ use Laravel\Ai\Tools\Request;
 
 /**
  * Switches one block to a different layout variant — "put the hero image on the
- * left", "show the features as a list, not a grid".
+ * left", "show the testimonials as one large quote".
  *
  * The variant is deliberately NOT writable through {@see UpdateBlockContent}:
  * {@see \App\Ai\BlockDataSanitizer} strips reserved keys so a routine copy edit

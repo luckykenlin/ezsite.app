@@ -55,50 +55,23 @@ it('filters by status', function (): void {
         ->assertCanNotSeeTableRecords([$archived]);
 });
 
-it('shows which surface produced each enquiry, and filters by it', function (): void {
-    // The question the inbox has to answer before an operator can decide
-    // whether the popup is worth the interruption.
+it('shows which surface produced each enquiry', function (): void {
     $form = tenantLead(['name' => 'From the contact page', 'source' => LeadSource::ContactForm]);
-    $inline = tenantLead(['name' => 'From a signup block', 'source' => LeadSource::InlineForm]);
-    $popup = tenantLead(['name' => 'From the popup', 'source' => LeadSource::Popup]);
 
     Livewire::test(ListLeads::class)
         ->call('loadTable')
-        ->assertCanSeeTableRecords([$form, $inline, $popup])
-        ->assertSee('Contact form')
-        ->assertSee('Inline form')
-        ->assertSee('Popup')
-        ->filterTable('source', LeadSource::Popup->value)
-        ->assertCanSeeTableRecords([$popup])
-        ->assertCanNotSeeTableRecords([$form, $inline]);
-});
-
-it('shows the requested table beside a reservation lead', function (): void {
-    $reservation = tenantLead([
-        'source' => LeadSource::Reservation,
-        'reserved_date' => '2026-08-15',
-        'reserved_time' => '19:00',
-        'party_size' => 4,
-    ]);
-    $plain = tenantLead(['name' => 'Plain enquiry']);
-
-    Livewire::test(ListLeads::class)
-        ->call('loadTable')
-        ->assertCanSeeTableRecords([$reservation, $plain])
-        // The source badge and the one-line table request — the row is
-        // actionable without opening it.
-        ->assertSee('Reservation')
-        ->assertSee('Sat 15 Aug, 19:00 · party of 4');
+        ->assertCanSeeTableRecords([$form])
+        ->assertSee('Contact form');
 });
 
 it('names an enquiry that never gave one', function (): void {
-    // The low-friction surfaces ask for a reply channel and nothing else, so
-    // the inbox must still have something human to show.
+    // A visitor may leave only a reply channel, so the inbox must still have
+    // something human to show.
     $anonymous = tenantLead([
         'name' => null,
         'phone' => null,
         'email' => 'jordan@example.com',
-        'source' => LeadSource::Popup,
+        'source' => LeadSource::ContactForm,
     ]);
 
     Livewire::test(ListLeads::class)

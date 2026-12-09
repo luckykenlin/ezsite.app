@@ -18,7 +18,7 @@ test('saving a header and footer creates the settings row in block-entry shape',
             ]],
             'footer' => [[
                 'type' => 'footer',
-                'data' => ['variant' => 'minimal', 'note' => 'All rights reserved.'],
+                'data' => ['variant' => 'card', 'note' => 'All rights reserved.'],
             ]],
         ])
         ->call('save')

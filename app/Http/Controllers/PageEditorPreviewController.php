@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Pages\AddPageBlock;
 use App\Actions\Pages\BuildThemePageBlocks;
 use App\Actions\Pages\CachePageEditorPreview;
+use App\Actions\Pages\ResolveBlockStyles;
 use App\Design\ColorPalette;
 use App\Design\ThemeVariables;
 use App\Design\TokenSelection;
@@ -14,6 +15,7 @@ use App\Enums\ChromeSlot;
 use App\Models\Page;
 use App\Site\BindResolver;
 use App\Site\Blocks\BlockVocabulary;
+use App\Themes\ActiveScheme;
 use App\Themes\CurrentTheme;
 use App\Themes\ThemePage;
 use Illuminate\Contracts\View\View;
@@ -57,6 +59,14 @@ final class PageEditorPreviewController extends Controller
         $payload = Cache::get(CachePageEditorPreview::key((string) $request->query('token')));
 
         abort_unless(is_array($payload), 404);
+
+        // Layout follows the same staged draft the colours do (themeDraftStyle
+        // below), whichever document this request turns out to render.
+        $draft = $payload['design_tokens'] ?? null;
+
+        if (is_array($draft)) {
+            resolve(ActiveScheme::class)->stage($draft);
+        }
 
         $attributes = $payload['page'] ?? null;
         $blocks = $payload['blocks'] ?? null;
@@ -140,8 +150,13 @@ final class PageEditorPreviewController extends Controller
 
         abort_if($index === false || ! array_key_exists($index, $blocks), 404);
 
+        // Resolved over the WHOLE page and then cut down to one block: a
+        // section's background depends on the one above it, so resolving the
+        // lone block would patch in a tone the full render never produces.
+        $resolved = resolve(ResolveBlockStyles::class)->handle($blocks);
+
         return view('filament.tenant.pages.page-editor-preview-block', [
-            'blocks' => [$blocks[$index]],
+            'blocks' => [$resolved[$index]],
             'editorKeys' => [$blockKey],
         ]);
     }
@@ -154,7 +169,7 @@ final class PageEditorPreviewController extends Controller
      *
      * Seeded through {@see AddPageBlock} rather than the raw contract sample,
      * so the thumbnail is byte-for-byte the block that clicking the card adds
-     * (default variant stamped, same normalisation). No chrome and no editor
+     * (no layout stored, so the scheme picks it, same normalisation). No chrome and no editor
      * keys: a thumbnail is a picture of ONE section, and it is inert — the
      * parent styles the iframe `pointer-events: none`.
      *
@@ -260,7 +275,7 @@ final class PageEditorPreviewController extends Controller
         // it into tokens, and a draft with no scheme (brand hexes only) draws
         // the saved look with the staged colours.
         return ThemeVariables::styleFor(
-            resolve(CurrentTheme::class)->definition()->tokensFor($tokens, $business->design_tokens),
+            resolve(CurrentTheme::class)->definition()->schemeFor($tokens, $business->scheme)->tokens,
             $business,
             'data-editor-theme-draft',
             // Doubled on purpose — see ThemeVariables::styleFor(). This block

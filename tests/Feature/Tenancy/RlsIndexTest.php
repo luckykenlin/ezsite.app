@@ -13,7 +13,7 @@ test('every rls-protected table indexes tenant_id so the injected predicate avoi
 
     // Sanity check: discovery found the known RLS tables, so an empty
     // pg_policies can't make this pass vacuously.
-    expect($rlsTables->all())->toContain('posts', 'businesses');
+    expect($rlsTables->all())->toContain('pages', 'businesses');
 
     foreach ($rlsTables as $table) {
         $leadsWithTenantId = collect(Schema::getIndexes($table))

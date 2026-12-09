@@ -26,31 +26,8 @@ enum SectionAlign: string
     case Start = 'start';
 
     /**
-     * `value => label` for a Filament Select.
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
-    {
-        $options = [];
-
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->label();
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
-
-    /**
-     * Kept so this axis satisfies the same five-method shape as its siblings;
+     * Kept so this axis satisfies the same shape as its siblings, which is
+     * what lets {@see SectionLayout} read any axis's classes through one call;
      * the composed accessors are {@see headingClasses()} / {@see introClasses()}.
      */
     public function classes(): string
@@ -83,25 +60,6 @@ enum SectionAlign: string
         return match ($this) {
             self::Center => 'site-intro mx-auto mt-4 max-w-2xl text-center site-dim',
             self::Start => 'site-intro mt-4 max-w-2xl site-dim',
-        };
-    }
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Center => 'Centered',
-            self::Start => 'Left',
-        };
-    }
-
-    /**
-     * When to reach for this alignment, addressed to the AI.
-     */
-    public function description(): string
-    {
-        return match ($this) {
-            self::Center => 'centred heading and intro — the default for showcase sections',
-            self::Start => 'left-aligned — reads as editorial, right for text-heavy sections',
         };
     }
 }

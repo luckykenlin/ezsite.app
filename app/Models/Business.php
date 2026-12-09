@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Casts\AsDesignTokens;
-use App\Design\DesignTokens;
 use App\Site\MediaResolver;
 use App\Tenancy\RequiresTenantContext;
 use Database\Factories\BusinessFactory;
@@ -36,7 +34,7 @@ use NunoMaduro\LaravelSluggable\Attributes\Sluggable;
  * @property string|null $locale
  * @property string|null $currency
  * @property string $status
- * @property DesignTokens $design_tokens
+ * @property string|null $scheme
  *
  * @method static BusinessFactory factory($count = null, $state = [])
  */
@@ -100,15 +98,5 @@ final class Business extends Model
         self::restoring(function (Business $business): void {
             $business->locations()->onlyTrashed()->restore();
         });
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'design_tokens' => AsDesignTokens::class,
-        ];
     }
 }
