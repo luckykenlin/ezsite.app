@@ -1245,6 +1245,26 @@
         text-align: start;
     }
 
+    /* Form alone in the split: the cards leave the row above and stack in a
+       narrow column to its right, so the form keeps a readable measure. */
+    @media (width >= 64rem) {
+        .site-contact-body-beside {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 20rem;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .site-contact-body-beside .site-contact-cards {
+            order: 2;
+            grid-template-columns: 1fr;
+        }
+
+        .site-contact-body-beside .site-contact-split {
+            margin-top: 0;
+        }
+    }
+
     /* ------------------------------------------------------------------
      * The offer band.
      * ------------------------------------------------------------------ */

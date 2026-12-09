@@ -75,3 +75,19 @@ it('renders the explicitly bound location instead of the primary', function (): 
     // page exactly once, and the contact block did not add a second.
     expect(mb_substr_count($response->getContent(), 'Primary Ave 1'))->toBe(1);
 });
+
+it('stacks the contact cards beside the form only when the block leaves the hours to a visit block', function (bool $showHours, bool $beside): void {
+    $tenant = Tenant::factory()->withDomain('acme')->create();
+    $this->createTenantBusiness($tenant);
+    $this->createTenantPage($tenant, [
+        ['type' => 'contact', 'data' => ['show_form' => true, 'show_hours' => $showHours]],
+    ]);
+
+    $html = (string) $this->get(sprintf('http://acme.%s/', $this->centralDomain()))->assertOk()->getContent();
+
+    expect(str_contains($html, 'site-contact-body-beside'))->toBe($beside)
+        ->and(mb_substr_count($html, 'class="site-panel"'))->toBe($showHours ? 2 : 1);
+})->with([
+    'hours beside the form' => [true, false],
+    'hours left to a visit block' => [false, true],
+]);

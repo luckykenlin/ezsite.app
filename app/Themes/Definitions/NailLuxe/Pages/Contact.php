@@ -34,6 +34,7 @@ final readonly class Contact
                     'heading' => 'Send a *message*',
                     'intro' => '{contact_form_intro}',
                     'show_form' => true,
+                    'show_hours' => false,
                     'success_message' => '{contact_success}',
                 ]],
                 ['type' => 'visit', 'data' => [
