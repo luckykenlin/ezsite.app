@@ -94,7 +94,7 @@ A rule that is review only and gets broken twice becomes a check: an arch test, 
 
 ## Landing a change
 
-- Work on a branch off `develop`.
+- Work on a branch off `develop`. How a change is committed and opened as a pull request here is in `.agents/playbooks/opening-a-pr.md`, which extends pstack's playbook of the same name.
 - A push or pull request to `develop` or `main` runs `.github/workflows/lint.yml` (`composer test:lint`, `composer test:types`, the front-end tests, the build, the browser suite) and `.github/workflows/tests.yml` (type coverage and the Pest suite).
 - `composer lint` fixes what the Stop hook reports. It runs Rector before Pint on purpose: Pint has to format what Rector rewrote.
 - Load the `deploying-laravel-cloud` skill before running the Laravel Cloud CLI.
