@@ -8,15 +8,9 @@ metadata:
 # Pest Testing
 
 This skill is the **single source of truth** for test layout and conventions.
-`CLAUDE.md` and `.claude/docs/tenancy.md` only point here — when the test setup
+`CLAUDE.md` and the `tenancy` skill only point here — when the test setup
 changes, update this file and leave those as pointers, so the three don't drift.
-
-> Maintenance note: this file is **project-authored** and its home is
-> `.ai/skills/pest-testing/SKILL.md`. `.claude/skills/pest-testing` is a symlink
-> Boost creates; edit the `.ai/` copy. Living here is what stops
-> `php artisan boost:update` from overwriting us with the stock Pest skill —
-> Boost discovers `.ai/skills/*` last and a user skill wins. Do not move it back
-> under `.claude/skills/`; see `.ai/rules/skills.md`.
+The file's home is `.ai/skills/`, for the reason `.ai/rules/skills.md` gives.
 
 This project runs Pest with a **hard 100% code-coverage gate**. Every runtime
 line must be exercised by a test or `composer test:unit` (and therefore CI)
@@ -30,44 +24,18 @@ branch? wrong abstraction?), not a license to paint it green with a hollow
 `expect(true)->toBeTrue()`. A defensible defensive branch deserves a test that
 documents *why* it exists (see the rollback guard in `RlsPolicyTest`).
 
-## Commands
+## Running
 
-- `composer test:unit` — the coverage gate CI runs:
-  `XDEBUG_MODE=coverage pest --parallel --processes=10 --coverage --exactly=100.0 --tia`.
-- `php artisan test --compact {path|--filter=...}` — fast iteration on specific
-  tests. Prefer a path or `--filter` over the whole suite.
-- `composer test:browser` — the browser suite (see below). `tests/Browser` is
-  left out of `<testsuites>` in `phpunit.xml`, which keeps it out of `test:unit`
-  and `test:type-coverage` without a flag; keep it that way.
-- `composer test:tia:clear` — purge the Tia graph (see the Tia gotcha below).
-- `composer test:tia:baseline` — re-record the Tia graph after a purge.
-  **Required since pest v5.1**: coverage runs no longer record Tia edges, so a
-  purge without this leaves every `test:unit` running the full suite.
-- `npm run test:unit` — vitest over `resources/js/**/*.test.ts`.
-- After editing PHP, run `vendor/bin/pint --dirty --format agent`.
+Iterate with `php artisan test --compact <path>` or `--filter=<name>`, never the whole suite. The gates and what
+each runs are in `composer.json` and CLAUDE.md's Commands. `tests/Browser` is left out of `<testsuites>` in
+`phpunit.xml`, which keeps it out of `test:unit` and `test:type-coverage` without a flag: keep it that way.
 
 When the coverage run fails it prints `File .. <uncovered lines> / <pct>%` for
 each short file (e.g. `Models/Business .. 50, 69 / 80.0%`). The listed line
 numbers are exactly what needs covering — write a test that hits those branches.
 
-### Gotcha: `--tia` reports false coverage drops after a refactor
-
-The Tia (test impact analysis) graph lives **outside the repo**, in
-`~/.pest/tia/<project-hash>/`, so it never shows in `git status`. After files
-move, get renamed, change namespace, or gain/lose tests, the graph goes stale
-and the gate reports a **false** coverage drop while every test still passes
-(seen twice: `91.3%` then `88.9%` where the truth was `100.0%` both times).
-
-The files Tia lists as under-covered are exactly the ones whose test mapping
-changed. Confirm with a non-Tia run — if that says 100% and `--tia` does not,
-the graph is stale, not the tests — then fix it with `composer test:tia:clear`
-(or `rm -rf ~/.pest`) **followed by `composer test:tia:baseline`**. Since pest
-v5.1 a run with an active coverage report skips Tia recording ("an active
-coverage report narrows the edges it could record"), so the baseline must come
-from that plain `--tia` run; without it, narrowing never comes back and every
-`test:unit` runs the whole suite. The first `test:unit` after the baseline
-still runs everything (it records the coverage side); from the second run on
-an unchanged tree finishes in seconds.
+If the gate reports a coverage drop although every test passes, the Tia graph is stale: see
+[references/suite-internals.md](references/suite-internals.md).
 
 ### Creating test files
 
@@ -95,21 +63,11 @@ is migrated **once per worker process** and every later test starts with a
 the `database` cache store are applied to every test.
 
 **Do not reach for `RefreshDatabase`.** The generic Pest/Laravel advice to use
-it does not apply here — this project's `Pest.php` owns the database lifecycle,
-and the reasons are below.
-
-**Why truncation, and not `migrate:fresh` per test or `RefreshDatabase`
-transactions?** It used to be `migrate:fresh` per test, which cost ~250ms of
-setup — 18 migrations plus the full `tenants:rls` regeneration its
-`MigrationsEnded` listener fires — and that, not the tests, was almost the
-entire runtime: the `test:unit` gate went from ~290s to ~130s for the same 2126
-tests (239s → 55s with coverage off, so Xdebug's overhead was never the
-problem).
-Transactions are the other obvious option and are **wrong here**: tenancy runs
-its queries on a separate connection under the restricted RLS role, so a
-transaction opened on the superuser connection would neither cover nor roll back
-what that one writes, and the isolation tests would quietly stop testing
-anything. Truncation is connection-agnostic, so the RLS lifecycle is unchanged.
+it does not apply here — this project's `Pest.php` owns the database lifecycle.
+Tenancy runs its queries on a second connection under the RLS role, so a
+transaction opened on the superuser connection neither covers nor rolls back
+what that one writes. Why the suite truncates, and what caps the worker count:
+[references/suite-internals.md](references/suite-internals.md).
 
 Two invariants keep this safe, because the schema now outlives a test:
 
@@ -118,22 +76,6 @@ Two invariants keep this safe, because the schema now outlives a test:
 - **No test may create its own table** — it would survive into every later test
   in that worker (and trip `RlsPolicyTest`'s "every table is RLS-protected"
   guard). Assert against the real schema instead.
-
-**`--processes` is capped by Postgres, not by CPU** — which is why `test:unit`
-pins it explicitly. Peak connection count is worker-bound, not test-bound: each
-worker holds pgsql + tenant + tenant_host + database-cache connections, and all
-workers spike together at startup. Past the server's `max_connections` the suite
-dies with `FATAL: sorry, too many clients already`.
-
-The pin has moved, so **read the current value out of `composer.json` rather than
-quoting a number from memory**. History: at 8 workers the peak was 96/100 and 9+
-blew through it; the per-worker connection cost then dropped (`a0ceaab` replaced
-`migrate:fresh`-per-test with migrate-once-per-worker + truncate), and `10` now
-passes clean at `max_connections = 100` (verified 2026-08-06: 2126 tests, 100.0%,
-~107s). Untested above 10. If `too many clients` ever returns, the durable fix is
-raising `max_connections` (200), not shaving workers — but re-measure before
-raising the pin again, because the ceiling is a property of the current lifecycle,
-not a constant.
 
 Key mechanic — **the test connection's role bypasses RLS** (`DB_USERNAME=postgres`,
 a superuser; even `FORCE ROW LEVEL SECURITY` is bypassed):
@@ -155,26 +97,11 @@ exercise RLS.
 > `Feature/Tenancy/DatabaseRoleTest` asserts this invariant so the failure is
 > loud and self-explaining instead of mysterious.
 
-## Folder taxonomy (type-first, mirrors `app/`)
+## Where a test goes
 
-```
-tests/
-├── Concerns/InteractsWithTenancy.php   trait: centralDomain(), actingAsTenantPanelMember(), createTenantHomePage()
-├── Datasets/TenantDomains.php          the 'tenant_domains' dataset (subdomain + custom domain)
-├── Arch/ConventionsTest.php            arch() rules that enforce CLAUDE.md conventions
-├── Unit/                               single class under test, no HTTP/routing
-│   └── Models/{Model}Test.php          mirrors app/Models 1:1
-└── Feature/                            through the framework (HTTP, Livewire/Filament, events, RLS behavior)
-    ├── Filament/
-    │   ├── Central/                    central-panel resources (mirrors app/Filament/Resources)
-    │   └── Tenant/                     tenant-panel resources (mirrors app/Filament/Tenant)
-    └── Tenancy/                        tenancy domain behaviors
-        ├── ConfigTest                  model bindings in config
-        ├── RlsPolicyTest               policy coverage + sync-on-migrate
-        ├── RlsIsolationTest            per-tenant row isolation
-        ├── DomainIdentificationTest    subdomain / custom-domain resolution
-        └── PanelAccessTest             canAccessPanel gating + tenant sidebar
-```
+`tests/` mirrors `app/`: `Unit/` for one class with no HTTP or routing (`Unit/Models/{Model}Test.php` mirrors
+`app/Models` one to one), `Feature/` for anything through the framework, grouped by concern (`Filament/Central`,
+`Filament/Tenant`, `Tenancy`), `Browser/` for Chromium, `Arch/` for convention guards.
 
 `Pest.php` binds the setup to `->in('Feature', 'Unit')`; `Arch/` runs without the
 DB setup (arch expectations need no app/DB).
@@ -228,93 +155,23 @@ DB setup (arch expectations need no app/DB).
   rules, the `tenant_domains` subdomain/custom-domain pair). Datasets are also
   how you cover two tenants — see `one tenant per test` below.
 
-## Shared helpers, datasets, factory states
+## Shared setup
 
-- **`Tests\Concerns\InteractsWithTenancy`** (auto-used by every test via
-  `Pest.php`): `$this->centralDomain()`, `$this->actingAsTenantPanelMember()` (creates a
-  tenant, signs in a member, initializes tenancy, points Filament at the tenant
-  panel, returns the tenant), `$this->createTenantHomePage($tenant)`. Put new
-  shared tenancy setup here — NOT as free functions in a test file, and NOT in a
-  nested `Pest.php` (nested `beforeEach` does not bind in this project).
-- **Dataset `tenant_domains`** collapses subdomain-vs-custom-domain cases:
-  `it(...)->with('tenant_domains')` yields `[$domain, $isCustom]`.
-- **Factory states** cut boilerplate: `User::factory()->superAdmin()`,
-  `User::factory()->memberOf($tenant)`, `Tenant::factory()->withDomain('acme')`.
+Put new shared tenancy setup in `Tests\Concerns\InteractsWithTenancy`, which every test uses: not as free
+functions in a test file, and not in a nested `Pest.php` (a nested `beforeEach` does not bind in this project).
+Read the trait and the factories for the helpers and states that exist before writing set-up by hand. The
+`tenant_domains` dataset yields `[$domain, $isCustom]` for the subdomain and custom-domain pair.
 
-## The browser suite (`tests/Browser`)
+## The browser suite and the model template
 
-A real Chromium over the compiled bundle, for the editor's TypeScript. Small on
-purpose — it covers only what PHP structurally cannot reach (the iframe
-postMessage round trips, native drag-and-drop, Alpine surviving a Livewire
-morph, the canvas's localStorage layout). Never re-assert there what
-`PageEditorTest` already asserts server-side.
+| File | Read it when |
+|---|---|
+| [references/browser-suite.md](references/browser-suite.md) | writing or debugging a test in `tests/Browser`, or a browser run hangs |
+| [references/model-tests.md](references/model-tests.md) | adding a model, or a test in `tests/Unit/Models` |
+| [references/suite-internals.md](references/suite-internals.md) | coverage drops with every test green, `too many clients`, or changing `tests/Pest.php` |
 
-Two tiers sit below it: `tsc`/eslint, and vitest (`npm run test:unit`) for the
-pure functions — `protocol.ts`'s shortcut table and origin check,
-`page-canvas/view-state.ts`'s storage fallbacks. Anything testable without a
-document belongs in vitest, not here. There is deliberately no jsdom: a DOM-less
-`environment: 'node'` plus a hand-written stub is what keeps the two tiers from
-blurring.
-
-**The one rule that matters when writing these: assert on the PARENT window.**
-The canvas mutates its own DOM optimistically — dragover reorders blocks before
-any message is sent, and typing into a `contenteditable` changes the text
-whether or not the edit is committed. Reading either back out of the iframe
-passes even when the bridge is severed. Assert something only the editor could
-know: the inspector's field value, the Save button going dirty, a notification.
-Both bridge tests were verified by cutting the `post()` call and watching them
-go red.
-
-Always include `->assertNoJavaScriptErrors()` in a browser test — a page that
-renders but throws is the failure mode these tests exist to catch. The generic
-`visit([...])` smoke-test form (`$pages->assertNoJavaScriptErrors()
-->assertNoConsoleLogs()`) is available if a batch of public pages ever needs a
-cheap sweep, but the current suite is targeted, not a smoke suite.
-
-Harness facts, each of which cost something to find:
-
-- **`pest()->extend(...)->in('Browser')` lives in the root `tests/Pest.php`**,
-  next to the Feature/Unit binding, sharing one `$prepareDatabase` closure. A
-  nested `tests/Browser/Pest.php` does not bind (same rule as everywhere else
-  here).
-- **The plugin's HTTP server is in-process** — it builds a Symfony request and
-  hands it to this very application instance, so the browser shares the test's
-  database, config and container. `actingAs()` therefore works.
-- **Four things the Feature/Unit binding does are omitted**: `withoutVite()`
-  (these tests need the real `public/build/manifest.json` — `npm run build`
-  first), `freezeTime()`/`Sleep::fake()` (they hang polling and SSE), and the
-  stray request/process guards (Playwright is a real process on a socket).
-  Sessions move to the `database` driver, because the browser holds a cookie.
-- **Tenant subdomains work through `*.localhost`**: Chromium resolves it to
-  loopback itself, and the server reads the Host header. `VisitsTenantPages`
-  builds those URLs — and then pins **two** origins, because the plugin rebuilds
-  every request from the server's own `127.0.0.1` address:
-  - `URL::forceRootUrl()` for `url()`/`route()`, without which the preview
-    iframe lands on a different origin than the editor and fails every check in
-    `protocol.ts`.
-  - `URL::useAssetOrigin()` for `asset()`, which does **not** follow the root:
-    `LaravelHttpServer::bootstrap()` sets an asset origin of its own and
-    `asset()` prefers it. Leave it and `@vite` emits the builder's entries
-    cross-origin — harmless for Filament's classic `<script>` tags, fatal for
-    `type="module"`, which is fetched under CORS and silently dropped. Nothing
-    registers `pageCanvas`/`pageEditor`, every `x-data` on the page throws
-    "not defined", and the canvas renders every card stacked at one point.
-- **A browser suite that HANGS means an element is covered, not slow.** The
-  actionability wait behind `hover()`/`drag()` never times out here, so pest
-  sits in `stream_select()` at 0% CPU forever and CI never fails, it just stops.
-  Two things tell you where you are: `pg_stat_activity` on `ezsite_testing`
-  shows a single RLS `GRANT` (one `beforeEach` ran, so it is the first test) and
-  nothing but Filament's notifications poll after it. Progress output is no help
-  — pest writes it only as each test finishes, so a hung run prints nothing;
-  `fwrite(STDERR, ...)` between steps in a scratch test is how you bisect it.
-- **`composer test:browser` wraps pest in `ulimit -n 1024`.** amphp's event loop
-  uses `stream_select()`, which cannot see a file descriptor numbered above
-  1023; macOS's soft limit is in the millions, so PHP hands out high numbers and
-  the server dies on its first request. Linux CI's default is already 1024.
-- **A full-page screenshot does not load `loading="lazy"` images below the
-  fold**, so galleries and team cards come out as empty bands. Scroll to the
-  bottom before capturing, and do not fix a missing image seen only in a
-  screenshot.
+The one browser rule to know without opening the file: assert on the parent window, never on the canvas iframe,
+and end every browser test with `->assertNoJavaScriptErrors()`.
 
 ## Architecture tests
 
@@ -407,67 +264,6 @@ own tenant. This is a *domain + HTTP render* constraint, not a rule about
 `tenancy()->initialize()` — `RlsIsolationTest` legitimately switches between two
 domainless tenants inside one test, which is exactly how it proves isolation.
 
-## Model tests (the per-model template)
-
-**Every model in `app/Models` gets a `tests/Unit/Models/{Model}Test.php`.** The
-model test file is the canonical, complete home for everything the model does —
-coverage that happens to exist incidentally elsewhere (an inline assert in a
-feature test) does not replace it. In particular, **relation tests are required
-even when the relation is a one-line `belongsTo`/`hasMany`**; never remove them
-as "framework behavior" or "redundant coverage".
-
-Cover, in this order:
-
-1. **Relations** — one test per relation, asserting the wiring end-to-end:
-   `$model->relation->is($expected)` for to-one, attach + assert membership for
-   pivots (`$user->memberWorkspaces->pluck('id')->all()`-style).
-2. **Creation side-effects** — generated slugs/codes, defaults, `booted()`
-   listeners (e.g. Business's soft-delete cascade, covered branch by branch —
-   see the worked example below).
-3. **Domain methods & casts** — predicates like `isExpired()`, value-object
-   casts (`opening_hours`), custom route keys (`getRouteKeyName`).
-4. **DB constraints the model relies on** — unique indexes, NULLS NOT DISTINCT
-   (create the conflicting row and assert the `QueryException`).
-5. **`to array` last** — the exact key order of `toArray()`, locking the
-   serialized shape against `$hidden`/`$appends`/column drift. Column order
-   follows the migration.
-
-```php
-<?php
-
-declare(strict_types=1);
-
-use App\Models\Business;
-use App\Models\Tenant;
-
-test('tenant relation returns the owning tenant', function (): void {
-    $tenant = Tenant::factory()->create();
-    $business = $this->runInTenant($tenant, fn (): Business => Business::factory()->create(['tenant_id' => $tenant->id]));
-
-    expect($business->tenant->is($tenant))->toBeTrue();
-});
-
-test('slug is auto-generated from name via laravel-sluggable', function (): void {
-    // creation side-effect: assert the generated value, not just non-null
-});
-
-test('to array', function (): void {
-    $business = Business::factory()->create();
-    $business = Business::query()->findOrFail($business->getKey()); // re-fetch, don't use the created instance
-
-    expect(array_keys($business->toArray()))->toBe([
-        'id', 'tenant_id', 'name', /* ...migration column order... */, 'deleted_at',
-    ]);
-});
-```
-
-Always **re-fetch via `Model::query()->findOrFail($id)`** rather than asserting
-on the just-created instance. Freshly saved `Tenant`/`Domain` instances leak a
-lazy-loaded `tenant` relation into `toArray()` (VirtualColumn saved-listener),
-and `->refresh()` does not clear it — a clean query does. Follow the same
-pattern everywhere for consistency (RLS-scoped models also need the re-fetch to
-land on the central connection after `runInTenant`).
-
 ## Factories
 
 - Always create models through factories; never hand-build with `new`.
@@ -477,28 +273,6 @@ land on the central connection after `runInTenant`).
   tenant: `Location::factory()->create(['tenant_id' => $b->tenant_id, 'business_id' => $b->id])`.
 - Models are globally unguarded (`nunomaduro/essentials`), so factory `create`
   with arbitrary attributes works; never add `$fillable`/`#[Fillable]`.
-
-## Covering branches (worked example)
-
-`Business::booted()` has a `deleting` listener that returns early on force-delete:
-
-```php
-self::deleting(function (Business $business): void {
-    if ($business->isForceDeleting()) {
-        return;                       // <- this branch needs its own test
-    }
-    $business->locations()->delete(); // <- soft-delete cascade branch
-});
-```
-
-- Soft delete → assert locations are soft-deleted and restore brings them back.
-- Force delete → assert the early-return runs; because `locations.business_id`
-  is `cascadeOnDelete()`, force-deleting the business removes the rows at the DB
-  level, so `Location::withTrashed()->count()` is `0` (they are hard-deleted,
-  not soft-deleted). Assert the actual DB behavior, not what you assumed.
-
-Both branches live in `tests/Unit/Models/BusinessTest.php` — they run as the
-superuser (no `tenancy()->initialize()`), so RLS never gets in the way.
 
 ## Filament
 

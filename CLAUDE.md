@@ -36,11 +36,11 @@ Laravel Herd already serves the site: take a URL from Boost's `get-absolute-url`
 
 **Workflow.** A task that touches more than one file, involves a design choice, touches tenant isolation or a migration, or is a bug whose cause is not yet known goes through pstack: invoke `pstack:poteto-mode` before the first edit, even when the request reads as a question. A one-file change with an obvious test, a copy or style tweak, or a question is done directly. The plugin is enabled in `.claude/settings.json`; its session-start reminder alone is easy to miss.
 
-**Tenancy.** One database and Postgres RLS, not a database per tenant. RLS is the only thing isolating tenant rows. Read `.claude/docs/tenancy.md` before adding a tenant-owned table, writing tenant data from outside a tenant request, or touching routing, domains or panel access.
+**Tenancy.** One database and Postgres RLS, not a database per tenant. RLS is the only thing isolating tenant rows. Load the `tenancy` skill before adding a tenant-owned table, writing tenant data from outside a tenant request, touching routing, domains, sessions or panel access, or writing a `stancl/tenancy` API: the package is version 4, unreleased, and its version 3 names are wrong here.
 
 - Never hand-write an RLS policy. `tenants:rls` generates them from the foreign-key graph after every migration: give a tenant-owned table its own non-nullable `tenant_id` foreign key to `tenants` and it is scoped.
 - A table with no path to `tenants` gets no policy and leaks. A new table either carries `tenant_id` or is added to the exemption list in `RlsPolicyTest` with a reason.
-- RLS scopes reads only. Tenant data written from a job, command, webhook or the central panel goes through `App\Tenancy\RunInTenant`, and every model on an RLS-protected table uses `App\Tenancy\RequiresTenantContext`.
+- RLS does nothing on the central connection, where a write with any `tenant_id` succeeds. Tenant data written from a job, command, webhook or the central panel goes through `App\Tenancy\RunInTenant`, and every model on an RLS-protected table uses `App\Tenancy\RequiresTenantContext`. That guard only sees a write made through a model: a query-builder `update()`, `delete()`, `insert()` or `upsert()` with no tenant changes every tenant's rows.
 - Panel access is separate from RLS: `User::canAccessPanel()` decides it, so a plain `User::factory()->create()` can open no panel.
 - Required env: `TENANCY_RLS_USERNAME` and `TENANCY_RLS_PASSWORD`. The test role must be a superuser (`DB_USERNAME=postgres`).
 
@@ -83,6 +83,7 @@ Boost is Laravel's official agent tooling and it stays: its MCP server, the skil
 | Tailwind classes in a view | the `tailwindcss-development` skill |
 | `laravel/ai` agents, tools, structured output, streaming | the `ai-sdk-development` skill |
 | A slow page, an N+1 query, a 500 | the `debug-using-debugbar` skill |
+| Tenant data, tenant routes, domains, `config/tenancy.php` | the `tenancy` skill |
 | Proof in the running app | the `verify` skill |
 | The Laravel Cloud CLI | the `deploying-to-cloud` skill |
 | Writing the project's conventions down as rules | the `infer-conventions` skill |

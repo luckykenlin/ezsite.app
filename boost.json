@@ -27,6 +27,7 @@
         "debug-using-debugbar",
         "pest-plugin-agent",
         "pest-testing",
+        "tenancy",
         "verify"
     ]
 }

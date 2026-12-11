@@ -14,7 +14,7 @@ return new class extends Migration
             $table->id();
 
             // Its own tenant_id with a direct FK, per the single-hop RLS
-            // convention (.claude/docs/tenancy.md) — the policy is generated
+            // convention (.ai/skills/tenancy/SKILL.md) — the policy is generated
             // from this FK. Its predicate index is the composite at the bottom
             // of this table, which leads with tenant_id and so serves the RLS
             // `WHERE tenant_id = current_setting(...)` on its own.
