@@ -218,6 +218,9 @@ final class TenancyServiceProvider extends ServiceProvider
      * another provider has already resolved it), and each one built after a
      * `DB::purge()`, which fires ConnectionEstablished. `DB::reconnect()` fires it
      * again for the same object, so a connection is hooked once and remembered.
+     * Only an open connection is hooked here, never one opened for the purpose:
+     * `composer install` boots the app with no `.env`, where the central
+     * connection is not configured and resolving it throws.
      */
     private function refuseUnscopedTenantWrites(): void
     {
@@ -238,7 +241,7 @@ final class TenancyServiceProvider extends ServiceProvider
             });
         };
 
-        $guard(DB::connection($central));
+        collect(DB::getConnections())->only($central)->each($guard);
 
         Event::listen(function (ConnectionEstablished $event) use ($central, $guard): void {
             if ($event->connectionName === $central) {
