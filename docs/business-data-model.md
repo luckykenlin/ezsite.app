@@ -1,7 +1,7 @@
 # 商家数据模型 — Brainstorm 存档
 
 > 状态：**v1 已落地** —— `businesses` + `locations` 两张表、模型、工厂、RLS/隔离测试已建。三个开放问题已拍板（见下）。**营业时间已落地**（`locations.opening_hours` JSON 列 + `spatie/opening-hours`，见下方"营业时间"）。**Filament 后台与 block 绑定已落地**（2026-07，见文末"bind 机制（已落地）"）。社交/口碑预留表仍待做。
-> 关联文档：[PLAN.md](./archive/PLAN.md)（网站构建器第一阶段）、[.claude/docs/tenancy.md](../.claude/docs/tenancy.md)（多租户内部机制）。
+> 关联文档：[PLAN.md](./archive/PLAN.md)（网站构建器第一阶段）、[tenancy 技能](../.ai/skills/tenancy/SKILL.md)（多租户内部机制）。
 
 ## 背景与目标
 
@@ -140,7 +140,7 @@ reply_content(text null), reply_status(string), reviewed_at, replied_at, meta(js
 
 ## RLS 放置（对齐 CLAUDE.md / tenancy.md 约定）
 
-> **更新（后于本文档初稿）**：`businesses` 已改为**受 RLS 保护**（`tenant_id` 去掉了 `no-rls`），不再是 no-rls 花名册。`RlsPolicyTest` 断言 businesses 在策略集内，`tenancy.md` 的 Models 一节也把 Business 列为 "all RLS-only"。下面保留原始推理供追溯，实际以本更新为准。
+> **更新（后于本文档初稿）**：`businesses` 已改为**受 RLS 保护**（`tenant_id` 去掉了 `no-rls`），不再是 no-rls 花名册。`RlsPolicyTest` 断言 businesses 在策略集内。下面保留原始推理供追溯，实际以本更新为准。
 
 - **`businesses` 走正常 RLS**（与 `locations` 一致）：`tenant_id` 直接 FK 到 `tenants`、单跳 RLS 策略。`Business` 模型 use `RequiresTenantContext` 守卫写入（见 [tenant-write-context.md](./tenant-write-context.md)）。
   - central 面板仍能**跨 tenant 列出/搜索所有客户商家**（agency 花名册）——靠的是 central 角色 BYPASSRLS **读**所有租户，而不是 no-rls；写回单个租户走 `RunInTenant`。

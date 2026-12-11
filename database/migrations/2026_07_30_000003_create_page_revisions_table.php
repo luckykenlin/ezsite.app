@@ -31,7 +31,7 @@ return new class extends Migration
             $table->id();
 
             // Its own tenant_id with a direct FK, per the single-hop RLS
-            // convention (.claude/docs/tenancy.md) — the policy is generated from
+            // convention (.ai/skills/tenancy/SKILL.md) — the policy is generated from
             // this FK, and the composite index below leads with it so it doubles
             // as the policy's predicate index.
             $table->string('tenant_id');

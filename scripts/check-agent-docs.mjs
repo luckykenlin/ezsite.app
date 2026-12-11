@@ -58,7 +58,6 @@ const DOCS = [
     'README.md',
     '.ai/rules/**/*.md',
     '.ai/skills/**/*.md',
-    '.claude/docs/**/*.md',
     '.claude/commands/**/*.md',
     '.agents/playbooks/**/*.md',
     'docs/*.md',

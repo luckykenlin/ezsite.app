@@ -8,7 +8,7 @@ metadata:
 # Pest Testing
 
 This skill is the **single source of truth** for test layout and conventions.
-`CLAUDE.md` and `.claude/docs/tenancy.md` only point here — when the test setup
+`CLAUDE.md` and the `tenancy` skill only point here — when the test setup
 changes, update this file and leave those as pointers, so the three don't drift.
 
 > Maintenance note: this file is **project-authored** and its home is

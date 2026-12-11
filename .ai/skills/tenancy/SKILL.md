@@ -1,134 +1,121 @@
-# Tenancy Internals
+---
+name: tenancy
+description: >-
+  How this project isolates tenants: one Postgres database, row-level security and stancl/tenancy version 4
+  (dev-master, not yet released). Load it before adding or changing a table that holds tenant data, writing tenant
+  data from a job, command, webhook or the central panel, adding a route that tenants reach, touching domains,
+  sessions, cache, queues or tenant file storage, changing config/tenancy.php or TenancyServiceProvider, or writing
+  any stancl/tenancy API from memory. Load it too when a query returns another tenant's rows or no rows, or fails
+  with "row-level security" or "permission denied".
+---
 
-## Bootstrappers (config/tenancy.php)
-CacheTenancyBootstrapper, FilesystemTenancyBootstrapper, QueueTenancyBootstrapper,
-DatabaseSessionBootstrapper, PostgresRLSBootstrapper.
+# Tenancy
 
-## RLS mechanics
-- `PostgresRLSBootstrapper` sets the Postgres session variable
-  `my.current_tenant` (config: `tenancy.rls.session_variable_name`) on
-  tenancy init; RLS policies filter rows by `tenant_id = current_setting(...)`.
-- One shared DB role (`TENANCY_RLS_USERNAME`) runs all tenant-scoped queries;
-  there is no per-tenant DB user.
-- Reference RLS tests: `tests/Feature/Tenancy/RlsPolicyTest.php` (policy naming +
-  table coverage) and `RlsIsolationTest.php` (row isolation, hard failure when
-  the session var is reset). For test layout/conventions/backend, the
-  `pest-testing` skill is the single source of truth — don't restate them here.
+The package is `stancl/tenancy` at `dev-master`. That is version 4, which has no tagged release, and what a model
+remembers is version 3. Before writing one of its APIs, read [references/v4.md](references/v4.md): the names that
+changed, and which page of the official documentation to read for which change.
 
-## RLS conventions (read before adding a tenant-owned table)
+This file holds what the code does not say by itself: consequences, the order of steps, and traps. For how a
+thing is wired, read `config/tenancy.php`, `app/Providers/TenancyServiceProvider.php` and `app/Tenancy/`.
 
-- **Policies are generated from the FK graph, not from models.** `TableRLSManager`
-  (`tenancy.rls.manager`) walks foreign keys from each table to `tenants` and
-  emits a policy for every table that can reach it. You do not write policies;
-  you declare the right foreign key and the policy appears on the next migrate.
-- **This is fail-OPEN — a table with no FK path to `tenants` silently gets NO
-  policy and leaks across tenants.** The guard test *"every table is RLS-protected
-  or an explicitly documented exemption"* (`RlsPolicyTest`) flips this to
-  fail-closed: a new unprotected, unlisted table fails CI. When you add a table,
-  either give it a `tenant_id` FK or add it to that test's `$exempt` list with a
-  reason. Do not silence the test any other way.
-- **Single-hop rule:** every tenant-owned table carries its OWN non-nullable
-  `tenant_id` with a direct FK to `tenants` (indexed — a plain `->index()`, or a
-  `->unique()`/composite index that leads with `tenant_id`). This keeps the policy
-  a flat `WHERE tenant_id = current_setting(...)` instead of a correlated subquery
-  through a parent, which is faster and indexable on the shared DB. Enforced by
-  *"every RLS-protected table scopes through its own tenant_id in a single hop"*.
-  `locations` follows this even though it could reach `tenants` via `business_id`.
-- **`->comment('no-rls')` is the escape hatch**, only for columns that must be
-  queryable before tenancy resolves or from the central panel: currently just
-  `domains.tenant_id` and `tenant_user.tenant_id`. A `no-rls` table has ZERO
-  isolation — never use it for genuinely tenant-owned data.
-- **Unsupported FK shapes break the deploy.** `tenants:rls` re-runs after every
-  forward pgsql migration; recursive/cyclic FKs, composite FKs, and malformed
-  `rls <table>.<column>` comment constraints make generation *throw*, which aborts
-  the migration in production. The *"rls policy generation succeeds for the current schema"* canary test
-  catches these in CI first. Keep tenant-owned tables single-column-FK and acyclic.
+## What isolates what
 
-## Writing tenant data (RLS does NOT protect writes)
+- One database, two roles. Outside a tenant, queries run on the `pgsql` connection as the central role, which
+  bypasses RLS and sees every tenant. `tenancy()->initialize($tenant)` makes `tenant` the default connection: the
+  RLS role, with the session variable `my.current_tenant` set.
+- Inside a tenant, a policy scopes reads and writes alike. A row carrying another tenant's `tenant_id` is refused
+  with `new row violates row-level security policy`.
+- On the central connection nothing is scoped: a write with any `tenant_id` succeeds. The two classes in
+  `app/Tenancy/` exist to close that hole, and close it for model writes only, as "Write tenant data from outside a tenant request" explains.
+- A table with no policy is open to every tenant, for reads and writes.
 
-RLS scopes *reads*. In the central context the connection runs as a
-BYPASSRLS role with `my.current_tenant` unset, so
-`INSERT … tenant_id = <anything>` **succeeds silently** — writing a row into the
-wrong tenant is not an error there. Cross-tenant aggregate reads depend on that
-bypass, so the write hole cannot be closed by demoting the central role. Two
-gates close it instead:
+## Add a table that holds tenant data
 
-- **`App\Tenancy\RunInTenant` is the only sanctioned write channel.** Anything
-  writing tenant data from outside a tenant request — cron, queue, AI, MCP,
-  webhook, or a super-admin acting on a tenant from the central panel — goes
-  through it. Jobs get this for free by extending `App\Jobs\TenantAware`.
-- **`App\Tenancy\RequiresTenantContext` is the runtime guard.** It refuses
-  create/update/delete/restore when tenancy is not initialized, turning a
-  forgotten `RunInTenant` into a loud exception instead of a misfiled row. Every
-  model backed by an RLS-protected table must use it; central models omit it and
-  say so in their docblock. The list is not hand-maintained — *"every model on an
-  RLS-protected table guards writes with RequiresTenantContext"*
-  (`RlsPolicyTest`) derives it from the live policy set, so a new RLS table whose
-  model forgets the trait fails CI.
+1. Give it its own non-nullable `tenant_id` foreign key to `tenants`, indexed (a plain index, or a unique or
+   composite index that leads with `tenant_id`), even when it could reach `tenants` through a parent. The policy
+   is then a flat comparison and not a subquery through the parent. Copy the column from
+   `database/migrations/2026_07_26_205646_create_leads_table.php`.
+2. Migrate. The policy is generated from the foreign-key graph. Never write one by hand.
+3. Put `App\Tenancy\RequiresTenantContext` on the model, and set `tenant_id` in the code that creates the row
+   (`tenant('id')`). No trait fills it and no global scope reads it.
+4. Run `tests/Feature/Tenancy/RlsPolicyTest.php`. It fails for a table with no policy, for a policy that goes
+   through a parent, and for a model without the trait.
 
-Design rationale and the worked threat model: `docs/tenant-write-context.md`.
+A table that holds no tenant data goes in that test's `$exempt` list with its reason. `->comment('no-rls')` on a
+foreign key takes the table out of scoping altogether. It is for a column that has to be readable before a tenant
+is known (`domains.tenant_id`, `tenant_user.tenant_id`), never for tenant data.
 
-## Identification
-- Default middleware: `InitializeTenancyByDomainOrSubdomain` (supports both
-  bare subdomains and fully custom domains through one middleware).
-- Unknown domain/subdomain → `TenantCouldNotBeIdentifiedException` →
-  redirected to central home (see `bootstrap/app.php` exception handler).
-- `Domain->domain` holds either a bare subdomain label (`acme`) or a
-  fully-qualified custom domain (`acme.example.com`); which one is inferred by
-  checking for a `.` (`Domain::getUrl()`). Don't add a separate "type" column.
+What a policy does not cover:
 
-## Routing
-- `routes/web.php` = central-domain only. `routes/tenant.php` = tenant routes,
-  mounted separately via the `tenant` middleware group by
-  `TenancyServiceProvider::mapRoutes()` (NOT registered in `bootstrap/app.php`).
-- **Route collisions**: routes in `web.php` and `tenant.php` with the same
-  method+URI silently overwrite each other in Laravel's `RouteCollection` if
-  neither has a `->domain()` constraint — `tenancy.default_route_mode` does not
-  prevent this, it only classifies intent. Wrap central routes that share a path
-  with a tenant route (e.g. `/`) in
-  `Route::domain(config('tenancy.identification.central_domains')[0])->group(...)`.
+- A foreign key check bypasses RLS, so any column but `tenant_id` can point at another tenant's row
+  (`locations.business_id`). Validate an id that comes from input inside the tenant, where `exists` is scoped.
+- A foreign key action bypasses RLS. `ON DELETE CASCADE` from a table without a policy deletes rows of every
+  tenant.
+- A unique index is checked across all tenants. Make it `(tenant_id, <column>)`, or one tenant's value blocks
+  another's and reveals that it exists.
+- `TRUNCATE` is revoked from the RLS role and fails with `permission denied`. Truncate on the central connection.
 
-## Models
-- `Tenant`/`Domain` (App\Models): UUID PK on `Tenant`, `HasDatabase` +
-  `HasDomains`, but no actual per-tenant DB is provisioned (RLS-only).
-  `domain()` returns the oldest domain. Kept flat under `App\Models` (no
-  `Central` sub-namespace) — keep new tenancy models flat too.
-- `SiteSetting` is the reference *minimal* "tenant-scoped" model: no
-  `BelongsToTenant` trait, no global scope — isolation is enforced entirely by
-  RLS, not app code — and it is `tenant_id` plus three json columns, so it will
-  not grow out of the role. Follow this pattern for new tenant-owned models
-  unless there's a reason to scope in PHP as well. `Page`, `Business`,
-  and `Location` are the same: all RLS-only, each with its own direct
-  `tenant_id` (see the single-hop rule under RLS conventions above).
+What makes policy generation throw, and with it the migration that triggered it: a recursive or cyclic foreign
+key with no other path to `tenants`, a composite foreign key, a malformed `rls <table>.<column>` comment, and a
+table name longer than 45 bytes (the policy's name has to fit in Postgres's 63). *"rls policy generation succeeds
+for the current schema"* catches these in CI.
 
-## Authorization
-Panel access is a separate concern from RLS — RLS only scopes rows, not
-who can open a panel at all.
-- `User::canAccessPanel()`: `central` panel requires `is_super_admin`;
-  `tenant` panel requires `is_super_admin` OR membership in the *current*
-  tenant via the `users<->tenants` `tenant_user` pivot (`User::tenants()`,
-  `Tenant::users()`).
-- `tenant_user.tenant_id` has `->comment('no-rls')`, same reasoning as
-  `domains.tenant_id`: it must be queryable from the central panel and from
-  `canAccessPanel()` regardless of RLS session state.
-- Membership is managed via `TenantResource`'s `ManageUsers` page
-  (`ManageRelatedRecords` on the `users` relation) rather than a nested
-  RelationManager, since `TenantResource` has no Edit/View page.
-- A plain `User::factory()->create()` has zero panel access — use a
-  super-admin factory state or `$user->tenants()->attach($tenant)` in
-  tests/seeders.
+## Change a column that a policy uses
 
-## Known gotchas
-- **`toArray()` relation leak**: `Domain` (and anything using
-  `InvalidatesTenantsResolverCache`) lazy-loads and caches its `tenant`
-  relation inside a `saved`/`deleting` listener, so a freshly saved instance
-  leaks a `tenant` key into `toArray()`/`toJson()`. `->refresh()` does not
-  clear it (reloads already-loaded relations) — re-fetch via
-  `Model::query()->findOrFail($id)` in shape tests instead.
-- **Parallel test leftovers**: the suite creates one Postgres DB per
-  parallel-runner token (`ezsite_testing_test_*`), and
-  `FilesystemTenancyBootstrapper` creates `storage/tenant{uuid}/...` dirs per
-  test tenant. Storage dirs are auto-cleaned in `tests/Pest.php`'s
-  `afterEach`; the Postgres DBs are left behind by design (Laravel's own
-  parallel-testing default) — drop them with
-  `php artisan test --parallel --recreate-databases` if needed.
+Postgres will not change the type of, or drop, a column a policy references, and Laravel's `->change()` always
+restates the type. Call `tenancy()->dropRLSPolicies('<table>')` at the top of the migration. The policy is written
+again when the migration ends.
+
+## Write tenant data from outside a tenant request
+
+A job, a command, a webhook, an AI tool and the central panel have no tenant. Wrap the write in
+`App\Tenancy\RunInTenant`; a queued job extends `App\Jobs\TenantAware` and gets that for free.
+
+- `RequiresTenantContext` stops a write made through a model with no tenant: `create()`, `save()`, `update()` and
+  `delete()` on an instance throw. It does not see a query-builder write. `Model::query()->where(...)->update()`,
+  `->delete()`, `insert()` and `upsert()` fire no model event, and with no tenant they change the rows of every
+  tenant without an error. Never write a bulk statement outside `RunInTenant`.
+- Work for all tenants (a nightly clean-up) is one `TenantAware` job per tenant, dispatched by a command that reads
+  the tenant ids on the central connection. It is never one statement across tenants. A job dispatched with no
+  tenant carries none: the queue bootstrapper only restores a tenant that was current at dispatch.
+- Finish the work inside the callback and return a scalar or an id. A model returned from it holds the `tenant`
+  connection, which is purged on the way out.
+- `tenancy()->initialize()` with the tenant that is already current does not run the bootstrappers again.
+  `tenancy()->reinitialize()` does.
+
+Why it is built this way: `docs/tenant-write-context.md`.
+
+## Add a route
+
+- Two routes with the same method and path overwrite each other unless one is bound to a domain, and
+  `tenancy.default_route_mode` does not prevent it. Wrap a central route that shares a path with a tenant route
+  in `Route::domain(config('tenancy.identification.central_domains')[0])`.
+- A URL served on both kinds of domain (Livewire's update route, upload previews) takes the `universal`
+  middleware flag and the identification middleware, as `TenancyServiceProvider::boot()` shows. A package route
+  that reads tenant data needs the same: the Curator media route is patched there.
+
+## See what RLS is doing
+
+```bash
+php artisan tinker --execute 'dump(app(config("tenancy.rls.manager"))->shortestPaths());'   # the path per table
+php artisan tinker --execute 'dump(app(config("tenancy.rls.manager"))->generateQueries());' # the policy SQL
+php artisan tenants:rls --force                                                              # recreate every policy
+php artisan tenant:tinker <tenant-id>                                                        # tinker inside a tenant
+```
+
+`tenants:migrate`, `tenants:migrate-fresh`, `tenants:rollback` and `tenants:seed` assume a database per tenant.
+Do not run them here.
+
+## Traps
+
+- `Tenant` keeps `HasDatabase` although no tenant has a database: the RLS bootstrapper only accepts a
+  `TenantWithDatabase`.
+- The cache bootstrapper throws on the `array` store. That is why tests run on the `database` store, and why a
+  test written outside `tests/` cannot initialize a tenant.
+- A `Domain` that was just saved carries a `tenant` key in `toArray()`: the package's resolver-cache listener
+  loads the relation on `saved`, and `refresh()` keeps it. Fetch the row again with `findOrFail()` in a shape test.
+- The official page on single-database tenancy says to add `BelongsToTenant` to models and to remove
+  `DatabaseSessionBootstrapper`. Both are wrong here: isolation is RLS alone, and the session bootstrapper is
+  required with it.
+- Tests: the `pest-testing` skill, "One backend" for when RLS is visible in a test and "Model tests" for what a
+  new tenant-owned model needs.

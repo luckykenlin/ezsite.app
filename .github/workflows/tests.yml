@@ -83,7 +83,7 @@ jobs:
       # "role tenancy_rls already exists". Creating it once, serially, up front
       # makes every worker take the idempotent "already exists" path. Credentials
       # mirror .env.example (TENANCY_RLS_USERNAME / TENANCY_RLS_PASSWORD); these
-      # are throwaway local/CI test creds, not secrets. See .claude/docs/tenancy.md.
+      # are throwaway local/CI test creds, not secrets. See .ai/skills/tenancy/SKILL.md.
       - name: Pre-create the RLS role (prevents a parallel CREATE USER race)
         env:
           PGPASSWORD: postgres
