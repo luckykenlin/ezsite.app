@@ -6,11 +6,12 @@ use App\Models\Tenant;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Request;
 
 test('the default cache store is tenant-scoped even when CACHE_STORE is unset', function (): void {
     // The variable as an environment without it would leave it: phpunit.xml sets
     // it, and Laravel's immutable env repository cannot clear what it did not load.
-    $previous = [$_ENV['CACHE_STORE'] ?? null, $_SERVER['CACHE_STORE'] ?? null, getenv('CACHE_STORE')];
+    $previous = [Env::get('CACHE_STORE'), Request::server('CACHE_STORE') ?? null, getenv('CACHE_STORE')];
     unset($_ENV['CACHE_STORE'], $_SERVER['CACHE_STORE']);
     putenv('CACHE_STORE');
 
