@@ -28,7 +28,7 @@ test('a session written on a tenant site belongs to that tenant and is invisible
 test('a session written on the central site belongs to no tenant', function (): void {
     config()->set('session.driver', 'database');
 
-    $this->get(sprintf('http://%s/', $this->centralDomain()));
+    $this->get(sprintf('http://%s/admin/login', $this->centralDomain()))->assertOk();
 
     expect(DB::table('sessions')->sole()->tenant_id)->toBeNull();
 });

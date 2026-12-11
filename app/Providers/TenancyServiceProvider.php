@@ -34,6 +34,7 @@ use Stancl\Tenancy\Listeners\CreateTenantStorage;
 use Stancl\Tenancy\Listeners\RevertToCentralContext;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomainOrSubdomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromUnwantedDomains;
+use Stancl\Tenancy\Middleware\ScopeSessions;
 use Stancl\Tenancy\ResourceSyncing\Events\CentralResourceAttachedToTenant;
 use Stancl\Tenancy\ResourceSyncing\Events\CentralResourceDetachedFromTenant;
 use Stancl\Tenancy\ResourceSyncing\Events\SyncedResourceDeleted;
@@ -150,6 +151,10 @@ final class TenancyServiceProvider extends ServiceProvider
                 'web',
                 'universal',
                 InitializeTenancyByDomainOrSubdomain::class,
+                // Every tenant route carries it; on the central domain, where
+                // this universal route initializes no tenant, it lets the
+                // request through.
+                ScopeSessions::class,
             ]));
 
         // Same reasoning for temporary-upload previews, whose controller reads
