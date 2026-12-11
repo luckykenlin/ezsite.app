@@ -68,10 +68,12 @@ Laravel Herd already serves the site: take a URL from Boost's `get-absolute-url`
 | A model on an RLS table uses `RequiresTenantContext` | *"every model on an RLS-protected table guards writes with RequiresTenantContext"* |
 | A tenant write outside a tenant context | `RequiresTenantContext` throws at runtime |
 | No migration seeds rows, no test creates a table | *"the database lifecycle the suite depends on is not undermined"* |
+| No `timestampTz()` column | *"migrations store timestamps without a time zone"* |
 | A central controller never uses a tenant-scoped model | *"the central controllers never reach for a tenant-scoped model"* |
 | The domain never imports the admin panel | `tests/Arch/LayeringTest.php`, one rule per namespace |
 | Strict types, no `dd()` or `assert()`, final models | `tests/Arch/ConventionsTest.php` |
 | An Action is final readonly with one `handle()` | *"actions are final readonly and expose a single handle entrypoint"* |
+| An Action has no `Action` suffix, which `make:action` adds | *"actions carry no Action suffix"* |
 | Templates, theme definitions and blocks are final with one entry point | `tests/Arch/ConventionsTest.php` |
 | Public views escape their output | *"public site views never use unescaped output"* |
 | A block view's `@props` are its stored data keys | *"page block views declare their props exactly as the stored data keys them"* |

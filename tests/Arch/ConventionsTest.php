@@ -60,6 +60,13 @@ arch('actions are final readonly and expose a single handle entrypoint')
     ->toBeReadonly()
     ->toHaveMethod('handle');
 
+// `make:action Foo` (nunomaduro/essentials) writes `FooAction`. An Action here is
+// named for what it does, so the generated name has to be changed by hand, and
+// this is what notices when it was not.
+arch('actions carry no Action suffix')
+    ->expect('App\Actions')
+    ->not->toHaveSuffix('Action');
+
 arch('templates are final readonly artifacts, never Eloquent-backed')
     // A template is a designed artifact — versioned, diffable, testable — and
     // the moment one of them can read a row, "the copy on the gallery" stops
@@ -426,6 +433,21 @@ test('the central controllers never reach for a tenant-scoped model', function (
             if (str_contains($contents, $model)) {
                 $offenders[] = basename($controller).' uses '.$model;
             }
+        }
+    }
+
+    expect($offenders)->toBeEmpty();
+});
+
+test('migrations store timestamps without a time zone', function (): void {
+    // `app.timezone` is UTC and the datetime cast writes 'Y-m-d H:i:s' with no
+    // offset. Into a `timestamptz` column Postgres reads that string in the
+    // SESSION time zone, so the stored instant shifts on every write.
+    $offenders = [];
+
+    foreach (glob(dirname(__DIR__, 2).'/database/migrations/*.php') ?: [] as $migration) {
+        if (preg_match('/->(?:timestampsTz|timestampTz|dateTimeTz|softDeletesTz)\(/', (string) file_get_contents($migration)) === 1) {
+            $offenders[] = basename($migration);
         }
     }
 
