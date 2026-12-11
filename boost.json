@@ -17,14 +17,17 @@
     "sail": false,
     "skills": [
         "infer-conventions",
+        "deploying-to-cloud",
         "ai-sdk-development",
         "laravel-best-practices",
         "testing-best-practices",
         "tailwindcss-development",
+        "filament-development",
         "filament-compass",
         "debug-using-debugbar",
         "pest-plugin-agent",
         "deploying-laravel-cloud",
-        "pest-testing"
+        "pest-testing",
+        "verify"
     ]
 }
