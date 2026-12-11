@@ -104,6 +104,16 @@ test('the same failure blocks once, then is let through until it changes', () =>
     assert.equal(repo.stop().status, 2);
 });
 
+test('a failure that differs only in its timings is the same failure', () => {
+    const repo = checkout();
+    repo.write('broken', 'FAIL layering 0.41s\nDuration: 2.31s');
+    assert.equal(repo.stop().status, 2);
+    repo.write('broken', 'FAIL layering 0.52s\nDuration: 2.87s');
+    const again = repo.stop();
+    assert.equal(again.status, 0);
+    assert.match(again.stdout, /the same checks fail as at the last stop/);
+});
+
 test('a fix clears the memory of a failure, so the same one blocks again', () => {
     const repo = checkout();
     repo.write('broken', 'first failure');

@@ -84,6 +84,7 @@ const lint =
 const commands = [...[lint].flat(), ARCH_TESTS];
 const env = {
     ...process.env,
+    COLLISION_IGNORE_DURATION: 'true',
     PATH: [
         path.join(ROOT, 'vendor/bin'),
         path.join(ROOT, 'node_modules/.bin'),
@@ -122,7 +123,10 @@ if (failures.length === 0) {
 }
 
 const body = failures.join('\n\n');
-const digest = createHash('sha1').update(body).digest('hex');
+/* A run's timings differ every time; without them, the same failure reads as the same failure. */
+const digest = createHash('sha1')
+    .update(body.replace(/\d+(?:\.\d+)?\s?m?s\b/g, ''))
+    .digest('hex');
 let state = { blocks: 0, last: null, released: null };
 try {
     state = { ...state, ...JSON.parse(fs.readFileSync(stateFile, 'utf8')) };
