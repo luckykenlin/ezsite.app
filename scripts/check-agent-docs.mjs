@@ -157,7 +157,11 @@ function artisanHas(command) {
         }
     }
     /* A lookup that cannot run is reported, never read as "the command exists". */
-    return artisanCommands === false ? null : artisanCommands.has(command);
+    if (artisanCommands === false) {
+        return null;
+    }
+    /* `make:*` names a family of commands. */
+    return command.endsWith('*') ? [...artisanCommands].some((name) => name.startsWith(command.slice(0, -1))) : artisanCommands.has(command);
 }
 
 const testCorpus = matching(['tests/**/*.php', 'resources/js/**/*.test.ts'])
@@ -239,7 +243,7 @@ function commandProblem(token) {
     if (match) {
         return npmScripts.has(match[1]) ? null : 'no such npm script';
     }
-    match = /^php artisan ([a-z][\w:.-]*)/.exec(token);
+    match = /^php artisan ([a-z][\w:.*-]*)/.exec(token);
     if (match) {
         const found = artisanHas(match[1]);
         return found === null
