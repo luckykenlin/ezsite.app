@@ -88,11 +88,13 @@ Laravel Herd already serves the site: take a URL from Boost's `get-absolute-url`
 | CLAUDE.md, rules, skills and docs name only what exists | `scripts/check-agent-docs.mjs` (`composer test:lint`) |
 | The other rules in `.ai/rules/` | review only |
 
+The project Stop hook (`scripts/agent-gate.mjs`) runs what `composer test:lint` runs, plus `tests/Arch`, before a turn ends, in the checkout the session works in. It blocks on a failure once and lets the same failure through the second time, because another session may share the tree. PHPStan, type coverage and the coverage run are CI only.
+
 A rule that is review only and gets broken twice becomes a check: an arch test, a lint, or a line in `scripts/check-agent-docs.mjs`, proven to fail on the mistake before the fix lands. Then it gets a row here.
 
 ## Landing a change
 
 - Work on a branch off `develop`.
 - A push or pull request to `develop` or `main` runs `.github/workflows/lint.yml` (`composer test:lint`, `composer test:types`, the front-end tests, the build, the browser suite) and `.github/workflows/tests.yml` (type coverage and the Pest suite).
-- Run `composer lint` before committing PHP: it runs Rector before Pint on purpose.
+- `composer lint` fixes what the Stop hook reports. It runs Rector before Pint on purpose: Pint has to format what Rector rewrote.
 - Load the `deploying-laravel-cloud` skill before running the Laravel Cloud CLI.
