@@ -132,7 +132,7 @@ it('reports a failing page as an error, not as content', function (): void {
 })->throws(RuntimeException::class, 'HTTP 404');
 
 it('reports a connection failure in operator terms', function (): void {
-    Http::fake(fn () => throw new ConnectionException('Connection refused'));
+    Http::fake(fn (): never => throw new ConnectionException('Connection refused'));
 
     fetcher()->handle('https://example.com/dead');
 })->throws(RuntimeException::class, 'could not be fetched');

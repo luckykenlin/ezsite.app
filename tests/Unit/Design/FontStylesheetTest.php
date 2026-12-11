@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Design\FontStylesheet;
+use Illuminate\Support\Facades\File;
 
 /*
  * The design surfaces draw a specimen of every font family, so they need all of
@@ -24,7 +25,7 @@ it('links the built stylesheet instead of inlining it', function (): void {
     try {
         $link = FontStylesheet::link($path)->toHtml();
     } finally {
-        unlink($path);
+        File::delete($path);
     }
 
     expect($link)->toContain('rel="stylesheet"')
@@ -61,7 +62,7 @@ it('emits nothing when there is no usable manifest', function (mixed $contents):
         expect(FontStylesheet::link($path)->toHtml())->toBeEmpty();
     } finally {
         if ($contents !== null) {
-            unlink($path);
+            File::delete($path);
         }
     }
 })->with([

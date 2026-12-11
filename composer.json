@@ -116,7 +116,8 @@
             "pint --parallel --test",
             "rector --dry-run",
             "filacheck",
-            "npm run test:lint"
+            "npm run test:lint",
+            "node scripts/check-agent-docs.mjs"
         ],
         "test:unit": "XDEBUG_MODE=\"coverage\" pest --parallel --processes=10 --coverage --exactly=100.0 --tia",
         "test:tia:baseline": "XDEBUG_MODE=\"coverage\" pest --parallel --processes=10 --tia --fresh",

@@ -20,6 +20,9 @@ Give a new domain concept its own top-level `App\<Domain>` namespace holding its
 ## Wire things up by direct call, not events
 Call the next Action or dispatch the Job directly. Introduce an event only to invert a layering dependency — so a domain Action need not import the Filament panel, for instance — and state that reason in the event's docblock.
 
+## PHPDoc only for types
+Add no PHPDoc annotation except the ones that type something the signature cannot: `@param`, `@return`, `@var`, `@template`, array shapes. Prefer a docblock over an inline comment, and write an inline comment only for logic a reader would otherwise get wrong.
+
 ## Open every class with a why-docblock
 Give each class a docblock stating what it is for, the decision it encodes, and the plausible alternative that was rejected and why. Do not restate what the code obviously does.
 

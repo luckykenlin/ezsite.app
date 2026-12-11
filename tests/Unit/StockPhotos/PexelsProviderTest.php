@@ -72,7 +72,7 @@ it('answers an empty list on a provider error, with a log', function (): void {
 
 it('answers an empty list when the connection itself fails', function (): void {
     Log::spy();
-    Http::fake(['api.pexels.com/*' => fn () => throw new ConnectionException('the wire is down')]);
+    Http::fake(['api.pexels.com/*' => fn (): never => throw new ConnectionException('the wire is down')]);
 
     expect(new PexelsProvider('test-key')->search('anything', PhotoOrientation::Landscape, 3))->toBeEmpty();
 

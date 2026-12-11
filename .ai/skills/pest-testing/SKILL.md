@@ -33,12 +33,12 @@ documents *why* it exists (see the rollback guard in `RlsPolicyTest`).
 ## Commands
 
 - `composer test:unit` — the coverage gate CI runs:
-  `XDEBUG_MODE=coverage pest --parallel --processes=10 --coverage --exactly=100.0 --tia --exclude-testsuite=Browser`.
+  `XDEBUG_MODE=coverage pest --parallel --processes=10 --coverage --exactly=100.0 --tia`.
 - `php artisan test --compact {path|--filter=...}` — fast iteration on specific
   tests. Prefer a path or `--filter` over the whole suite.
-- `composer test:browser` — the browser suite (see below). Excluded from
-  `test:unit` and `test:type-coverage` with `--exclude-testsuite=Browser`;
-  keep it that way.
+- `composer test:browser` — the browser suite (see below). `tests/Browser` is
+  left out of `<testsuites>` in `phpunit.xml`, which keeps it out of `test:unit`
+  and `test:type-coverage` without a flag; keep it that way.
 - `composer test:tia:clear` — purge the Tia graph (see the Tia gotcha below).
 - `composer test:tia:baseline` — re-record the Tia graph after a purge.
   **Required since pest v5.1**: coverage runs no longer record Tia edges, so a
@@ -209,6 +209,10 @@ DB setup (arch expectations need no app/DB).
 - Prefer the specific response assertion over `assertStatus()`:
   `assertSuccessful()` not `assertStatus(200)`, `assertNotFound()` not
   `assertStatus(404)`, `assertForbidden()` not `assertStatus(403)`.
+- **A 404 on a tenant domain needs a published page first.** A tenant with
+  nothing published answers every unknown path with the coming-soon page at 200
+  (`App\Exceptions\RenderComingSoon`), so `assertNotFound()` fails, and a test
+  that expects 200 passes for the wrong reason.
 - Prefer a Pest 5 validation matcher over a hand-rolled regex where one exists
   (all support `.not`): `toBeEmail()`, `toBeUlid()`, `toBeIpAddress()`,
   `toBeMacAddress()`, `toBeHostname()`, `toBeDomain()`, `toBeBase64()`,
@@ -307,12 +311,17 @@ Harness facts, each of which cost something to find:
   uses `stream_select()`, which cannot see a file descriptor numbered above
   1023; macOS's soft limit is in the millions, so PHP hands out high numbers and
   the server dies on its first request. Linux CI's default is already 1024.
+- **A full-page screenshot does not load `loading="lazy"` images below the
+  fold**, so galleries and team cards come out as empty bands. Scroll to the
+  bottom before capturing, and do not fix a missing image seen only in a
+  screenshot.
 
 ## Architecture tests
 
 `tests/Arch/ConventionsTest.php` turns CLAUDE.md conventions into `arch()`
 assertions (strict types everywhere, models & actions `final`, actions expose
-`handle()`, no `dd`/`dump`/`ray`). Add an expectation here when you introduce a
+`handle()` and carry no `Action` suffix, no `dd`/`dump`/`ray`). CLAUDE.md's
+"What enforces each rule" table lists them. Add an expectation here when you introduce a
 new structural convention rather than relying on review.
 
 ## What a test should assert (four standing conventions)
@@ -508,3 +517,6 @@ superuser (no `tenancy()->initialize()`), so RLS never gets in the way.
   and Filament pointed at the tenant panel with the current tenant set.
 - Central-panel resource tests → `Feature/Filament/Central/`; tenant-panel
   resource tests → `Feature/Filament/Tenant/`.
+- **Tables are `deferLoading()` panel-wide** (`FilamentServiceProvider`), so a
+  table test calls `->call('loadTable')` before `assertCanSeeTableRecords`, or
+  it asserts against a table that has not loaded its rows.

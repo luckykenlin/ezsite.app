@@ -27,17 +27,11 @@ This skill reads from:
 ```
 <project-root>/vendor/aldesrahim/filament-compass/resources/docs/
 ├── COMPASS.md           # Main entry - read first
-
 ├── packages/              # Component catalogs
-
 ├── patterns/              # Implementation patterns
-
 ├── testing/               # Testing guides
-
 ├── recipes/               # Step-by-step guides
-
 └── reference/             # Quick lookup tables
-
 ```
 
 ## How to Use This Skill

@@ -8,7 +8,7 @@
         "lint": "NODE_OPTIONS='--experimental-strip-types' vp fmt resources/ && NODE_OPTIONS='--experimental-strip-types' vp lint --fix resources/",
         "test:lint": "NODE_OPTIONS='--experimental-strip-types' vp fmt --check resources/ && NODE_OPTIONS='--experimental-strip-types' vp lint resources/",
         "test:types": "tsc --noEmit",
-        "test:unit": "vp test run"
+        "test:unit": "vp test run && node --test \"scripts/__tests__/*.test.mjs\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.3",
