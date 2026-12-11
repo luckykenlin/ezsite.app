@@ -40,6 +40,26 @@ test('a query-builder write to an RLS-scoped table is refused in central context
     'raw statement' => fn (): int => DB::update('update site_settings set updated_at = now()'),
 ]);
 
+test('a write sent to the central connection is refused inside a tenant too', function (): void {
+    $tenantA = Tenant::factory()->create();
+    $tenantB = Tenant::factory()->create();
+
+    foreach ([$tenantA, $tenantB] as $tenant) {
+        $this->runInTenant($tenant, fn (): SiteSetting => SiteSetting::query()->create(['tenant_id' => $tenant->id]));
+    }
+
+    $loadedCentrally = SiteSetting::query()->where('tenant_id', $tenantB->id)->sole();
+
+    $this->runInTenant($tenantA, function () use ($loadedCentrally): void {
+        expect(fn (): int => DB::connection('pgsql')->table('site_settings')->update(['updated_at' => now()->addDay()]))
+            ->toThrow(RuntimeException::class, 'site_settings is RLS-scoped')
+            ->and(fn (): bool => $loadedCentrally->delete())
+            ->toThrow(RuntimeException::class, 'site_settings is RLS-scoped');
+    });
+
+    expect(DB::table('site_settings')->count())->toBe(2);
+});
+
 test('a query-builder write runs inside a tenant and only on that tenant', function (): void {
     $tenantA = Tenant::factory()->create();
     $tenantB = Tenant::factory()->create();
@@ -58,6 +78,22 @@ test('a query-builder write to a central table still runs in central context', f
     $tenant = Tenant::factory()->create();
 
     expect(DB::table('tenants')->where('id', $tenant->id)->update(['name' => 'Renamed']))->toBe(1);
+});
+
+test('the central connection is guarded once however often it reconnects', function (): void {
+    $tenant = Tenant::factory()->create();
+
+    DB::purge('pgsql');
+    DB::reconnect('pgsql');
+    DB::reconnect('pgsql');
+
+    DB::enableQueryLog();
+    DB::table('tenants')->where('id', $tenant->id)->update(['name' => 'Renamed']);
+    $checks = array_filter(DB::getQueryLog(), fn (array $q): bool => str_contains($q['query'], 'pg_class'));
+    DB::disableQueryLog();
+
+    expect($checks)->toHaveCount(1)
+        ->and(fn () => SiteSetting::query()->delete())->toThrow(RuntimeException::class, 'site_settings is RLS-scoped');
 });
 
 test('RunInTenant writes land under the target tenant and are isolated from others', function (): void {

@@ -19,7 +19,9 @@ function designSelectionBusiness(): array
         fn (): Business => Business::factory()->themed(NailLuxe::BLUSH_PLUM)->create(['tenant_id' => $tenant->id]),
     );
 
-    return [$tenant, Business::query()->findOrFail($business->getKey())];
+    // Unpinned, as the tenant panel holds it: a model loaded here would keep the
+    // central connection, and writing it inside runInTenant would bypass RLS.
+    return [$tenant, Business::query()->findOrFail($business->getKey())->setConnection(null)];
 }
 
 /*

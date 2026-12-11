@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Tenancy\RefuseUnscopedTenantWrite;
 use Awcodes\Curator\Http\Controllers\MediaController;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Console\Seeds\SeedCommand;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
@@ -43,6 +46,7 @@ use Stancl\Tenancy\ResourceSyncing\Listeners\DeleteResourceMapping;
 use Stancl\Tenancy\ResourceSyncing\Listeners\DeleteResourcesInTenants;
 use Stancl\Tenancy\ResourceSyncing\Listeners\RestoreResourcesInTenants;
 use Stancl\Tenancy\ResourceSyncing\Listeners\UpdateOrCreateSyncedResource;
+use WeakMap;
 
 /**
  * Tenancy for Laravel.
@@ -132,6 +136,7 @@ final class TenancyServiceProvider extends ServiceProvider
         $this->bootEvents();
         $this->mapRoutes();
         $this->syncRlsPoliciesAfterMigrations();
+        $this->refuseUnscopedTenantWrites();
         $this->reclaimDbSeedCommand();
 
         $this->makeTenancyMiddlewareHighestPriority();
@@ -204,6 +209,41 @@ final class TenancyServiceProvider extends ServiceProvider
             }
 
             Artisan::call('tenants:rls');
+        });
+    }
+
+    /**
+     * Puts {@see RefuseUnscopedTenantWrite} in front of every statement on the
+     * central connection: the one in use now (under artisan and the queue worker
+     * another provider has already resolved it), and each one built after a
+     * `DB::purge()`, which fires ConnectionEstablished. `DB::reconnect()` fires it
+     * again for the same object, so a connection is hooked once and remembered.
+     */
+    private function refuseUnscopedTenantWrites(): void
+    {
+        $central = Config::string('tenancy.database.central_connection');
+
+        /** @var WeakMap<Connection, true> $guarded */
+        $guarded = new WeakMap;
+
+        $guard = function (Connection $connection) use ($guarded): void {
+            if (isset($guarded[$connection])) {
+                return;
+            }
+
+            $guarded[$connection] = true;
+
+            $connection->beforeExecuting(function (string $query, array $bindings, Connection $connection): void {
+                resolve(RefuseUnscopedTenantWrite::class)->handle($query, $connection);
+            });
+        };
+
+        $guard(DB::connection($central));
+
+        Event::listen(function (ConnectionEstablished $event) use ($central, $guard): void {
+            if ($event->connectionName === $central) {
+                $guard($event->connection);
+            }
         });
     }
 

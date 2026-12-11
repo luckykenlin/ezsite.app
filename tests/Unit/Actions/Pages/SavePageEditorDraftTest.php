@@ -26,7 +26,7 @@ it('stores the draft against the page', function (): void {
     $tenant = Tenant::factory()->create();
     $page = $this->createTenantPage($tenant, []);
 
-    resolve(SavePageEditorDraft::class)->handle($page, draftPayload());
+    $this->runInTenant($tenant, fn () => resolve(SavePageEditorDraft::class)->handle($page, draftPayload()));
 
     $stored = Page::query()->findOrFail($page->getKey());
 
@@ -45,7 +45,7 @@ it('does not touch the page itself when writing a draft', function (): void {
     $before = Page::query()->findOrFail($page->getKey())->updated_at;
 
     $this->travel(5)->minutes();
-    resolve(SavePageEditorDraft::class)->handle($page, draftPayload());
+    $this->runInTenant($tenant, fn () => resolve(SavePageEditorDraft::class)->handle($page, draftPayload()));
 
     expect(Page::query()->findOrFail($page->getKey())->updated_at->equalTo($before))->toBeTrue();
 });
@@ -55,8 +55,10 @@ it('clears the draft and its timestamp', function (): void {
     $page = $this->createTenantPage($tenant, []);
     $action = resolve(SavePageEditorDraft::class);
 
-    $action->handle($page, draftPayload());
-    $action->handle($page, null);
+    $this->runInTenant($tenant, function () use ($action, $page): void {
+        $action->handle($page, draftPayload());
+        $action->handle($page, null);
+    });
 
     $stored = Page::query()->findOrFail($page->getKey());
 
@@ -70,10 +72,14 @@ it('writes nothing when clearing a page that has no draft', function (): void {
     $tenant = Tenant::factory()->create();
     $page = $this->createTenantPage($tenant, []);
 
-    DB::enableQueryLog();
-    resolve(SavePageEditorDraft::class)->handle($page, null);
-    $updates = array_filter(DB::getRawQueryLog(), fn (array $q): bool => str_starts_with($q['raw_query'], 'update'));
-    DB::disableQueryLog();
+    $updates = $this->runInTenant($tenant, function () use ($page): array {
+        DB::enableQueryLog();
+        resolve(SavePageEditorDraft::class)->handle($page, null);
+        $updates = array_filter(DB::getRawQueryLog(), fn (array $q): bool => str_starts_with($q['raw_query'], 'update'));
+        DB::disableQueryLog();
+
+        return $updates;
+    });
 
     // One statement is issued, but its WHERE matches no row.
     expect(Page::query()->findOrFail($page->getKey())->draft)->toBeNull()

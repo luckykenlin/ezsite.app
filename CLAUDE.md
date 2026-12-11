@@ -40,7 +40,7 @@ Laravel Herd already serves the site: take a URL from Boost's `get-absolute-url`
 
 - Never hand-write an RLS policy. `tenants:rls` generates them from the foreign-key graph after every migration: give a tenant-owned table its own non-nullable `tenant_id` foreign key to `tenants` and it is scoped.
 - A table with no path to `tenants` gets no policy and leaks. A new table either carries `tenant_id` or is added to the exemption list in `RlsPolicyTest` with a reason.
-- RLS does nothing on the central connection, where a write with any `tenant_id` succeeds. Tenant data written from a job, command, webhook or the central panel goes through `App\Tenancy\RunInTenant`, and every model on an RLS-protected table uses `App\Tenancy\RequiresTenantContext`. That guard only sees a write made through a model: a query-builder `update()`, `delete()`, `insert()` or `upsert()` with no tenant changes every tenant's rows.
+- RLS does nothing on the central connection, where a write with any `tenant_id` succeeds. Tenant data written from a job, command, webhook or the central panel goes through `App\Tenancy\RunInTenant`, and every model on an RLS-protected table uses `App\Tenancy\RequiresTenantContext`. `App\Tenancy\RefuseUnscopedTenantWrite` refuses any write to an RLS-protected table on the central connection, from the query builder, raw SQL or a model loaded before the tenant was initialized. Raw SQL that does not start with `INSERT INTO`, `UPDATE` or `DELETE FROM` gets past it.
 - Panel access is separate from RLS: `User::canAccessPanel()` decides it, so a plain `User::factory()->create()` can open no panel.
 - Required env: `TENANCY_RLS_USERNAME` and `TENANCY_RLS_PASSWORD`. The test role must be a superuser (`DB_USERNAME=postgres`).
 
@@ -103,7 +103,7 @@ Boost is Laravel's official agent tooling and it stays: its MCP server, the skil
 | A tenant-owned table scopes through its own `tenant_id` | *"every RLS-protected table scopes through its own tenant_id in a single hop"* |
 | A foreign-key shape `tenants:rls` cannot handle | *"rls policy generation succeeds for the current schema"* |
 | A model on an RLS table uses `RequiresTenantContext` | *"every model on an RLS-protected table guards writes with RequiresTenantContext"* |
-| A tenant write outside a tenant context | `RequiresTenantContext` throws at runtime |
+| A tenant write outside a tenant context, or on the central connection | `RequiresTenantContext` (model writes) and `RefuseUnscopedTenantWrite` (every write on the central connection) throw at runtime |
 | No migration seeds rows, no test creates a table | *"the database lifecycle the suite depends on is not undermined"* |
 | No `timestampTz()` column | *"migrations store timestamps without a time zone"* |
 | A central controller never uses a tenant-scoped model | *"the central controllers never reach for a tenant-scoped model"* |

@@ -12,10 +12,10 @@ function pageWithDraft(mixed $draft): Page
     $tenant = Tenant::factory()->create();
     $page = test()->createTenantPage($tenant, []);
 
-    Page::query()->whereKey($page->getKey())->toBase()->update([
+    test()->runInTenant($tenant, fn (): int => Page::query()->whereKey($page->getKey())->toBase()->update([
         'draft' => $draft === null ? null : json_encode($draft, JSON_THROW_ON_ERROR),
         'draft_updated_at' => $draft === null ? null : now(),
-    ]);
+    ]));
 
     return Page::query()->findOrFail($page->getKey());
 }
@@ -24,7 +24,7 @@ it('reads back what was written', function (): void {
     $tenant = Tenant::factory()->create();
     $page = $this->createTenantPage($tenant, []);
 
-    resolve(SavePageEditorDraft::class)->handle($page, [
+    $this->runInTenant($tenant, fn () => resolve(SavePageEditorDraft::class)->handle($page, [
         'blocks' => [['key' => 'k1', 'type' => 'hero', 'data' => ['heading' => 'Draft headline']]],
         'chrome' => ['header' => ['type' => 'header', 'data' => ['cta_label' => 'Call']], 'footer' => null],
         'chrome_dirty' => true,
@@ -34,7 +34,7 @@ it('reads back what was written', function (): void {
         'chat_edit_awaiting_save' => true,
         'chat_turn' => ['token' => 'tok', 'started_at' => 1_700_000_000],
         'design' => ['scheme' => 'blush-plum', 'brand_primary' => '#1A2B3C', 'palette' => 'warm-sand'],
-    ]);
+    ]));
 
     $draft = resolve(ReadPageEditorDraft::class)->handle(Page::query()->findOrFail($page->getKey()));
 
