@@ -25,7 +25,7 @@ const CLEAN = {
     '.gitignore': '/public/build\n',
     'app/Models/Page.php': '<?php // see docs/pages.md',
     'docs/pages.md':
-        '`app/Models/Page.php` is `App\\Models\\Page`. Run `composer test:lint` and `npm run build`.',
+        '`app/Models/Page.php` is `App\\Models\\Page`. Run `composer test:lint`, `composer config process-timeout 0` and `npm run build`.',
     'tests/Arch/ConventionsTest.php': "<?php arch('pages stay flat');",
     '.ai/rules/models.md':
         '---\npaths:\n  - \'app/Models/**\'\n---\nEnforced by *"pages stay flat"* in `ConventionsTest.php`.',
@@ -110,6 +110,21 @@ const mistakes = {
                 '---\npaths:\n  - \'app/Models/**\'\n---\nEnforced by *"pages are always flat"*.',
         },
         /no test of this name/,
+    ],
+    'a test renamed by adding words, quoted by its old shorter name': [
+        {
+            'tests/Arch/ConventionsTest.php':
+                "<?php arch('pages stay flat and final');",
+        },
+        /`pages stay flat` {2}no test of this name/,
+    ],
+    'a renamed test in a table row that never says "test"': [
+        { 'CLAUDE.md': '| Models | *"pages are always flat"* |' },
+        /CLAUDE\.md:1 .*no test of this name/,
+    ],
+    'one deleted member of a brace list': [
+        { 'docs/pages.md': '`app/Models/{Page,Post}.php`' },
+        /no such path `app\/Models\/Post\.php`/,
     ],
     'an import of a missing file': [
         { 'CLAUDE.md': 'Details: @.claude/docs/tenancy.md' },

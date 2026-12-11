@@ -90,6 +90,14 @@ const COMPOSER_BUILTINS = new Set([
     'audit',
     'validate',
     'why',
+    'config',
+    'exec',
+    'self-update',
+    'create-project',
+    'diagnose',
+    'clear-cache',
+    'reinstall',
+    'check-platform-reqs',
 ]);
 
 const git = (...gitArgs) =>
@@ -144,9 +152,11 @@ const psr4 = Object.entries({
 let artisanCommands = null;
 function artisanHas(command) {
     if (artisanCommands === null) {
+        /* Boost registers its commands only in the local environment, and a CI checkout has no .env to say so. */
         const out = spawnSync('php', ['artisan', 'list', '--format=json'], {
             cwd: ROOT,
             encoding: 'utf8',
+            env: { ...process.env, APP_ENV: 'local' },
         });
         try {
             artisanCommands = new Set(
@@ -212,18 +222,46 @@ function problemWith(raw) {
         .replace(/^\.\//, '')
         .replace(/(:\d+(-\d+)?|::\w+(\(\))?|#[\w-]*|\(\))$/, '')
         .replace(/\/$/, '');
-    if (/[*{]/.test(target)) {
-        return roots.has(target.split('/')[0]) && !globMatches(target)
-            ? 'this glob matches nothing'
-            : null;
+    if (!roots.has(target.split('/')[0])) {
+        return target.includes('/') || /[*{]/.test(target)
+            ? null
+            : bareNameProblem(target);
     }
-    if (target.includes('/')) {
-        return roots.has(target.split('/')[0]) &&
-            !has(target) &&
-            !ignored(target)
-            ? 'no such path'
-            : null;
+    /* `{a,b}.css` names two files: each has to exist, or deleting one of them goes unseen. */
+    for (const option of alternatives(target)) {
+        if (/[*{]/.test(option)) {
+            if (!globMatches(option)) {
+                return option === target
+                    ? 'this glob matches nothing'
+                    : `this glob matches nothing for \`${option}\``;
+            }
+        } else if (option.includes('/') && !has(option) && !ignored(option)) {
+            return option === target
+                ? 'no such path'
+                : `no such path \`${option}\``;
+        }
     }
+    return target.includes('/') || /[*{]/.test(target)
+        ? null
+        : bareNameProblem(target);
+}
+
+function alternatives(target) {
+    const list = /\{([^{}]*,[^{}]*)\}/.exec(target);
+    return list
+        ? list[1]
+              .split(',')
+              .flatMap((option) =>
+                  alternatives(
+                      target.slice(0, list.index) +
+                          option.trim() +
+                          target.slice(list.index + list[0].length),
+                  ),
+              )
+        : [target];
+}
+
+function bareNameProblem(target) {
     if (/^[\w-][\w.-]*\.(php|ts|mjs|css|md|neon)$/.test(target)) {
         return basenames.has(target) || ignored(target)
             ? null
@@ -323,13 +361,15 @@ function checkDoc(file) {
             );
         }
     }
-    /* An italic quote is a test's name only where the sentence says so; elsewhere it is UI copy or a citation. */
+    /* An italic quote is a test's name in a table row and where the sentence says so; elsewhere it is UI copy or a citation. */
     for (const match of prose.matchAll(/\*"([^"*]{12,}?)"\*/g)) {
         const around = prose.slice(
             Math.max(0, match.index - 60),
             match.index + match[0].length + 60,
         );
+        const lineStart = prose.lastIndexOf('\n', match.index) + 1;
         if (
+            !/^\s*\|/.test(prose.slice(lineStart, match.index)) &&
             !/\btests?\b|Test\b|enforced by|守卫|测试/i.test(
                 around.replace(match[0], ''),
             )
@@ -337,10 +377,11 @@ function checkDoc(file) {
             continue;
         }
         checked += 1;
+        /* The whole name between its quotes: a prefix would keep passing after the test is renamed. */
+        const name = match[1].replace(/\s+/g, ' ').replaceAll('\\', '');
         if (
-            !testCorpus.includes(
-                match[1].replace(/\s+/g, ' ').replaceAll('\\', ''),
-            )
+            !testCorpus.includes(`'${name}'`) &&
+            !testCorpus.includes(`"${name}"`)
         ) {
             report(
                 file,

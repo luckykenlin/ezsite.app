@@ -41,7 +41,7 @@ DatabaseSessionBootstrapper, PostgresRLSBootstrapper.
 - **Unsupported FK shapes break the deploy.** `tenants:rls` re-runs after every
   forward pgsql migration; recursive/cyclic FKs, composite FKs, and malformed
   `rls <table>.<column>` comment constraints make generation *throw*, which aborts
-  the migration in production. The *"rls policy generation succeeds"* canary test
+  the migration in production. The *"rls policy generation succeeds for the current schema"* canary test
   catches these in CI first. Keep tenant-owned tables single-column-FK and acyclic.
 
 ## Writing tenant data (RLS does NOT protect writes)
