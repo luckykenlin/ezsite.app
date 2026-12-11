@@ -134,7 +134,7 @@ it('answers null on a failed download, with a log', function (): void {
 
 it('answers null when the download connection fails', function (): void {
     Log::spy();
-    Http::fake(['images.pexels.com/*' => fn () => throw new ConnectionException('the wire is down')]);
+    Http::fake(['images.pexels.com/*' => fn (): never => throw new ConnectionException('the wire is down')]);
 
     expect(importLibraryPhoto()->handle($this->stockPhoto()))->toBeNull();
 
