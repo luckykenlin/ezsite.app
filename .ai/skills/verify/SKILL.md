@@ -52,15 +52,11 @@ Run it again after any change under `resources/`. It took 2 seconds here.
 node .ai/skills/verify/tools/doctor.mjs
 ```
 
-Run it before the first drive and whenever a result looks wrong. It is read-only and exits 1 on a FAIL.
+Run it before the first drive and whenever a result looks wrong. It is read-only, and each FAIL line says how to
+fix it. Two of them decide whether a result means anything:
 
-- `build`: the bundle is newer than every file under `resources/`. A FAIL means the browser would run the code
-  from before your change.
-- `database`: Postgres answers. The suite has no SQLite fallback.
-- `chromium`: Playwright's Chromium is downloaded.
-- `in-use`: no other Pest run. Every non-parallel run shares `ezsite_testing` and truncates it between tests, so
-  two at once corrupt each other. Never drive on a FAIL here: wait for the other run.
-- `scratch`: no `Verify*Test.php` left in `tests/Browser` by a drive that was killed.
+- `build`: on a FAIL the browser runs the code from before your change.
+- `in-use`: another Pest run shares `ezsite_testing` and truncates it between tests. Wait for it. Do not drive.
 
 ## Drive
 
@@ -71,18 +67,13 @@ Write the snippet to a file outside the repo and run it:
 ```
 
 The snippet is the body of one test: plain statements, no `<?php`, no `use`, every class fully qualified. `$this`
-is the browser test case, so the helpers of `tests/Concerns/InteractsWithTenancy.php` and
-`tests/Concerns/VisitsTenantPages.php` are there:
+is the browser test case, with the helpers of `tests/Concerns/InteractsWithTenancy.php` and
+`tests/Concerns/VisitsTenantPages.php`. Start from one of the two snippets in `features/`: they run as they are.
 
-- `\App\Models\Tenant::factory()->withDomain('verify')->create()` makes a tenant on `verify.localhost`.
-- `$this->createTenantBusiness($tenant, [...])` and `$this->createTenantPage($tenant, $blocks)` build its site.
-- `$this->tenantUrl($tenant, '/path')` is the only way to a tenant page. A relative `visit('/')` lands on the
+- Reach a tenant page only through `$this->tenantUrl($tenant, '/path')`. A relative `visit('/')` lands on the
   central domain.
-- `$this->actingAs(\App\Models\User::factory()->memberOf($tenant)->create())` signs in for the tenant panel.
-- `$this->runInTenant($tenant, fn () => ...)` reads a tenant's rows back under RLS.
-
-Select by what a user sees or a stable hook: a button's text in `press()`, a field's `name` in `type()`, a
-`data-*` attribute. The two snippets in `features/` are complete, working examples.
+- Select by what a user sees or by a stable hook: a button's text in `press()`, a field's `name` in `type()`, a
+  `data-*` attribute.
 
 The database starts empty on every drive and is truncated by the next one. Nothing a drive creates survives it.
 
