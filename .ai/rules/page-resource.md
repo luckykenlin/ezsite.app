@@ -47,3 +47,6 @@ Two more conventions inside that directory:
 
 ## The editBlock drawer is chrome around the page-bound blockForm — never an action schema
 EditBlockAction is a click-through slideOver (`->modalClickThrough()`) whose `->modalContent()` renders the PAGE-bound `blockForm`; state stays at `data.block.*`. Moving the fields into the action's own `->schema()` would relocate state to `mountedActions.*.data` and silently break four paths that read `data.block`: `updated()`'s per-keystroke canvas patch, `BuildEditorPreviewDraft`'s uncommitted-draft merge, the inline canvas editor's `$wire.set('data.block.*')`, and `RestoresEditorDraft`. Commits stay lazy via `commitSelectedBlock()` — the drawer has no submit on purpose.
+
+## A toggle's active state is Alpine state, never an attribute bound to $wire
+Keep the state of an operator toggle in an Alpine property and send the server its copy as a deferred write, the way `setChatMode()` in `resources/js/page-editor/chat-rail.ts` does. An attribute bound to a `$wire` property races Livewire's morphs: the Edit/Ask toggle used to show both segments active now and then.

@@ -48,15 +48,51 @@ Laravel Herd already serves the site: take a URL from Boost's `get-absolute-url`
 
 **Architecture.** Actions are the only behaviour layer: no Service, Repository, Manager, Policy or Observer classes. Models stay flat and unguarded, enums are string-backed, and the domain never imports the admin panel. The rules are in `.ai/rules/app.md` and `.ai/rules/models.md`.
 
-**Filament.** Version 5. Read the `filament-compass` skill before building a resource, form, table, action or widget, and look up an API in Boost's `search-docs` rather than from memory, because the namespaces changed between versions. `PageResource` keeps its flat layout on purpose: `.ai/rules/page-resource.md`.
+**Filament.** Version 5. Read the `filament-development` skill and the `filament-compass` skill before building a resource, form, table, action or widget, and look up an API in Boost's `search-docs` rather than from memory, because the namespaces changed between versions. `PageResource` keeps its flat layout on purpose: `.ai/rules/page-resource.md`.
 
 **Themes and blocks.** A theme owns a site's look, its pages and its copy. A template is thin fill data over a theme, and a block class owns content only. Read `.ai/rules/themes.md` before adding anything visual.
 
 **Skills.** A project-authored skill lives in `.ai/skills/<name>/` and reaches Claude Code through a symlink at `.claude/skills/<name>`. Everything else under `.claude/skills/` is rendered from a vendor package and is replaced by `php artisan boost:update`. Details: `.ai/rules/skills.md`.
 
-**Boost tools.** `search-docs` before relying on a Laravel-ecosystem API or version-specific syntax. `database-schema` before writing a migration or model. `database-query` for a read-only query instead of tinker. `browser-logs` and `last-error` when a page misbehaves. Tinker uses single outer quotes: `php artisan tinker --execute 'User::count();'`.
+**Conventions.** Do not add, remove or bump a dependency without approval. Do not create a new top-level folder. Write a documentation file only when asked. The product is not live and no tenant has real data (confirmed 2026-12-10): change a schema or a stored shape in place, with no data migration, clean-up command or backwards-compatibility branch.
 
-**Conventions.** Do not add, remove or bump a dependency without approval. Do not create a new top-level folder. Write a documentation file only when asked.
+## Laravel Boost
+
+Boost is Laravel's official agent tooling and it stays: its MCP server, the skills it renders into `.claude/skills/`, and `record-rule`. Only its generated guidelines block is off, so that this file stays hand-written. This section is that block distilled, from Boost 2.11. After a Boost upgrade, run `php artisan boost:update`, commit the refreshed skills as their own change, and fold what is new in its guidelines into this section: `.ai/rules/skills.md` says how to read them.
+
+**Versions.** Write for the installed major version of a package and never assume one: `composer show --direct` or `composer show <vendor/package>` for PHP, `package.json` for JavaScript.
+
+**Tools.** Prefer a Boost tool to a shell command or a file read.
+
+- `search-docs` before a change that depends on a Laravel-ecosystem API, its behaviour, its configuration or version-specific syntax. Send several broad topic queries in one call (`['rate limiting', 'routing']`), leave package names out of the query and scope it with `packages`. Words are ANDed and a `"quoted phrase"` matches exactly. Reuse a result that is already in context.
+- `database-schema` before writing a migration or a model. `database-query` for a read-only query, not SQL in tinker.
+- `get-absolute-url` before opening or sharing a URL.
+- `browser-logs` and `last-error` when a page misbehaves. Only the recent entries count.
+
+**Artisan.** Run `php artisan list` and `php artisan <command> --help` before guessing a command or an option. `php artisan route:list` (`--path=`, `--name=`, `--method=`, `--except-vendor`) inspects routes and `php artisan config:show app.name` reads configuration. A plain class comes from `php artisan make:class`. Tinker is for debugging, with single outer quotes so the shell expands nothing: `php artisan tinker --execute 'User::count();'`. Do not create records in tinker, and do not write a verification script where a test proves the same thing.
+
+**Conventions.** Read the sibling files before writing a new one and follow their structure and naming. Look for an existing component before writing one. Name a method for what it answers: `isRegisteredForDiscounts`, not `discount()`. Link to a page with a named route and `route()`.
+
+**Skills.** Load the matching skill when work in its area starts, not once you are stuck.
+
+| Working on | Load |
+|---|---|
+| PHP under `app/`: models, queries, jobs, validation, controllers | the `laravel-best-practices` skill |
+| A Filament resource, form, table, action or widget | the `filament-development` skill for namespaces and common mistakes, then the `filament-compass` skill |
+| A test | the `pest-testing` skill, which wins where the `testing-best-practices` skill disagrees |
+| Tailwind classes in a view | the `tailwindcss-development` skill |
+| `laravel/ai` agents, tools, structured output, streaming | the `ai-sdk-development` skill |
+| A slow page, an N+1 query, a 500 | the `debug-using-debugbar` skill |
+| Proof in the running app | the `verify` skill |
+| The Laravel Cloud CLI | the `deploying-to-cloud` skill |
+| Writing the project's conventions down as rules | the `infer-conventions` skill |
+
+**Where the stock advice is wrong here.** The vendor skills are written for any Laravel app. Four things they say do not hold in this one:
+
+- `RefreshDatabase` and `LazilyRefreshDatabase`: `tests/Pest.php` owns the database lifecycle, as Testing says above.
+- `$this->actingAs(User::factory()->create())` before a panel test: that user can open no panel. Use `actingAsTenantPanelMember()` and the other helpers of `tests/Concerns/InteractsWithTenancy.php`.
+- `vendor/bin/pest --agent` to check a page: use the `verify` skill.
+- `vendor/bin/pint --dirty` on its own: run `composer lint`, which runs Rector first.
 
 ## What enforces each rule
 
@@ -97,4 +133,4 @@ A rule that is review only and gets broken twice becomes a check: an arch test, 
 - Work on a branch off `develop`. How a change is committed and opened as a pull request here is in `.agents/playbooks/opening-a-pr.md`, which extends pstack's playbook of the same name.
 - A push or pull request to `develop` or `main` runs `.github/workflows/lint.yml` (`composer test:lint`, `composer test:types`, the front-end tests, the build, the browser suite) and `.github/workflows/tests.yml` (type coverage and the Pest suite).
 - `composer lint` fixes the Rector, Pint and front-end lint failures the Stop hook reports, and `vendor/bin/filacheck --fix` fixes FilaCheck's. An arch test or an agent-docs failure is fixed by hand. `composer lint` runs Rector before Pint on purpose: Pint has to format what Rector rewrote.
-- Load the `deploying-laravel-cloud` skill before running the Laravel Cloud CLI.
+- Load the `deploying-to-cloud` skill before running the Laravel Cloud CLI.

@@ -45,8 +45,22 @@ one, move it to `.ai/skills/` first.
 inlined into it or extracted to `.ai/rules/`. Keep it off. Turning it on appends a
 generated block of about 24 KB to `CLAUDE.md` that restates what Pint, Rector,
 FilaCheck and the arch tests already enforce, and that contradicts `pest-testing`
-on the test database. What a vendor package has to say reaches an agent through
-its skill and through Boost's `search-docs`.
+on the test database.
+
+Boost itself stays, and so does what its guidelines say. `CLAUDE.md` has a
+"Laravel Boost" section that is the generated block distilled by hand: the tools
+and how to query `search-docs`, the artisan commands for looking things up, the
+conventions, which skill to load for which work, and the four places where the
+stock advice is wrong in this project. What a vendor package has to say beyond
+that reaches an agent through its skill and through `search-docs`.
+
+To read the guidelines Boost would generate today, without letting it write
+here: clone the repo to a scratch folder, link `vendor` into it, copy
+`.env.example` to `.env`, set `"guidelines": true` in that copy's `boost.json`
+and run `APP_ENV=local php artisan boost:update --no-interaction` there. The
+block appears in the copy's `CLAUDE.md` between the `laravel-boost-guidelines`
+tags. Compare it with the section after every Boost upgrade and fold in what is
+new.
 
 `.ai/rules/index.md` is generated: `RuleRepository::writeIndex()` rewrites it in
 full on every `record-rule` call. Do not hand-edit it. After changing a rule
@@ -56,7 +70,8 @@ or scoped to a glob that matches no file.
 
 `boost:update` also refreshes every vendor skill and adds the skills of newly
 installed packages to `boost.json`. Commit that as its own change, after reading
-what the new text says about tests.
+what the new text says about tests. A skill it adds gets a row in the skill
+table of `CLAUDE.md`.
 
 ## Watch for upstream advice that contradicts this project
 The stock Pest skill tells you to use `RefreshDatabase`, which is wrong here:

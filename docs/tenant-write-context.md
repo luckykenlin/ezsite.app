@@ -213,7 +213,7 @@ abstract class TenantAware implements ShouldQueue
 
 - **central 角色必须 BYPASSRLS**（跨租户读依赖它），**RLS 角色（`TENANCY_RLS_USERNAME`）必须非 BYPASSRLS、非 SUPERUSER**——否则闸 1 的会话变量隔离形同虚设。加一条测试锁定（见 §6）。
 - 承接 REVIEW L24：生产 `DB_SSLMODE=require`，`.env.example` 显式列出。
-- 承接 REVIEW M6：`stancl/tenancy` 先钉死 reviewed commit 再动本地基（`RunInTenant` 直接依赖 `tenancy()->run()` 语义）。
+- REVIEW M6（钉死 `stancl/tenancy` 的 commit）已否决：`composer.json` 保持 `dev-master`，不要再提议钉死。`RunInTenant` 直接依赖 `tenancy()->run()` 的语义，升级该包后跑租户测试确认。
 
 ## 6. 测试（补上写路径盲区）
 
@@ -234,7 +234,7 @@ abstract class TenantAware implements ShouldQueue
 
 ## 7. 落地顺序
 
-1. 钉死 `stancl/tenancy` commit（REVIEW M6）。
+1. ~~钉死 `stancl/tenancy` commit（REVIEW M6）。~~ 已否决，保持 `dev-master`。
 2. 建 `RequiresTenantContext` trait + 挂到 `Page`/`Location`/`Business`，跑现有租户测试。注意：部分 unit/shape 测试原本在 central 上下文靠超级用户 BYPASSRLS 裸写这些表，加守卫后会红——把它们的写包进 `RunInTenant`（测试用 `InteractsWithTenancy::runInTenant` helper）。
 3. 建 `RunInTenant` + 写路径测试 1–5。
 4. 建 `TenantAware` + 测试 6。
