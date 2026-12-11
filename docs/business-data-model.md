@@ -158,12 +158,12 @@ reply_content(text null), reply_status(string), reviewed_at, replied_at, meta(js
 - `businesses.tenant_id`：`->unique()`，受正常 RLS 保护（1:1；花名册的跨租户读靠 central BYPASSRLS，不靠 no-rls）；`locations.tenant_id`：正常 RLS（照 `Page`）。两者的模型均 use `RequiresTenantContext` 守卫写入。
 - 模型依赖 `nunomaduro/essentials` 全局 unguard，**不加 `#[Fillable]`**。
 - `Business` slug 由 `#[Sluggable(from: 'name')]`（`nunomaduro/laravel-sluggable`）自动生成，Filament 表单无需手填。
-- 文件：`app/Models/{Business,Location}.php`、`database/migrations/*_create_{businesses,locations}_table.php`、`database/factories/{Business,Location}Factory.php`、`tests/Tenancy/BusinessAndLocationTest.php`；`tests/Tenancy/PostgresRlsTest.php` 加了 `toContain('locations')` / `not->toContain('businesses')`。
+- 文件：`app/Models/{Business,Location}.php`、`database/migrations/*_create_{businesses,locations}_table.php`、`database/factories/{Business,Location}Factory.php`、`tests/Unit/Models/BusinessTest.php`、`tests/Unit/Models/LocationTest.php`；`tests/Feature/Tenancy/RlsPolicyTest.php` 断言 `locations` 和 `businesses` 都在受 RLS 保护的表里。
 
 ## bind 机制（已落地，2026-07）
 
 - **形状**：`data.bind = {"location_id": <int|null>}`，仅 Location-bound 块存储；null/省略 = primary location。Business-bound 块不落库（tenant 1:1）。
-- **解析**：请求级 memoize 的 `App\Filament\Fabricator\BindResolver`（容器 scoped），整页（含 chrome）最多 businesses 1 查 + locations 1 查；失效的显式 location_id 回退 primary 并 `Log::warning`。`BlockRegistry::bindAttributes()` 把 `business`/`location` 注入块视图 props；解析失败（无 Business/零 Location）→ 跳块 + `fabricator.block_skipped` 警告，不 500。
+- **解析**：请求级 memoize 的 `App\Site\BindResolver`（容器 scoped），整页（含 chrome）最多 businesses 1 查 + locations 1 查；失效的显式 location_id 回退 primary 并 `Log::warning`。`BlockRegistry::bindAttributes()` 把 `business`/`location` 注入块视图 props；解析失败（无 Business/零 Location）→ 跳块 + `fabricator.block_skipped` 警告，不 500。
 - **消费者**：`Contact`（location）、`Footer`（location，另注入 business）、`Header`（business）。
 - **站点 chrome**：`site_settings` 表（tenant_id unique，RLS 单跳）存 header/footer 块条目，`SiteChrome`（scoped）渲染，无保存值且有 Business 时回退默认 chrome。
 - **后台**（tenant 面板）：`BusinessProfile` 设置页（单例表单）、`SiteChromeSettings` 设置页（Builder 复用块 schema）、`Locations` 列表资源（营业时间 = 7 个按天文本框，经 `FormatOpeningHours`/`BuildOpeningHours` 与 spatie cast 互转，date exceptions 在编辑往返中保留）。
