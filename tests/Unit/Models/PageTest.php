@@ -81,10 +81,10 @@ test('the editor draft casts to an array and its timestamp to a date', function 
     $tenant = Tenant::factory()->create();
     $page = $this->runInTenant($tenant, fn (): Page => Page::factory()->create(['tenant_id' => $tenant->id]));
 
-    Page::query()->whereKey($page->getKey())->toBase()->update([
+    $this->runInTenant($tenant, fn (): int => Page::query()->whereKey($page->getKey())->toBase()->update([
         'draft' => json_encode(['blocks' => []], JSON_THROW_ON_ERROR),
         'draft_updated_at' => now(),
-    ]);
+    ]));
 
     $stored = Page::query()->findOrFail($page->getKey());
 

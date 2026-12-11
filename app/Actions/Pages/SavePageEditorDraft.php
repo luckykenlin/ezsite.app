@@ -40,10 +40,9 @@ final readonly class SavePageEditorDraft
      * 2. `updated_at` must not move. The draft is not page identity; a page whose
      *    draft is being typed into has not been modified.
      *
-     * Going through the query builder also skips `RequiresTenantContext`, which is
-     * safe by construction here: `whereKey()` on a page we already hold cannot
-     * reach another tenant's row, and both callers are inside an authenticated
-     * tenant request.
+     * Going through the query builder also skips `RequiresTenantContext`. It is
+     * still refused on the central connection, by {@see \App\Tenancy\RefuseUnscopedTenantWrite},
+     * and both callers are inside an authenticated tenant request.
      *
      * `Page::query()` rather than `$page->newQuery()`, deliberately: an instance
      * loaded inside tenancy remembers the `tenant` connection that

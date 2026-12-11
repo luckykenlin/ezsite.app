@@ -25,8 +25,8 @@ thing is wired, read `config/tenancy.php`, `app/Providers/TenancyServiceProvider
   RLS role, with the session variable `my.current_tenant` set.
 - Inside a tenant, a policy scopes reads and writes alike. A row carrying another tenant's `tenant_id` is refused
   with `new row violates row-level security policy`.
-- On the central connection nothing is scoped: a write with any `tenant_id` succeeds. The two classes in
-  `app/Tenancy/` exist to close that hole, and close it for model writes only, as "Write tenant data from outside a tenant request" explains.
+- On the central connection nothing is scoped: a write with any `tenant_id` succeeds. The classes in
+  `app/Tenancy/` exist to close that hole, as "Write tenant data from outside a tenant request" explains.
 - A table with no policy is open to every tenant, for reads and writes.
 
 ## Add a table that holds tenant data
@@ -71,10 +71,13 @@ again when the migration ends.
 A job, a command, a webhook, an AI tool and the central panel have no tenant. Wrap the write in
 `App\Tenancy\RunInTenant`; a queued job extends `App\Jobs\TenantAware` and gets that for free.
 
-- `RequiresTenantContext` stops a write made through a model with no tenant: `create()`, `save()`, `update()` and
-  `delete()` on an instance throw. It does not see a query-builder write. `Model::query()->where(...)->update()`,
-  `->delete()`, `insert()` and `upsert()` fire no model event, and with no tenant they change the rows of every
-  tenant without an error. Never write a bulk statement outside `RunInTenant`.
+- A write to an RLS-protected table on the central connection throws. `RequiresTenantContext` refuses a model
+  write with no tenant (`create()`, `save()`, `update()`, `delete()` on an instance). `RefuseUnscopedTenantWrite`,
+  hooked in front of every statement on the central connection by `TenancyServiceProvider`, refuses the rest: a
+  builder `update()`, `delete()`, `insert()` or `upsert()`, a raw `DB::update()`, and a write inside a tenant
+  through `DB::connection('pgsql')` or through a model loaded before the tenant was initialized. Load the model
+  inside `RunInTenant`. The guard reads the statement's first words, so raw SQL that starts with a comment,
+  `WITH`, `MERGE`, `UPDATE ONLY` or `EXPLAIN` gets past it: the query builder never writes those.
 - Work for all tenants (a nightly clean-up) is one `TenantAware` job per tenant, dispatched by a command that reads
   the tenant ids on the central connection. It is never one statement across tenants. A job dispatched with no
   tenant carries none: the queue bootstrapper only restores a tenant that was current at dispatch.
