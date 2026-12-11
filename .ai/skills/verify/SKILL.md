@@ -18,7 +18,7 @@ are the `pest-testing` skill; this skill is for proof.
 | File | Read it when |
 |---|---|
 | [features/README.md](features/README.md) | choosing what to drive for a feature, and what proves it |
-| `.ai/skills/pest-testing/SKILL.md`, "The browser suite" | a drive hangs, a tenant URL lands on the central domain, or an asset fails to load |
+| `.ai/skills/pest-testing/references/browser-suite.md` | a drive hangs, a tenant URL lands on the central domain, or an asset fails to load |
 
 Do not use `vendor/bin/pest --agent` here. It writes its test to the system temp directory, where none of the
 directory-scoped setup in `tests/Pest.php` applies: the cache store stays `array`, which tenancy rejects, and

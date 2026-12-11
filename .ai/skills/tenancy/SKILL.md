@@ -117,5 +117,5 @@ Do not run them here.
 - The official page on single-database tenancy says to add `BelongsToTenant` to models and to remove
   `DatabaseSessionBootstrapper`. Both are wrong here: isolation is RLS alone, and the session bootstrapper is
   required with it.
-- Tests: the `pest-testing` skill, "One backend" for when RLS is visible in a test and "Model tests" for what a
-  new tenant-owned model needs.
+- Tests: the `pest-testing` skill. Its "One backend" section says when RLS is visible in a test, and
+  `.ai/skills/pest-testing/references/model-tests.md` what a new tenant-owned model needs.
