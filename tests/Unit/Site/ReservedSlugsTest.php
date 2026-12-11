@@ -8,7 +8,7 @@ use Illuminate\Routing\Router;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 
 test('the reserved list covers every root route a page could hide behind', function (): void {
-    expect(ReservedSlugs::all())->toBe(['sitemap.xml', 'robots.txt']);
+    expect(ReservedSlugs::all())->toBe(['sitemap.xml', 'robots.txt', 'admin']);
 });
 
 test('the list tracks every root path the tenant routes actually claim', function (): void {
@@ -16,9 +16,9 @@ test('the list tracks every root path the tenant routes actually claim', functio
     // tenant GET route above the fallback and forgets the reservation, and the
     // next operator page with that slug silently vanishes behind it. Derive
     // the claimed roots from the router so that PR fails here instead.
-    // The PUBLIC tenant group is picked out by ScopeSessions —
-    // the one middleware unique to routes/tenant.php (panel and package
-    // routes carry the tenancy middleware too, but never that one).
+    // Tenant routes are picked out by ScopeSessions, which every route served
+    // on a tenant domain carries: routes/tenant.php, the tenant panel and the
+    // Livewire update route. The central panel, on its own domain, does not.
     $claimedRoots = collect(resolve(Router::class)->getRoutes()->getRoutes())
         ->filter(fn (Route $route): bool => in_array(ScopeSessions::class, $route->gatherMiddleware(), true))
         ->reject(fn (Route $route): bool => $route->isFallback)
@@ -40,6 +40,7 @@ test('a root slug that a route already owns is reserved', function (string $slug
     expect(ReservedSlugs::isReserved($slug))->toBe($reserved);
 })->with([
     'the sitemap' => ['sitemap.xml', true],
+    'the tenant panel' => ['admin', true],
     'with slashes around it' => ['/sitemap.xml/', true],
     'in capitals' => ['Robots.txt', true],
     'an ordinary page' => ['about', false],
@@ -60,5 +61,5 @@ test('a generated slug steps around a reserved one visibly', function (): void {
 });
 
 test('the list reads as a sentence for the operator who tripped over it', function (): void {
-    expect(ReservedSlugs::describe())->toBe('sitemap.xml and robots.txt');
+    expect(ReservedSlugs::describe())->toBe('sitemap.xml, robots.txt and admin');
 });

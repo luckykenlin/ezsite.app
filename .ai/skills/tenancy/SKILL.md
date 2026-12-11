@@ -77,7 +77,8 @@ A job, a command, a webhook, an AI tool and the central panel have no tenant. Wr
   builder `update()`, `delete()`, `insert()` or `upsert()`, a raw `DB::update()`, and a write inside a tenant
   through `DB::connection('pgsql')` or through a model loaded before the tenant was initialized. Load the model
   inside `RunInTenant`. The guard reads the statement's first words, so raw SQL that starts with a comment,
-  `WITH`, `MERGE`, `UPDATE ONLY` or `EXPLAIN` gets past it: the query builder never writes those.
+  `WITH`, `MERGE`, `UPDATE ONLY` or `EXPLAIN` gets past it: the query builder never writes those. `sessions` is
+  its one exception, because the central site stores its own sessions there.
 - Work for all tenants (a nightly clean-up) is one `TenantAware` job per tenant, dispatched by a command that reads
   the tenant ids on the central connection. It is never one statement across tenants. A job dispatched with no
   tenant carries none: the queue bootstrapper only restores a tenant that was current at dispatch.
@@ -120,5 +121,10 @@ Do not run them here.
 - The official page on single-database tenancy says to add `BelongsToTenant` to models and to remove
   `DatabaseSessionBootstrapper`. Both are wrong here: isolation is RLS alone, and the session bootstrapper is
   required with it.
+- `sessions` is RLS-scoped, as the version 4 session-scoping page prescribes. Its nullable `tenant_id` has no
+  writer in PHP: its default reads `my.current_tenant`, so a tenant request's session belongs to that tenant and a
+  central-site session gets null. `DatabaseSessionBootstrapper` must stay after `PostgresRLSBootstrapper`, or the
+  session is written on the central connection with a null `tenant_id` that the tenant then cannot read, and no
+  one stays logged in. `ScopeSessions` sits on every tenant route, the panel and the Livewire update route.
 - Tests: the `pest-testing` skill. Its "One backend" section says when RLS is visible in a test, and
   `.ai/skills/pest-testing/references/model-tests.md` what a new tenant-owned model needs.

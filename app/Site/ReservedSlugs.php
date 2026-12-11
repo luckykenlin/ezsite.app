@@ -41,6 +41,8 @@ final readonly class ReservedSlugs
         return [
             'sitemap.xml',
             'robots.txt',
+            // The tenant panel.
+            'admin',
         ];
     }
 

@@ -32,9 +32,17 @@ final readonly class RefuseUnscopedTenantWrite
 {
     private const string WRITE = '/^\s*(?:insert\s+into|update|delete\s+from)\s+((?:"[^"]+"|\w+)(?:\.(?:"[^"]+"|\w+))?)/i';
 
+    /**
+     * RLS-scoped tables the central site writes rows of its own into. A session
+     * started on the central domain is stored on the central connection with a
+     * null tenant_id, which no tenant can read, and session garbage collection
+     * deletes expired rows from there.
+     */
+    private const array SHARED = ['sessions'];
+
     public function handle(string $query, Connection $connection): void
     {
-        if (preg_match(self::WRITE, $query, $match) !== 1) {
+        if (preg_match(self::WRITE, $query, $match) !== 1 || in_array(mb_trim($match[1], '"'), self::SHARED, true)) {
             return;
         }
 

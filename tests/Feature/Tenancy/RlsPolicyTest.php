@@ -63,7 +63,7 @@ test('every table is RLS-protected or an explicitly documented exemption', funct
     $exempt = [
         // Framework-owned, no tenant data.
         'migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
-        'password_reset_tokens', 'sessions',
+        'password_reset_tokens',
         // Global identity — users are shared across tenants, not tenant-owned (see tenancy.md).
         'users',
         // Filament database notifications hang off the global users table
