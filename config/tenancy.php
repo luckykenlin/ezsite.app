@@ -333,8 +333,11 @@ return [
      */
     'cache' => [
         'prefix' => 'tenant_%tenant%_', // This format, with the %tenant% replaced by the tenant key, and prepended by the original store prefix, will form a cache prefix that will be used for every cache key.
+        // The default store, read from config/cache.php (loaded before this file)
+        // so that a missing CACHE_STORE cannot leave the cache unscoped: the
+        // `cache` table has no RLS, and this prefix is all that separates tenants.
         'stores' => [
-            env('CACHE_STORE'),
+            config()->string('cache.default'),
         ],
 
         /*
