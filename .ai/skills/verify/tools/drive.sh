@@ -21,7 +21,7 @@ fi
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 test_file="$root/tests/Browser/Verify$(date +%s)$$Test.php"
-trap 'rm -f "$test_file"' EXIT INT TERM
+trap 'rm -f "$test_file"' EXIT HUP INT TERM
 
 {
     printf "<?php\n\ndeclare(strict_types=1);\n\nit('verify', function (): void {\n"

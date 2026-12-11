@@ -62,8 +62,11 @@ try {
     check('chromium', 'FAIL', 'playwright is not installed. Run: npm ci');
 }
 
-/* Every non-parallel Pest run shares the one ezsite_testing database and truncates it between tests. */
-const others = spawnSync('pgrep', ['-fl', 'vendor/bin/pest|bin/pest '], { encoding: 'utf8' }).stdout.trim();
+/* Every non-parallel Pest run shares the one ezsite_testing database and truncates it between tests. The arch tests, which the Stop hook runs, use no database. */
+const others = spawnSync('pgrep', ['-fl', 'vendor/bin/pest|bin/pest '], { encoding: 'utf8' })
+    .stdout.split('\n')
+    .filter((row) => row && !/pest tests\/Arch\b/.test(row))
+    .join('\n');
 check('in-use', others ? 'FAIL' : 'PASS', others ? `another Pest run is using the test database:\n    ${others.replaceAll('\n', '\n    ')}` : 'no other Pest run');
 
 const scratch = fs.readdirSync(path.join(ROOT, 'tests/Browser')).filter((name) => /^Verify\d+Test\.php$/.test(name));

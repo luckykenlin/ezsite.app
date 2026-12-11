@@ -446,7 +446,7 @@ test('migrations store timestamps without a time zone', function (): void {
     $offenders = [];
 
     foreach (glob(dirname(__DIR__, 2).'/database/migrations/*.php') ?: [] as $migration) {
-        if (preg_match('/->(?:timestampsTz|timestampTz|dateTimeTz|softDeletesTz)\(/', (string) file_get_contents($migration)) === 1) {
+        if (preg_match('/->\w+Tz\(/', (string) file_get_contents($migration)) === 1) {
             $offenders[] = basename($migration);
         }
     }
