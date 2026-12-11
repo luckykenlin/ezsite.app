@@ -17,7 +17,7 @@ first-party packages nothing in `boost.json` can opt out of it).
 The fix is structural, not a review ritual: **our copy lives in
 `.ai/skills/<name>/`**. Boost merges `.ai/skills/*` last as custom user skills, so
 ours wins, and it writes `.claude/skills/<name>` as a symlink to it
-(`pest-testing`, `deploying-laravel-cloud` and `verify` are symlinks today). Edit the
+(`pest-testing` and `verify` are symlinks today). Edit the
 `.ai/` file; never the symlink target path under `.claude/`.
 
 **Commit a skill move in the same breath as making it.** While a move is still

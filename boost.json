@@ -26,7 +26,6 @@
         "filament-compass",
         "debug-using-debugbar",
         "pest-plugin-agent",
-        "deploying-laravel-cloud",
         "pest-testing",
         "verify"
     ]
